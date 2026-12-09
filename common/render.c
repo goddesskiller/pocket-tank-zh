@@ -1763,10 +1763,10 @@ static void draw_fish_core(ctx_t *c, const fish_t *f, float beat, bool asleep, f
                             : f->evo == EVO_BANNER ? (fins == FINS_CLASSIC ? 1 : fins == FINS_VEIL ? 3 : -1)
                             : f->evo == EVO_SPINES ? (fins == FINS_CLASSIC ? 1 : fins == FINS_VEIL ? 3 : 2) : -1;
         const uint8_t msp = f->species < FISH_SP_N ? f->species : FISH_SP_NONE;
-        if (msp == FISH_SP_CLOWN) {
-            /* Lifelike Ocellaris Clownfish fins: rounded fan tail, twin rounded dorsal lobes, rounded anal & pelvic fins, all with crisp black trim */
-            const uint32_t corange = mix(0xff6614, 0x7a8a8e, pale);
-            const uint32_t ctrim = 0x101318;
+        if (msp == FISH_SP_CLOWN || msp == FISH_SP_BLACKCLOWN) {
+            /* Lifelike Ocellaris & Black-Ice Clownfish fins: rounded fan tail, twin rounded dorsal lobes, rounded anal & pelvic fins, all with crisp black trim */
+            const uint32_t corange = mix(msp == FISH_SP_BLACKCLOWN ? 0x1e2530 : 0xff6614, 0x7a8a8e, pale);
+            const uint32_t ctrim = msp == FISH_SP_BLACKCLOWN ? 0x0a0d12 : 0x101318;
             /* 1. Rounded fan tail fin (swaying with tail) */
             float tx0 = fm->x[5] + 1.0f;
             float tw_l = 9.2f;
@@ -1854,8 +1854,15 @@ static void draw_fish_core(ctx_t *c, const fish_t *f, float beat, bool asleep, f
             else if (msp == FISH_SP_FLAME)    fcol = (k == 0) ? mix(0x1e5cff, 0x5a6a6e, pale) : mix(0xd92e14, 0x5a6a6e, pale);
             else if (msp == FISH_SP_EMPEROR)  fcol = (k == 0) ? mix(0xffcc22, 0x7a8a8e, pale) : mix(0x1b4fd6, 0x5a6a6e, pale);
             else if (msp == FISH_SP_COPPERBAND) fcol = (k == 0) ? mix(0xf0f4f8, 0x7a8a8e, pale) : mix(0xeb9134, 0x5a6a6e, pale);
-            /* Flame Angelfish & Blue Tang fin trim */
-            if ((msp == FISH_SP_FLAME && k > 0) || (msp == FISH_SP_BLUETANG && k > 0)) {
+            else if (msp == FISH_SP_POWDERBLUE) fcol = (k == 0) ? mix(0x1b2638, 0x5a6a6e, pale) : (k == 1 ? mix(0xffd928, 0x7a8a8e, pale) : mix(0xe8f4fc, 0x7a8a8e, pale));
+            else if (msp == FISH_SP_PURPLETANG) fcol = (k == 0) ? mix(0xffd422, 0x7a8a8e, pale) : mix(0x4b249e, 0x5a6a6e, pale);
+            else if (msp == FISH_SP_FIRE_GOBY)  fcol = mix(0xff4218, 0x7a8a8e, pale);
+            else if (msp == FISH_SP_CARDINAL)   fcol = mix(0xa8e0ff, 0x7a8a8e, pale);
+            else if (msp == FISH_SP_DISCUS)     fcol = mix(0x2299cc, 0x5a6a6e, pale);
+            else if (msp == FISH_SP_FRONTOZA)   fcol = mix(0x5ea6ff, 0x5a6a6e, pale);
+            else if (msp == FISH_SP_YELLOWLAB)  fcol = (k == 0) ? mix(0xffe01a, 0x7a8a8e, pale) : mix(0x12161e, 0x5a6a6e, pale);
+            /* Flame Angelfish, Blue Tang & Yellow Lab fin trim */
+            if ((msp == FISH_SP_FLAME && k > 0) || (msp == FISH_SP_BLUETANG && k > 0) || (msp == FISH_SP_YELLOWLAB && k == 1)) {
                 uint32_t trim = (msp == FISH_SP_FLAME) ? mix(0x1e5cff, 0x5a6a6e, pale) : 0x101318;
                 fill_poly(c, xs, ys, fp[k].n, trim);
                 float cx0 = 0, cy0 = 0;
@@ -1863,9 +1870,16 @@ static void draw_fish_core(ctx_t *c, const fish_t *f, float beat, bool asleep, f
                 cx0 /= fp[k].n; cy0 /= fp[k].n;
                 float ixs[4], iys[4];
                 for (int i = 0; i < fp[k].n; i++) { ixs[i] = cx0 + (xs[i] - cx0) * 0.78f; iys[i] = cy0 + (ys[i] - cy0) * 0.78f; }
-                fill_poly(c, ixs, iys, fp[k].n, fcol);
+                fill_poly(c, ixs, iys, fp[k].n, msp == FISH_SP_YELLOWLAB ? mix(0xffe01a, 0x7a8a8e, pale) : fcol);
             } else {
                 fill_poly(c, xs, ys, fp[k].n, fcol);
+            }
+            /* Firefish Goby iconic tall whip-like dorsal antenna spire */
+            if (msp == FISH_SP_FIRE_GOBY && k == 1) {
+                float sx0 = 3.2f, sy0 = -0.58f * H;
+                float wx[4] = { TX(sx0 + 1.4f, sy0), TX(sx0 - 1.2f, sy0 - 1.35f * H), TX(sx0 - 3.6f, sy0 - 1.20f * H), TX(sx0 - 1.0f, sy0) };
+                float wy[4] = { TY(sx0 + 1.4f, sy0), TY(sx0 - 1.2f, sy0 - 1.35f * H), TY(sx0 - 3.6f, sy0 - 1.20f * H), TY(sx0 - 1.0f, sy0) };
+                fill_poly(c, wx, wy, 4, mix(0xff5222, 0x7a8a8e, pale));
             }
         }
         if (evo) evo_draw(c, &xf, fm, fp, nf, EVL_MID, tail, lag, body, fin);
@@ -1884,13 +1898,19 @@ static void draw_fish_core(ctx_t *c, const fish_t *f, float beat, bool asleep, f
     const uint8_t msp = f->species < FISH_SP_N ? f->species : FISH_SP_NONE;
     if (msp != FISH_SP_NONE && !(evo && f->evo == EVO_ARMOR)) {
         const uint32_t ink = 0x10141c;
-        if (msp == FISH_SP_CLOWN) {
-            /* Lifelike Ocellaris Clownfish body shading + 3 organically curved white bands with fine black outlines + animated pectoral fin */
+        if (msp == FISH_SP_CLOWN || msp == FISH_SP_BLACKCLOWN) {
+            /* Lifelike Ocellaris & Black-Ice Clownfish body shading + 3 organically curved white bands with fine black outlines + animated pectoral fin */
             float s0 = fabsf(yaw_at(yh, yt, 1.0f));
             if (s0 > 0.2f) {
-                /* Warm dorsal depth & lighter belly sheen for 3D roundness */
-                fill_ellipse(c, TX(1.0f, -0.32f * H), TY(1.0f, -0.32f * H), 9.0f * mark * s0, 0.28f * H * mark, mix(0xd93e00, 0x7a8a8e, pale), 110);
-                fill_ellipse(c, TX(1.0f,  0.34f * H), TY(1.0f,  0.34f * H), 8.0f * mark * s0, 0.22f * H * mark, mix(0xff9a44, 0x7a8a8e, pale), 90);
+                if (msp == FISH_SP_BLACKCLOWN) {
+                    /* Obsidian sheen + signature warm orange snout tip */
+                    fill_ellipse(c, TX(1.0f, -0.32f * H), TY(1.0f, -0.32f * H), 9.0f * mark * s0, 0.26f * H * mark, 0x0b0e14, 130);
+                    fill_ellipse(c, TX(fm->x[0] - 2.2f, 0.08f * H), TY(fm->x[0] - 2.2f, 0.08f * H), 3.2f * mark * s0, 0.34f * H * mark, mix(0xff7d26, 0x7a8a8e, pale), 220);
+                } else {
+                    /* Warm dorsal depth & lighter belly sheen for 3D roundness */
+                    fill_ellipse(c, TX(1.0f, -0.32f * H), TY(1.0f, -0.32f * H), 9.0f * mark * s0, 0.28f * H * mark, mix(0xd93e00, 0x7a8a8e, pale), 110);
+                    fill_ellipse(c, TX(1.0f,  0.34f * H), TY(1.0f,  0.34f * H), 8.0f * mark * s0, 0.22f * H * mark, mix(0xff9a44, 0x7a8a8e, pale), 90);
+                }
             }
             /* 3 curved white bands: head bar curves slightly back, middle bar bulges forward (iconic clownfish "saddle"), tail bar tapers */
             const float bx_pos[3] = { fm->eye_x - 3.9f, -0.2f, fm->x[5] + 4.4f };
@@ -1928,8 +1948,9 @@ static void draw_fish_core(ctx_t *c, const fish_t *f, float beat, bool asleep, f
                 for (int pass = 0; pass < 2; pass++) {
                     float sc = pass == 0 ? 1.0f : 0.72f;
                     float rxp = 3.8f * mark * s0 * sc, ryp = (2.6f + flap * 0.25f) * mark * sc;
+                    uint32_t pfcol = msp == FISH_SP_BLACKCLOWN ? 0x262f3d : 0xff7722;
                     fill_ellipse(c, TX(px0 - 1.5f, py0 + flap * 0.2f), TY(px0 - 1.5f, py0 + flap * 0.2f),
-                                 rxp, ryp, pass == 0 ? ink : mix(0xff7722, 0x7a8a8e, pale), 240);
+                                 rxp, ryp, pass == 0 ? ink : mix(pfcol, 0x7a8a8e, pale), 240);
                 }
             }
         } else if (msp == FISH_SP_BLUETANG) {
@@ -2074,16 +2095,121 @@ static void draw_fish_core(ctx_t *c, const fish_t *f, float beat, bool asleep, f
             float bx[3] = { TX(nx0 - 1.0f, ny0 - 2.0f), TX(nx0 + 6.2f, ny0 - 0.3f), TX(nx0 - 1.0f, ny0 + 1.8f) };
             float by[3] = { TY(nx0 - 1.0f, ny0 - 2.0f), TY(nx0 + 6.2f, ny0 - 0.3f), TY(nx0 - 1.0f, ny0 + 1.8f) };
             fill_poly(c, bx, by, 3, mix(0xf4f7fa, 0x7a8a8e, pale));
+        } else if (msp == FISH_SP_POWDERBLUE) {
+            /* Powder Blue Tang: velvety black face mask (nose side) + crisp white throat collar + bright yellow caudal peduncle */
+            float ax[16], ay[16], tx2[16], ty2[16]; int n = 10;
+            memcpy(ax, fm->x, sizeof fm->x); memcpy(ay, fm->y, sizeof fm->y);
+            n = clip_side(ax, ay, n, fm->eye_x - 2.2f, -1.4f * H, fm->eye_x - 4.2f, 1.4f * H, tx2, ty2);
+            if (n >= 3) {
+                for (int i = 0; i < n; i++) { float lx = tx2[i], ly = ty2[i]; ax[i] = TX(lx, ly); ay[i] = TY(lx, ly); }
+                fill_poly_a(c, ax, ay, n, ink, 240);
+            }
+            float s = fabsf(yaw_at(yh, yt, 0.0f));
+            if (s > 0.22f) {
+                /* White throat collar */
+                fill_ellipse(c, TX(fm->eye_x - 3.6f, 0.42f * H), TY(fm->eye_x - 3.6f, 0.42f * H), 3.2f * mark * s, 0.24f * H * mark, 0xf4f8fc, 240);
+                /* Yellow tail-base peduncle & dorsal ridge accent */
+                fill_ellipse(c, TX(fm->x[5] + 2.8f, 0), TY(fm->x[5] + 2.8f, 0), 2.8f * mark * s, 0.30f * H * mark, mix(0xffd928, 0x7a8a8e, pale), 245);
+            }
+        } else if (msp == FISH_SP_PURPLETANG) {
+            /* Purple Tang: deep royal violet with fine dark pinstripes + glowing yellow caudal base */
+            float s = fabsf(yaw_at(yh, yt, 0.0f));
+            if (s > 0.22f) {
+                int al = (int)(175 * fminf(1.0f, (s - 0.15f) / 0.55f));
+                for (int r = -2; r <= 2; r++) {
+                    float ly = r * 0.22f * H;
+                    float x0 = fm->x[5] + 3.5f, x1 = fm->eye_x - 3.5f;
+                    float px[4] = { TX(x0, ly - 0.45f), TX(x1, ly - 0.45f), TX(x1, ly + 0.45f), TX(x0, ly + 0.45f) };
+                    float py[4] = { TY(x0, ly - 0.45f), TY(x1, ly - 0.45f), TY(x1, ly + 0.45f), TY(x0, ly + 0.45f) };
+                    fill_poly_a(c, px, py, 4, 0x261058, al);
+                }
+                fill_ellipse(c, TX(fm->x[5] + 2.5f, 0), TY(fm->x[5] + 2.5f, 0), 2.2f * mark * s, 0.24f * H * mark, mix(0xffd422, 0x7a8a8e, pale), 235);
+            }
+        } else if (msp == FISH_SP_FIRE_GOBY) {
+            /* Firefish Goby: pearly-white front blending smoothly into fiery vermilion-orange rear half */
+            float ax[16], ay[16], tx2[16], ty2[16]; int n = 10;
+            memcpy(ax, fm->x, sizeof fm->x); memcpy(ay, fm->y, sizeof fm->y);
+            n = clip_side(ax, ay, n, -1.5f, 1.4f * H, -1.5f, -1.4f * H, tx2, ty2);
+            if (n >= 3) {
+                for (int i = 0; i < n; i++) { float lx = tx2[i], ly = ty2[i]; ax[i] = TX(lx, ly); ay[i] = TY(lx, ly); }
+                fill_poly_a(c, ax, ay, n, mix(0xff4218, 0x7a8a8e, pale), 240);
+            }
+            float s = fabsf(yaw_at(yh, yt, 1.0f));
+            if (s > 0.25f)
+                fill_ellipse(c, TX(fm->eye_x - 1.5f, -0.35f * H), TY(fm->eye_x - 1.5f, -0.35f * H), 3.5f * mark * s, 0.16f * H * mark, 0xffe44a, 175);
+        } else if (msp == FISH_SP_CARDINAL) {
+            /* Cardinal Tetra: iconic electric neon-blue upper stripe + full-length crimson-red lower belly */
+            float s = fabsf(yaw_at(yh, yt, 0.0f));
+            if (s > 0.20f) {
+                int al = (int)(245 * fminf(1.0f, (s - 0.12f) / 0.50f));
+                float x0 = fm->x[5] + 1.5f, x1 = fm->x[0] - 1.2f;
+                float ux[4] = { TX(x0, -0.36f * H), TX(x1, -0.30f * H), TX(x1, 0.04f * H), TX(x0, 0.02f * H) };
+                float uy[4] = { TY(x0, -0.36f * H), TY(x1, -0.30f * H), TY(x1, 0.04f * H), TY(x0, 0.02f * H) };
+                fill_poly_a(c, ux, uy, 4, mix(0x00e5ff, 0x7a8a8e, pale), al);
+                float rx[4] = { TX(x0, 0.02f * H), TX(x1 - 2.0f, 0.06f * H), TX(x1 - 2.5f, 0.48f * H), TX(x0, 0.42f * H) };
+                float ry[4] = { TY(x0, 0.02f * H), TY(x1 - 2.0f, 0.06f * H), TY(x1 - 2.5f, 0.48f * H), TY(x0, 0.42f * H) };
+                fill_poly_a(c, rx, ry, 4, mix(0xff1e2d, 0x7a8a8e, pale), al);
+            }
+        } else if (msp == FISH_SP_DISCUS) {
+            /* Turquoise Discus: undulating bright-cyan horizontal wave striations + subtle dark stress bars + ruby eye glow */
+            float s = fabsf(yaw_at(yh, yt, 0.0f));
+            if (s > 0.20f) {
+                int al = (int)(225 * fminf(1.0f, (s - 0.15f) / 0.55f));
+                for (int b = 0; b < 5; b++) {
+                    float lx = fm->bar_x + (b - 2) * (fm->bar_dx * 0.72f);
+                    fill_ellipse(c, TX(lx, 0), TY(lx, 0), 0.9f * mark * s, 0.65f * H * mark, 0x103850, 75);
+                }
+                uint32_t turq = mix(0x4ef0ff, 0x7a8a8e, pale);
+                for (int r = -3; r <= 3; r++) {
+                    float ly = r * 0.19f * H;
+                    float x0 = fm->x[5] + 3.2f, x1 = fm->eye_x - 2.0f;
+                    float px[4] = { TX(x0, ly - 0.7f), TX(x1, ly - 0.9f), TX(x1, ly + 0.5f), TX(x0, ly + 0.7f) };
+                    float py[4] = { TY(x0, ly - 0.7f), TY(x1, ly - 0.9f), TY(x1, ly + 0.5f), TY(x0, ly + 0.7f) };
+                    fill_poly_a(c, px, py, 4, turq, al);
+                }
+                /* Ruby red iris halo */
+                fill_ellipse(c, TX(fm->eye_x, fm->eye_y), TY(fm->eye_x, fm->eye_y), 3.1f * mark * s, 3.1f * mark, 0xff2828, 220);
+            }
+        } else if (msp == FISH_SP_FRONTOZA) {
+            /* Burundi Frontosa: domed blue nuchal hump on forehead + 6 crisp vertical jet-black bars */
+            float s0 = fabsf(yaw_at(yh, yt, fm->eye_x));
+            if (s0 > 0.22f)
+                fill_ellipse(c, TX(fm->eye_x + 0.8f, -0.58f * H), TY(fm->eye_x + 0.8f, -0.58f * H), 4.0f * mark * s0, 0.34f * H * mark, mix(0x74b4ff, 0x7a8a8e, pale), 245);
+            for (int b = 0; b < 6; b++) {
+                float lx = fm->eye_x - b * 3.85f;
+                float x0 = lx - 1.05f, x1 = lx + 1.05f;
+                float ax[16], ay[16], tx2[16], ty2[16]; int n = 10;
+                memcpy(ax, fm->x, sizeof fm->x); memcpy(ay, fm->y, sizeof fm->y);
+                n = clip_side(ax, ay, n, x0, -1.4f * H, x0, 1.4f * H, tx2, ty2);
+                memcpy(ax, tx2, sizeof(float) * n); memcpy(ay, ty2, sizeof(float) * n);
+                if (n >= 3) {
+                    n = clip_side(ax, ay, n, x1, 1.4f * H, x1, -1.4f * H, tx2, ty2);
+                    memcpy(ax, tx2, sizeof(float) * n); memcpy(ay, ty2, sizeof(float) * n);
+                }
+                if (n >= 3) {
+                    for (int i = 0; i < n; i++) { float px0 = ax[i], py0 = ay[i]; ax[i] = TX(px0, py0); ay[i] = TY(px0, py0); }
+                    fill_poly_a(c, ax, ay, n, ink, 238);
+                }
+            }
+        } else if (msp == FISH_SP_YELLOWLAB) {
+            /* Electric Yellow Lab Cichlid: vivid lemon sheen + crisp jet-black dorsal edge band */
+            float s = fabsf(yaw_at(yh, yt, 0.0f));
+            if (s > 0.22f) {
+                float x0 = fm->x[5] + 4.0f, x1 = fm->eye_x - 2.0f;
+                float bx[4] = { TX(x0, -0.78f * H), TX(x1, -0.78f * H), TX(x1, -0.52f * H), TX(x0, -0.52f * H) };
+                float by[4] = { TY(x0, -0.78f * H), TY(x1, -0.78f * H), TY(x1, -0.52f * H), TY(x0, -0.52f * H) };
+                fill_poly_a(c, bx, by, 4, ink, 235);
+            }
         }
-        /* Subtle 3D shading + animated translucent pectoral fin on all other marine species */
-        if (msp != FISH_SP_CLOWN) {
+        /* Subtle 3D shading + animated translucent pectoral fin on all other marine/biotope species */
+        if (msp != FISH_SP_CLOWN && msp != FISH_SP_BLACKCLOWN) {
             float s0 = fabsf(yaw_at(yh, yt, 1.0f));
             if (s0 > 0.28f) {
                 float flap = sinf(tail * 0.75f) * 1.2f;
                 float px0 = fm->eye_x - 4.4f, py0 = 0.20f * H;
-                uint32_t pcol = (msp == FISH_SP_BLUETANG || msp == FISH_SP_DAMSEL) ? 0x6ecbff
-                              : (msp == FISH_SP_YELLOWTANG || msp == FISH_SP_BUTTERFLY) ? 0xffe875
-                              : (msp == FISH_SP_EMPEROR) ? 0x588eff : 0xffb380;
+                uint32_t pcol = (msp == FISH_SP_BLUETANG || msp == FISH_SP_DAMSEL || msp == FISH_SP_POWDERBLUE || msp == FISH_SP_FRONTOZA) ? 0x6ecbff
+                              : (msp == FISH_SP_YELLOWTANG || msp == FISH_SP_BUTTERFLY || msp == FISH_SP_PURPLETANG || msp == FISH_SP_YELLOWLAB) ? 0xffe875
+                              : (msp == FISH_SP_EMPEROR || msp == FISH_SP_DISCUS) ? 0x588eff : 0xffb380;
                 fill_ellipse(c, TX(px0 - 1.4f, py0 + flap * 0.18f), TY(px0 - 1.4f, py0 + flap * 0.18f),
                              3.5f * mark * s0, (2.2f + flap * 0.2f) * mark, mix(pcol, 0x7a8a8e, pale), 155);
             }
@@ -10406,6 +10532,77 @@ static void draw_reef_coral(ctx_t *c, int kind, float cx, float by, float sc, in
             for (int d = -2; d <= 2; d++) if (d != 0)
                 fill_ellipse(c, mx + d * rx * 0.30f, my + (d & 1 ? -0.22f : 0.22f) * ry, 1.5f * sc, 1.2f * sc, tip, 210);
         }
+    } else if (kind == REEF_HAMMER) {
+        /* Hammer Coral (Euphyllia ancora): calcified branching base + 9 swaying fleshy tentacles ending in glowing T-hammer tips */
+        fill_ellipse(c, cx, by - 7.0f * sc, 13.0f * sc, 6.0f * sc, dark, 235);
+        for (int i = -4; i <= 4; i++) {
+            float ang = i * 0.24f;
+            float sway = sinf(clock * (1.5f + 0.35f * wv) + i * 0.65f) * (3.6f * wv) * sc;
+            float len = (17.0f + (4 - abs(i)) * 2.2f) * sc;
+            float bx0 = cx + i * 2.6f * sc, by0 = by - 7.5f * sc;
+            float tx = bx0 + sinf(ang) * len + sway;
+            float ty = by0 - cosf(ang) * len;
+            float sx[4] = { bx0 - 1.5f * sc, bx0 + 1.5f * sc, tx + 1.2f * sc, tx - 1.2f * sc };
+            float sy[4] = { by0, by0, ty, ty };
+            fill_poly(c, sx, sy, 4, body);
+            /* Iconic crescent / hammer-head tip */
+            fill_ellipse(c, tx, ty, 4.6f * sc, 2.3f * sc, tip, 250);
+            fill_ellipse(c, tx - 2.2f * sc, ty + 0.5f * sc, 1.9f * sc, 1.5f * sc, tip, 240);
+            fill_ellipse(c, tx + 2.2f * sc, ty + 0.5f * sc, 1.9f * sc, 1.5f * sc, tip, 240);
+        }
+    } else if (kind == REEF_GSP) {
+        /* Green Star Polyps (GSP): purple encrusting mat hugged to rock + 14 swaying neon starry grass polyps */
+        fill_ellipse(c, cx, by - 4.5f * sc, 18.0f * sc, 4.8f * sc, night ? 0x2d1838 : 0x6b2f78, 245);
+        for (int i = 0; i < 14; i++) {
+            float fx = cx + (-15.0f + i * 2.3f) * sc;
+            float sway = sinf(clock * (1.8f + 0.35f * wv) + i * 0.55f) * (3.4f * wv) * sc;
+            float ph = (9.5f + (i % 3) * 3.2f) * sc;
+            float tx = fx + sway, ty = by - 5.0f * sc - ph;
+            float bx[4] = { fx - 1.0f * sc, fx + 1.0f * sc, tx + 0.8f * sc, tx - 0.8f * sc };
+            float bya[4] = { by - 4.5f * sc, by - 4.5f * sc, ty, ty };
+            fill_poly(c, bx, bya, 4, body);
+            /* Glowing 4-point star polyp crown */
+            fill_ellipse(c, tx, ty, 2.6f * sc, 1.2f * sc, tip, 245);
+            fill_ellipse(c, tx, ty, 1.2f * sc, 2.5f * sc, tip, 245);
+        }
+    } else if (kind == REEF_MONTIPORA) {
+        /* Plating Montipora: 3 tiered calcified rose/coral shelving plates with luminous growth rims */
+        const float pl[3][4] = {
+            { -6.0f,  -8.5f, 16.5f, 5.2f },
+            {  7.0f, -13.5f, 15.0f, 4.8f },
+            { -1.0f, -19.0f, 13.0f, 4.2f }
+        };
+        for (int i = 0; i < 3; i++) {
+            float px0 = cx + pl[i][0] * sc, py0 = by + pl[i][1] * sc;
+            float rx = pl[i][2] * sc, ry = pl[i][3] * sc;
+            /* Underside shadow shelf */
+            fill_ellipse(c, px0, py0 + 2.2f * sc, rx * 0.94f, ry * 0.85f, dark, 235);
+            /* Bright outer calcifying growth rim */
+            fill_ellipse(c, px0, py0, rx * 1.05f, ry * 1.05f, tip, 240);
+            /* Main swirling plate surface */
+            fill_ellipse(c, px0, py0 - 0.5f * sc, rx * 0.88f, ry * 0.82f, body, 250);
+            fill_ellipse(c, px0, py0 - 0.8f * sc, rx * 0.45f, ry * 0.38f, dark, 140);
+        }
+    } else if (kind == REEF_TUBEWORM) {
+        /* Feather Duster Tube Worm: vertical parchment tube anchored to rock/sand + radiant 12-plume crown */
+        float tx0 = cx, ty0 = by - 16.0f * sc;
+        float sway = sinf(clock * (1.4f + 0.3f * wv)) * (2.2f * wv) * sc;
+        float tube_x[4] = { cx - 3.6f * sc, cx + 3.6f * sc, tx0 + 2.5f * sc + sway * 0.3f, tx0 - 2.5f * sc + sway * 0.3f };
+        float tube_y[4] = { by - 3.0f * sc, by - 3.0f * sc, ty0, ty0 };
+        fill_poly(c, tube_x, tube_y, 4, night ? 0x3b3026 : 0x8a7058);
+        /* Radiating feathered crown plumes */
+        float crown_x = tx0 + sway * 0.5f, crown_y = ty0 - 1.5f * sc;
+        for (int p = 0; p < 12; p++) {
+            float a = -2.6f + p * (2.05f / 11.0f) * 2.5f;
+            float ps = sinf(clock * (1.7f + 0.35f * wv) + p * 0.5f) * (1.4f * wv) * sc;
+            float ex = crown_x + cosf(a) * 14.5f * sc + ps;
+            float ey = crown_y + sinf(a) * 10.5f * sc - 3.0f * sc;
+            float px[4] = { crown_x - 0.9f * sc, crown_x + 0.9f * sc, ex + 1.1f * sc, ex - 1.1f * sc };
+            float py[4] = { crown_y, crown_y, ey, ey };
+            fill_poly_a(c, px, py, 4, (p & 1) ? body : tip, 235);
+            fill_ellipse(c, ex, ey, 1.5f * sc, 1.5f * sc, tip, 245);
+        }
+        fill_ellipse(c, crown_x, crown_y, 3.2f * sc, 2.2f * sc, dark, 240);
     }
 }
 
@@ -10583,6 +10780,11 @@ static void button(ctx_t *c, int x, int y, int W, int H, uint32_t fill, uint32_t
 static void draw_reef_back(ctx_t *c, const tank_t *t) {
     bool nt = t->night != 0;
     draw_tank_type_env(c, t);
+    /* Subtle murky top-water haze cue when Nitrate NO3 >= 25 ppm (fast localized ellipse) */
+    if (reef_water()->no3 >= 25.0f) {
+        int ma = (int)fminf(55.0f, (reef_water()->no3 - 22.0f) * 2.0f);
+        fill_ellipse(c, TANK_W * 0.5f, 34.0f, TANK_W * 0.65f, 52.0f, 0x3a4d1e, ma);
+    }
     draw_reef_rock_layer(c, reef_rock_style(), false, nt, reef_tank_type() == TANK_TYPE_CICHLID);
     /* Draw placed corals at their 2D (x, y) positions */
     float clk = anim(t);
@@ -10599,8 +10801,100 @@ static void draw_reef_back(ctx_t *c, const tank_t *t) {
     }
 }
 
+static void draw_mcrit_one(ctx_t *c, int kind, float cx, float cy, float sc, float clk, bool night) {
+    bool act = reef_actinic_on();
+    if (kind == MCRIT_CLEANER_SHRIMP) {
+        /* Skunk Cleaner Shrimp: vivid crimson body with snow-white racing stripe + legs + 2 long sweeping white antennae */
+        float bob = sinf(clk * 2.4f) * 1.4f * sc;
+        uint32_t red = night ? 0x7a1c1c : 0xe82828;
+        uint32_t wht = night ? 0x9aa4ae : 0xf8fafc;
+        /* Delicate walking legs anchored down */
+        for (int l = -2; l <= 2; l++) {
+            float lx = cx + l * 2.6f * sc;
+            float leg_x[4] = { lx - 0.7f * sc, lx + 0.7f * sc, lx + 1.4f * sc, lx };
+            float leg_y[4] = { cy + bob, cy + bob, cy + 7.5f * sc, cy + 7.5f * sc };
+            fill_poly_a(c, leg_x, leg_y, 4, wht, 200);
+        }
+        /* Arched shrimp body + tail fan */
+        fill_ellipse(c, cx, cy - 1.0f * sc + bob, 9.5f * sc, 3.6f * sc, red, 250);
+        fill_ellipse(c, cx - 10.5f * sc, cy + 0.5f * sc + bob, 3.4f * sc, 2.2f * sc, red, 240);
+        /* Iconic dorsal white racing stripe */
+        fill_ellipse(c, cx + 0.5f * sc, cy - 2.6f * sc + bob, 7.6f * sc, 1.4f * sc, wht, 245);
+        /* Black eye dot */
+        fill_ellipse(c, cx + 7.5f * sc, cy - 2.2f * sc + bob, 1.3f * sc, 1.3f * sc, 0x0a0d12, 255);
+        /* 2 iconic long sweeping white antennae */
+        for (int a = 0; a < 2; a++) {
+            float sw = sinf(clk * 3.1f + a * 1.4f) * 4.0f * sc;
+            float ax0 = cx + 8.5f * sc, ay0 = cy - 2.5f * sc + bob;
+            float ax1 = ax0 + (a == 0 ? 15.0f : 12.0f) * sc, ay1 = ay0 - (a == 0 ? 12.0f : 7.0f) * sc + sw;
+            float anx[4] = { ax0, ax0 + 0.9f * sc, ax1 + 0.6f * sc, ax1 };
+            float any[4] = { ay0, ay0 + 0.9f * sc, ay1 + 0.6f * sc, ay1 };
+            fill_poly_a(c, anx, any, 4, wht, 225);
+        }
+    } else if (kind == MCRIT_STARFISH) {
+        /* Sand-sifting Starfish: 5 tapered coral-amber arms gliding gently on the sand bed */
+        uint32_t col = night ? 0x7c3b20 : 0xeb642b;
+        uint32_t hi  = night ? 0xa45632 : 0xffa654;
+        float rot = sinf(clk * 0.4f) * 0.12f;
+        for (int i = 0; i < 5; i++) {
+            float a = rot + i * 1.256637f - 1.5708f;
+            float al = a - 0.36f, ar = a + 0.36f;
+            float tipx = cx + cosf(a) * 14.5f * sc, tipy = cy + sinf(a) * 8.5f * sc;
+            float bx[4] = { cx + cosf(al) * 4.5f * sc, tipx, cx + cosf(ar) * 4.5f * sc, cx };
+            float bya[4] = { cy + sinf(al) * 3.0f * sc, tipy, cy + sinf(ar) * 3.0f * sc, cy };
+            fill_poly(c, bx, bya, 4, col);
+            fill_ellipse(c, cx + cosf(a) * 6.5f * sc, cy + sinf(a) * 3.8f * sc, 1.5f * sc, 1.1f * sc, hi, 210);
+        }
+        fill_ellipse(c, cx, cy, 4.2f * sc, 2.8f * sc, hi, 235);
+    } else if (kind == MCRIT_MINI_JELLY) {
+        /* Glowing Mini Jellyfish: translucent rhythmic pulsing bell + 4 trailing filaments */
+        float pulse = sinf(clk * 2.6f);
+        float rx = (10.5f - pulse * 1.8f) * sc;
+        float ry = (7.2f + pulse * 1.4f) * sc;
+        uint32_t bell = act ? 0x54e8ff : (night ? 0x3a94b8 : 0x7ce8ff);
+        uint32_t glow = act ? 0xc26eff : (night ? 0x6c4294 : 0xd09cff);
+        /* Trailing undulating oral arms */
+        for (int t0 = -1; t0 <= 2; t0++) {
+            float ox = cx + (t0 - 0.5f) * 3.8f * sc;
+            float sw = sinf(clk * 3.2f + t0 * 1.1f) * 3.2f * sc;
+            float tx[4] = { ox - 0.8f * sc, ox + 0.8f * sc, ox + sw + 0.6f * sc, ox + sw - 0.6f * sc };
+            float ty[4] = { cy + 2.0f * sc, cy + 2.0f * sc, cy + 16.5f * sc, cy + 16.5f * sc };
+            fill_poly_a(c, tx, ty, 4, glow, 185);
+        }
+        /* Luminous semi-translucent umbrella dome */
+        fill_ellipse(c, cx, cy - 2.0f * sc, rx, ry, bell, 195);
+        fill_ellipse(c, cx, cy - 3.5f * sc, rx * 0.68f, ry * 0.58f, glow, 165);
+        fill_ellipse(c, cx - rx * 0.25f, cy - 4.8f * sc, rx * 0.24f, ry * 0.20f, 0xffffff, 180);
+    }
+}
+
+static void draw_mcrit_all(ctx_t *c, const tank_t *t) {
+    float clk = anim(t);
+    bool nt = t->night != 0;
+    float w = (float)TANK_W, bot = (float)TANK_BOT;
+    /* 1. Cleaner Shrimp perched & patrolling on live rock ledge (or sand) */
+    if (reef_crit_slot(MCRIT_CLEANER_SHRIMP)->owned && reef_crit_slot(MCRIT_CLEANER_SHRIMP)->active) {
+        float sx = w * 0.50f + sinf(clk * 0.22f) * (w * 0.14f);
+        float sy = reef_rock_ledge_y_px(sx) - 5.0f;
+        draw_mcrit_one(c, MCRIT_CLEANER_SHRIMP, sx, sy, 1.0f, clk, nt);
+    }
+    /* 2. Sand-sifting Starfish gliding slowly across the sand bed */
+    if (reef_crit_slot(MCRIT_STARFISH)->owned && reef_crit_slot(MCRIT_STARFISH)->active) {
+        float fx = w * 0.50f + sinf(clk * 0.08f + 1.2f) * (w * 0.30f);
+        float fy = bot - 10.0f + cosf(clk * 0.15f) * 2.0f;
+        draw_mcrit_one(c, MCRIT_STARFISH, fx, fy, 1.0f, clk, nt);
+    }
+    /* 3. Glowing Mini Jellyfish drifting & pulsing in upper-mid water */
+    if (reef_crit_slot(MCRIT_MINI_JELLY)->owned && reef_crit_slot(MCRIT_MINI_JELLY)->active) {
+        float jx = w * 0.72f + sinf(clk * 0.32f) * (w * 0.14f);
+        float jy = 86.0f + sinf(clk * 0.65f) * 18.0f;
+        draw_mcrit_one(c, MCRIT_MINI_JELLY, jx, jy, 1.0f, clk, nt);
+    }
+}
+
 static void draw_reef_front(ctx_t *c, const tank_t *t) {
     draw_reef_rock_layer(c, reef_rock_style(), true, t->night != 0, reef_tank_type() == TANK_TYPE_CICHLID);
+    draw_mcrit_all(c, t);
     if (reef_drag_active()) {
         int k = reef_drag_kind();
         rect_fill(c, 0, 0, TANK_W, 44, 0x04141a);
@@ -16885,13 +17179,19 @@ static int g_shp_reef_pick;          /* 0..REEF_KIND_N-1 picked in reef manager 
 #define RFM_BTN_W 86
 #define RFM_BTN_H 28
 
+static int g_shp_reef_page = 0;
+
 static void shop_reef_modal(ctx_t *c, const tank_t *t) {
     rect_fill(c, RFM_X, RFM_Y, RFM_W, RFM_H, 0x04141a);
     rect_edge(c, RFM_X, RFM_Y, RFM_W, RFM_H, MSP_TEAL);
     rect_edge(c, RFM_X + 1, RFM_Y + 1, RFM_W - 2, RFM_H - 2, 0x1c2f36);
     char hdr[48];
-    snprintf(hdr, sizeof hdr, "造景与缸型 (%d/%d)", reef_placed_count(), REEF_KIND_N);
+    if (g_shp_reef_page == 3) snprintf(hdr, sizeof hdr, "水质监测 · %s", reef_water_grade_name());
+    else if (g_shp_reef_page == 2) snprintf(hdr, sizeof hdr, "特色小生物 (%d/%d)", reef_crit_active_count(), MCRIT_KIND_N);
+    else snprintf(hdr, sizeof hdr, "造景与缸型 (%d/%d)", reef_placed_count(), REEF_KIND_N);
     draw_text(c, RFM_X + 12, RFM_Y + 12, 2, 0xffffff, hdr);
+    const char *plbl = g_shp_reef_page == 0 ? "珊瑚1/2>" : g_shp_reef_page == 1 ? "珊瑚2/2>" : g_shp_reef_page == 2 ? "小生物 >" : "水质管理>";
+    button(c, RFM_X + RFM_W - 158, RFM_Y + 7, 86, 26, 0x0e2a34, MSP_TEAL, plbl, 2);
     button(c, RFM_X + RFM_W - 66, RFM_Y + 7, 56, 26, 0x0e2a34, MSP_DIM, "关闭", 2);
     /* Row 1: Tank Type & Live Rock Scape */
     char tbuf[48], rbuf[48], wbuf[48], lbuf[48];
@@ -16906,11 +17206,119 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t) {
     button(c, RFM_X + 188, RFM_Y + 70, 168, 25, reef_actinic_on() ? 0x1a2c6e : 0x0e2a34, MSP_TEAL, lbuf, 2);
 
     float clk = anim(t);
-    for (int i = 0; i < REEF_KIND_N; i++) {
-        int col = i % 3, row = i / 3;
+    int iy = RFM_GY + 2 * (RFM_CH + RFM_GAP) + 2;
+    int ay = RFM_Y + RFM_H - 36;
+    if (g_shp_reef_page == 3) {
+        /* Page 3: Interactive Water Quality Dashboard */
+        const reef_water_t *wt = reef_water();
+        int wg = reef_water_grade();
+        uint32_t gcol = wg == WATER_GREAT ? 0x38dcc7 : wg == WATER_FAIR ? 0xffd166 : 0xff5a5f;
+        const int cw = 168, ch = 66, gx = RFM_X + 12, gy = RFM_GY + 4;
+        /* Card 0: Temperature */
+        rect_fill(c, gx, gy, cw, ch, 0x0b1d23); rect_edge(c, gx, gy, cw, ch, 0x3b555d);
+        draw_text(c, gx + 10, gy + 8, 2, MSP_QUIET, "当前水温");
+        char v0[32], s0[32];
+        snprintf(v0, sizeof v0, "%.1f C", wt->temp_c);
+        snprintf(s0, sizeof s0, "适宜 %.1f C", reef_water_ideal_temp());
+        draw_text(c, gx + 10, gy + 28, 2, 0xffffff, v0);
+        draw_text(c, gx + 10, gy + 48, 1, MSP_TEAL, s0);
+        /* Card 1: Salinity SG (Marine) or pH (Freshwater) */
+        int c1x = gx + cw + 8;
+        rect_fill(c, c1x, gy, cw, ch, 0x0b1d23); rect_edge(c, c1x, gy, cw, ch, 0x3b555d);
+        char v1[32], s1[32];
+        if (reef_is_marine()) {
+            draw_text(c, c1x + 10, gy + 8, 2, MSP_QUIET, "海水盐度");
+            snprintf(v1, sizeof v1, "SG %.3f", wt->salinity);
+            snprintf(s1, sizeof s1, "标准 1.025 (pH %.1f)", wt->ph);
+        } else {
+            draw_text(c, c1x + 10, gy + 8, 2, MSP_QUIET, "酸碱度 pH");
+            snprintf(v1, sizeof v1, "pH %.1f", wt->ph);
+            snprintf(s1, sizeof s1, "适宜 pH %.1f", reef_water_ideal_ph());
+        }
+        draw_text(c, c1x + 10, gy + 28, 2, 0xffffff, v1);
+        draw_text(c, c1x + 10, gy + 48, 1, MSP_TEAL, s1);
+        /* Card 2: Nitrate NO3 with visual meter bar */
+        int r1y = gy + ch + 8;
+        rect_fill(c, gx, r1y, cw, ch, 0x0b1d23); rect_edge(c, gx, r1y, cw, ch, gcol);
+        draw_text(c, gx + 10, r1y + 8, 2, MSP_QUIET, "硝酸盐 NO3");
+        char v2[32]; snprintf(v2, sizeof v2, "%.1f ppm", wt->no3);
+        draw_text(c, gx + 10, r1y + 28, 2, gcol, v2);
+        int barw = cw - 20, fillw = (int)(barw * fminf(1.0f, wt->no3 / 40.0f));
+        rect_fill(c, gx + 10, r1y + 50, barw, 8, 0x162b33);
+        if (fillw > 0) rect_fill(c, gx + 10, r1y + 50, fillw, 8, gcol);
+        /* Card 3: Biological Filtration & Cleanup Crew */
+        rect_fill(c, c1x, r1y, cw, ch, 0x0b1d23); rect_edge(c, c1x, r1y, cw, ch, 0x3b555d);
+        draw_text(c, c1x + 10, r1y + 8, 2, MSP_QUIET, "硝化过滤");
+        draw_text(c, c1x + 10, r1y + 28, 2, wt->bio_boost > 0.0f ? 0x38dcc7 : 0xffffff,
+                  wt->bio_boost > 0.0f ? "菌群加速中" : "常规循环");
+        const char *bio_s = (reef_crit_active_count() > 0 && reef_rock_style() != ROCK_NONE) ? "活石+除垢生物" :
+                            reef_rock_style() != ROCK_NONE ? "活石培菌中" : "可加硝化菌";
+        draw_text(c, c1x + 10, r1y + 48, 1, MSP_TEAL, bio_s);
+        /* Status tip line */
+        const char *wtip = wg == WATER_GREAT ? "水质清澈稳定，鱼儿心情愉悦" :
+                           wg == WATER_FAIR  ? "营养盐略升，建议适时换水" :
+                                               "水质偏浊，请立即换水或补水";
+        draw_text(c, RFM_X + (RFM_W - text_w(wtip, 2)) / 2, iy, 2, gcol, wtip);
+        /* Bottom 3 maintenance action buttons */
+        const char *wlbls[3] = { "换水30%", "补水调质", "加硝化菌" };
+        const int bw = 104, gap = 10, x0 = RFM_X + (RFM_W - (3 * bw + 2 * gap)) / 2;
+        for (int b = 0; b < 3; b++) {
+            int bx = x0 + b * (bw + gap);
+            bool hi = (b == 0);
+            button(c, bx, ay, bw, 28, hi ? MSP_TEAL : 0x0e2a34, MSP_TEAL, wlbls[b], 2);
+            if (hi) draw_text(c, bx + (bw - text_w(wlbls[b], 2)) / 2, ay + 7, 2, MSP_INK, wlbls[b]);
+        }
+        return;
+    }
+    if (g_shp_reef_page == 2) {
+        /* Page 2: 3 Animated Marine Critters */
+        for (int i = 0; i < MCRIT_KIND_N; i++) {
+            int bx = RFM_GX + i * (RFM_CW + RFM_GAP), by = RFM_GY + 18;
+            const mcrit_slot_t *ms = reef_crit_slot(i);
+            bool lit = i == g_shp_reef_pick;
+            rect_fill(c, bx, by, RFM_CW, RFM_CH + 24, lit ? 0x14303a : 0x0b1d23);
+            rect_edge(c, bx, by, RFM_CW, RFM_CH + 24, lit ? 0xffffff : ms->active ? MSP_TEAL : 0x3b555d);
+            if (lit) rect_edge(c, bx + 1, by + 1, RFM_CW - 2, RFM_CH + 22, 0xffffff);
+            draw_mcrit_one(c, i, bx + RFM_CW * 0.5f, by + 44.0f, 1.0f, clk + i * 0.9f, false);
+            draw_text(c, bx + (RFM_CW - text_w(MCRIT_INFO[i].name, 2)) / 2, by + RFM_CH + 6, 2, lit ? 0xffffff : 0x9fd8e2, MCRIT_INFO[i].name);
+            if (ms->owned) {
+                const char *tag = ms->active ? "缸中" : "已购";
+                draw_text(c, bx + RFM_CW - text_w(tag, 1) - 4, by + 4, 1, ms->active ? MSP_TEAL : MSP_QUIET, tag);
+            } else {
+                char pr[16]; snprintf(pr, sizeof pr, "%d", MCRIT_INFO[i].price);
+                draw_text(c, bx + RFM_CW - text_w(pr, 1) - 4, by + 4, 1, 0xffd166, pr);
+            }
+        }
+        int pk = (g_shp_reef_pick >= 0 && g_shp_reef_pick < MCRIT_KIND_N) ? g_shp_reef_pick : 0;
+        const mcrit_slot_t *ms = reef_crit_slot(pk);
+        draw_text(c, RFM_X + (RFM_W - text_w(MCRIT_INFO[pk].desc, 2)) / 2, iy, 2, MSP_QUIET, MCRIT_INFO[pk].desc);
+        if (!ms->owned) {
+            bool can = t->sd_balance >= MCRIT_INFO[pk].price;
+            char blbl[32]; snprintf(blbl, sizeof blbl, "购买并放入 (%d)", MCRIT_INFO[pk].price);
+            int bw = 186, bx = RFM_X + (RFM_W - bw) / 2;
+            if (can) {
+                button(c, bx, ay, bw, 28, MSP_TEAL, MSP_TEAL, blbl, 2);
+                draw_text(c, bx + (bw - text_w(blbl, 2)) / 2, ay + 7, 2, MSP_INK, blbl);
+            } else {
+                button(c, bx, ay, bw, 28, 0x1c2f36, MSP_DIM, blbl, 2);
+            }
+        } else {
+            const char *lbl = ms->active ? "暂收起" : "放入缸中";
+            int bw = 148, bx = RFM_X + (RFM_W - bw) / 2;
+            button(c, bx, ay, bw, 28, MSP_TEAL, MSP_TEAL, lbl, 2);
+            draw_text(c, bx + (bw - text_w(lbl, 2)) / 2, ay + 7, 2, MSP_INK, lbl);
+        }
+        return;
+    }
+
+    int base = g_shp_reef_page == 0 ? 0 : 6;
+    int cnt  = g_shp_reef_page == 0 ? 6 : (REEF_KIND_N - 6);
+    for (int j = 0; j < cnt; j++) {
+        int i = base + j;
+        int col = j % 3, row = j / 3;
         int bx = RFM_GX + col * (RFM_CW + RFM_GAP), by = RFM_GY + row * (RFM_CH + RFM_GAP);
         const reef_slot_t *sl = reef_slot(i);
-        bool lit = i == g_shp_reef_pick;
+        bool lit = j == g_shp_reef_pick;
         rect_fill(c, bx, by, RFM_CW, RFM_CH, lit ? 0x14303a : 0x0b1d23);
         rect_edge(c, bx, by, RFM_CW, RFM_CH, lit ? 0xffffff : sl->placed ? MSP_TEAL : 0x3b555d);
         if (lit) rect_edge(c, bx + 1, by + 1, RFM_CW - 2, RFM_CH - 2, 0xffffff);
@@ -16924,11 +17332,9 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t) {
             draw_text(c, bx + RFM_CW - text_w(pr, 1) - 4, by + 4, 1, 0xffd166, pr);
         }
     }
-    int pk = (g_shp_reef_pick >= 0 && g_shp_reef_pick < REEF_KIND_N) ? g_shp_reef_pick : 0;
+    int pk = base + ((g_shp_reef_pick >= 0 && g_shp_reef_pick < cnt) ? g_shp_reef_pick : 0);
     const reef_slot_t *sl = reef_slot(pk);
-    int iy = RFM_GY + 2 * (RFM_CH + RFM_GAP) + 2;
     draw_text(c, RFM_X + (RFM_W - text_w(REEF_INFO[pk].desc, 2)) / 2, iy, 2, MSP_QUIET, REEF_INFO[pk].desc);
-    int ay = RFM_Y + RFM_H - 36;
     if (!sl->owned) {
         bool can = t->sd_balance >= REEF_INFO[pk].price;
         char blbl[32]; snprintf(blbl, sizeof blbl, "购买并放入 (%d)", REEF_INFO[pk].price);
@@ -17172,22 +17578,27 @@ static void shop_fry_modal(ctx_t *c, const tank_t *t, uint16_t *fb, int stride) 
     rect_fill(c, X, Y, W, H, 0x04141a);
     rect_edge(c, X, Y, W, H, MSP_TEAL); rect_edge(c, X + 1, Y + 1, W - 2, H - 2, 0x1c2f36);
     const bool marine = g_shp_fry_tab > 0;
-    const char *title = g_shp_fry_tab == 1 ? "海水鱼苗 1/3" : g_shp_fry_tab == 2 ? "海水鱼苗 2/3" : g_shp_fry_tab == 3 ? "FOT明星鱼 3/3" : "精选鱼苗";
+    static const char *const FRY_TITLES[7] = {
+        "精选鱼苗", "海水鱼 1/6", "海水鱼 2/6", "明星海鱼 3/6",
+        "珊瑚海鱼 4/6", "南美草缸 5/6", "三湖慈鲷 6/6"
+    };
+    const char *title = FRY_TITLES[g_shp_fry_tab >= 0 && g_shp_fry_tab < 7 ? g_shp_fry_tab : 0];
     draw_text(c, X + 14, Y + 15, 3, 0xffffff, title);
     /* Mode / page switch pill at top-right of modal */
     const int tw = 86, th = 26, tx = X + W - tw - 12, ty = Y + 11;
-    const char *tlbl = g_shp_fry_tab == 0 ? "海水鱼 >" : g_shp_fry_tab < 3 ? "下一页 >" : "< 普通鱼";
+    const char *tlbl = g_shp_fry_tab == 0 ? "名贵鱼 >" : g_shp_fry_tab < 6 ? "下一页 >" : "< 普通鱼";
     button(c, tx, ty, tw, th, 0x0e2a34, MSP_TEAL, tlbl, 2);
     for (int k = 0; k < FRY_OFFER_N; k++) {
         int bx = SHP_FRY_BOX_X(k), by = SHP_FRY_BOX_Y;
         if (marine) {
-            int sp = (g_shp_fry_tab == 1 ? 1 : g_shp_fry_tab == 2 ? 4 : 7) + k;
-            if (sp >= FISH_SP_N) sp = FISH_SP_CLOWN;
-            bool lit = k == g_shp_fry_pick;
+            int sp = 1 + (g_shp_fry_tab - 1) * 3 + k;
+            bool valid = sp < FISH_SP_N;
+            bool lit = valid && k == g_shp_fry_pick;
             rect_fill(c, bx, by, SHP_FRY_BOX_W, SHP_FRY_BOX_H, lit ? 0x14303a : 0x0b1d23);
-            uint32_t e = lit ? 0xffffff : 0x4d6a72;
+            uint32_t e = lit ? 0xffffff : valid ? 0x4d6a72 : 0x1c2f36;
             rect_edge(c, bx, by, SHP_FRY_BOX_W, SHP_FRY_BOX_H, e);
             if (lit) rect_edge(c, bx + 1, by + 1, SHP_FRY_BOX_W - 2, SHP_FRY_BOX_H - 2, e);
+            if (!valid) continue;
             marine_fry_draw(fb, stride, bx + SHP_FRY_BOX_W / 2, by + 34, 1.45f, sp, t->clock + k * 0.7f);
             draw_text(c, bx + (SHP_FRY_BOX_W - text_w(SPECIES_NAMES[sp], 2)) / 2, by + SHP_FRY_BOX_H - 20, 2, lit ? 0xffffff : 0x9fd8e2, SPECIES_NAMES[sp]);
         } else {
@@ -17625,6 +18036,12 @@ static int shp_tap(const tank_t *t, float x, float y) {
                                                                    MOVE, SHELVE, a close) (THE TOUCH RULE: not restarted) */
     if (g_shp_modal == SHP_MODAL_REEF) {
         if (x >= RFM_X + RFM_W - 72 && x < RFM_X + RFM_W && y >= RFM_Y && y < RFM_Y + 38) { g_shp_modal = -1; return SHOP_TAP_KEPT; }
+        /* Page/tab switch button: Corals 1/2 -> Corals 2/2 -> Marine Critters -> Water Quality */
+        if (x >= RFM_X + RFM_W - 162 && x < RFM_X + RFM_W - 72 && y >= RFM_Y && y < RFM_Y + 38) {
+            g_shp_reef_page = (g_shp_reef_page + 1) % 4;
+            g_shp_reef_pick = 0;
+            return SHOP_TAP_KEPT;
+        }
         /* Row 1: Tank type & live rock style switch pills */
         if (y >= RFM_Y + 38 && y < RFM_Y + 67) {
             if (x >= RFM_X + 8 && x < RFM_X + 184) { reef_set_tank_type((reef_tank_type() + 1) % TANK_TYPE_N); return SHOP_TAP_KEPT; }
@@ -17635,17 +18052,59 @@ static int shp_tap(const tank_t *t, float x, float y) {
             if (x >= RFM_X + 8 && x < RFM_X + 184) { reef_set_wave_mode((reef_wave_mode() + 1) % REEF_WAVE_N); return SHOP_TAP_KEPT; }
             if (x >= RFM_X + 184 && x < RFM_X + RFM_W - 8) { reef_set_light_mode((reef_light_mode() + 1) % REEF_LIGHT_N); return SHOP_TAP_KEPT; }
         }
-        for (int i = 0; i < REEF_KIND_N; i++) {
-            int col = i % 3, row = i / 3;
+        int ay = RFM_Y + RFM_H - 36;
+        if (g_shp_reef_page == 3) {
+            if (y >= ay - 6 && y < ay + 34) {
+                const int bw = 104, gap = 10, x0 = RFM_X + (RFM_W - (3 * bw + 2 * gap)) / 2;
+                for (int b = 0; b < 3; b++) {
+                    int bx = x0 + b * (bw + gap);
+                    if (x >= bx - 4 && x < bx + bw + 4) {
+                        if (b == 0) reef_water_change();
+                        else if (b == 1) reef_water_topoff();
+                        else if (b == 2) reef_water_add_bio();
+                        return SHOP_TAP_KEPT;
+                    }
+                }
+            }
+            if (x < RFM_X || x >= RFM_X + RFM_W || y < RFM_Y || y >= RFM_Y + RFM_H) g_shp_modal = -1;
+            return SHOP_TAP_KEPT;
+        }
+        if (g_shp_reef_page == 2) {
+            for (int i = 0; i < MCRIT_KIND_N; i++) {
+                int bx = RFM_GX + i * (RFM_CW + RFM_GAP), by = RFM_GY + 18;
+                if (x >= bx - 4 && x < bx + RFM_CW + 4 && y >= by - 4 && y < by + RFM_CH + 28) {
+                    g_shp_reef_pick = i;
+                    return SHOP_TAP_KEPT;
+                }
+            }
+            int pk = (g_shp_reef_pick >= 0 && g_shp_reef_pick < MCRIT_KIND_N) ? g_shp_reef_pick : 0;
+            const mcrit_slot_t *ms = reef_crit_slot(pk);
+            if (y >= ay - 6 && y < ay + 34) {
+                if (!ms->owned) {
+                    int bw = 186, bx = RFM_X + (RFM_W - bw) / 2;
+                    if (x >= bx - 8 && x < bx + bw + 8 && t->sd_balance >= MCRIT_INFO[pk].price)
+                        return SHOP_TAP_MCRIT_BUY + pk;
+                } else {
+                    int bw = 148, bx = RFM_X + (RFM_W - bw) / 2;
+                    if (x >= bx - 8 && x < bx + bw + 8) reef_crit_toggle(pk);
+                }
+                return SHOP_TAP_KEPT;
+            }
+            if (x < RFM_X || x >= RFM_X + RFM_W || y < RFM_Y || y >= RFM_Y + RFM_H) g_shp_modal = -1;
+            return SHOP_TAP_KEPT;
+        }
+        int base = g_shp_reef_page == 0 ? 0 : 6;
+        int cnt  = g_shp_reef_page == 0 ? 6 : (REEF_KIND_N - 6);
+        for (int j = 0; j < cnt; j++) {
+            int col = j % 3, row = j / 3;
             int bx = RFM_GX + col * (RFM_CW + RFM_GAP), by = RFM_GY + row * (RFM_CH + RFM_GAP);
             if (x >= bx - 4 && x < bx + RFM_CW + 4 && y >= by - 4 && y < by + RFM_CH + 4) {
-                g_shp_reef_pick = i;
+                g_shp_reef_pick = j;
                 return SHOP_TAP_KEPT;
             }
         }
-        int pk = (g_shp_reef_pick >= 0 && g_shp_reef_pick < REEF_KIND_N) ? g_shp_reef_pick : 0;
+        int pk = base + ((g_shp_reef_pick >= 0 && g_shp_reef_pick < cnt) ? g_shp_reef_pick : 0);
         const reef_slot_t *sl = reef_slot(pk);
-        int ay = RFM_Y + RFM_H - 36;
         if (y >= ay - 6 && y < ay + 34) {
             if (!sl->owned) {
                 int bw = 186, bx = RFM_X + (RFM_W - bw) / 2;
@@ -17671,7 +18130,7 @@ static int shp_tap(const tank_t *t, float x, float y) {
     if (g_shp_modal == SHP_MODAL_FRY) {                       /* the fry: tab switches regular/marine, a box picks, BUY buys, elsewhere closes */
         const int tw = 86, th = 26, tx = SHP_MODAL_X + SHP_MODAL_W - tw - 12, ty = SHP_MODAL_Y + 11;
         if (x >= tx - 8 && x < tx + tw + 8 && y >= ty - 8 && y < ty + th + 8) {
-            g_shp_fry_tab = (g_shp_fry_tab + 1) % 4;
+            g_shp_fry_tab = (g_shp_fry_tab + 1) % 7;
             g_shp_fry_pick = 0;
             if (g_shp_fry_tab == 0) { int k = fry_first_left(); if (k >= 0) g_shp_fry_pick = k; }
             return SHOP_TAP_KEPT;
@@ -17679,7 +18138,11 @@ static int shp_tap(const tank_t *t, float x, float y) {
         if (y >= SHP_FRY_BOX_Y - 8 && y < SHP_FRY_BOX_Y + SHP_FRY_BOX_H + 6)
             for (int k = 0; k < FRY_OFFER_N; k++)
                 if (x >= SHP_FRY_BOX_X(k) - SHP_FRY_BOX_GAP / 2 && x < SHP_FRY_BOX_X(k) + SHP_FRY_BOX_W + SHP_FRY_BOX_GAP / 2) {
-                    if (g_shp_fry_tab > 0) { g_shp_fry_pick = k; return SHOP_TAP_KEPT; }
+                    if (g_shp_fry_tab > 0) {
+                        int sp = 1 + (g_shp_fry_tab - 1) * 3 + k;
+                        if (sp < FISH_SP_N) g_shp_fry_pick = k;
+                        return SHOP_TAP_KEPT;
+                    }
                     fry_offer_t o; progression_fry_offer(k, &o);
                     if (!o.sold) g_shp_fry_pick = k;
                     return SHOP_TAP_KEPT;
@@ -17689,7 +18152,7 @@ static int shp_tap(const tank_t *t, float x, float y) {
         const int tab = g_shp_fry_tab;
         g_shp_modal = -1;
         if (tab > 0) {
-            int sp = (tab == 1 ? 1 : tab == 2 ? 4 : 7) + (g_shp_fry_pick >= 0 && g_shp_fry_pick < FRY_OFFER_N ? g_shp_fry_pick : 0);
+            int sp = 1 + (tab - 1) * 3 + (g_shp_fry_pick >= 0 && g_shp_fry_pick < FRY_OFFER_N ? g_shp_fry_pick : 0);
             if (sp >= FISH_SP_N) sp = FISH_SP_CLOWN;
             if (on_btn && progression_fry_room_to_buy(t) && t->sd_balance >= SD_PRICE_FRY)
                 return SHOP_TAP_FRY + FRY_OFFER_MARINE_BASE + sp;

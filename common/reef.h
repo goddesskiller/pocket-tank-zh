@@ -33,8 +33,30 @@ enum {
     REEF_BRAIN,          /* 荧光脑珊瑚 */
     REEF_ZOA,            /* 纽扣珊瑚丛 */
     REEF_MUSHROOM,       /* 蘑菇珊瑚 */
+    REEF_HAMMER,         /* 榔头珊瑚 */
+    REEF_GSP,            /* 荧光草皮 */
+    REEF_MONTIPORA,      /* 瓦片珊瑚 */
+    REEF_TUBEWORM,       /* 管虫千手佛 */
     REEF_KIND_N
 };
+
+enum {
+    MCRIT_CLEANER_SHRIMP = 0, /* 清洁虾 */
+    MCRIT_STARFISH,           /* 翻砂海星 */
+    MCRIT_MINI_JELLY,         /* 发光小水母 */
+    MCRIT_KIND_N
+};
+
+typedef struct {
+    const char *name;
+    const char *desc;
+    int         price;
+} mcrit_info_t;
+
+typedef struct {
+    uint8_t owned;
+    uint8_t active;
+} mcrit_slot_t;
 
 #define REEF_COLOR_N 6
 
@@ -78,8 +100,9 @@ extern const char       *const TANK_TYPE_NAMES[TANK_TYPE_N];
 extern const char       *const ROCK_STYLE_NAMES[ROCK_STYLE_N];
 extern const char       *const REEF_WAVE_NAMES[REEF_WAVE_N];
 extern const char       *const REEF_LIGHT_NAMES[REEF_LIGHT_N];
-extern const reef_info_t REEF_INFO[REEF_KIND_N];
-extern const reef_pal_t  REEF_PAL[REEF_COLOR_N];
+extern const reef_info_t  REEF_INFO[REEF_KIND_N];
+extern const reef_pal_t   REEF_PAL[REEF_COLOR_N];
+extern const mcrit_info_t MCRIT_INFO[MCRIT_KIND_N];
 
 void               reef_reset_defaults(void);
 void               reef_load(void);
@@ -115,5 +138,40 @@ int                reef_drag_kind(void);
 void               reef_drag_begin(int kind);
 void               reef_drag_end(void);
 bool               reef_drag_touch(float x, float y, bool down);
+
+/* Extra marine critters (Cleaner Shrimp, Sand Starfish, Glowing Mini Jelly) */
+const mcrit_slot_t *reef_crit_slot(int kind);
+int                 reef_crit_active_count(void);
+bool                reef_crit_buy(tank_t *t, int kind);
+void                reef_crit_toggle(int kind);
+
+/* Helper: solid rock-ledge Y (or sand bed) at pixel X */
+float               reef_rock_ledge_y_px(float x_px);
+
+/* Water quality simulation (exp/multi-tank) */
+enum {
+    WATER_GREAT = 0, /* 极佳 */
+    WATER_FAIR,      /* 良好 */
+    WATER_POOR,      /* 需换水 */
+};
+
+typedef struct {
+    float temp_c;     /* 水温 °C */
+    float salinity;   /* 海水比重 SG (1.020..1.032) */
+    float ph;         /* 酸碱度 pH (5.5..8.8) */
+    float no3;        /* 硝酸盐 NO3 ppm (0..50) */
+    float bio_boost;  /* 硝化菌加速剩余秒数 */
+} reef_water_t;
+
+const reef_water_t *reef_water(void);
+int                 reef_water_grade(void);
+const char         *reef_water_grade_name(void);
+float               reef_water_ideal_ph(void);
+float               reef_water_ideal_temp(void);
+void                reef_water_step(const tank_t *t, float dt);
+void                reef_water_feed(void);
+void                reef_water_change(void);
+void                reef_water_topoff(void);
+void                reef_water_add_bio(void);
 
 #endif /* REEF_H */

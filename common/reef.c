@@ -4,17 +4,24 @@
 
 #define REEF_BLOB_KEY   "reef"
 #define REEF_BLOB_MAGIC 0x52454546u /* "REEF" */
-#define REEF_BLOB_VER   2
+#define REEF_BLOB_VER   4
 
 typedef struct {
-    uint32_t    magic;
-    uint16_t    ver;
-    uint16_t    count;
-    uint8_t     tank_type;
-    uint8_t     rock_style;
-    uint8_t     wave_mode;
-    uint8_t     light_mode;
-    reef_slot_t slot[REEF_KIND_N];
+    uint32_t     magic;
+    uint16_t     ver;
+    uint16_t     count;
+    uint8_t      tank_type;
+    uint8_t      rock_style;
+    uint8_t      wave_mode;
+    uint8_t      light_mode;
+    reef_slot_t  slot[REEF_KIND_N];
+    mcrit_slot_t crit[MCRIT_KIND_N];
+    /* ver >= 4: compact water quality state */
+    uint16_t     temp_x10;
+    uint16_t     sg_x1000;
+    uint16_t     ph_x10;
+    uint16_t     no3_x10;
+    uint16_t     bio_min;
 } reef_blob_t;
 
 const char *const TANK_TYPE_NAMES[TANK_TYPE_N] = {
@@ -51,6 +58,16 @@ const reef_info_t REEF_INFO[REEF_KIND_N] = {
     { "荧光脑珊瑚", "贴底荧光迷宫纹理半球",      90, 1, 63, 96 },
     { "纽扣珊瑚丛", "高低错落彩色荧光小花盘",    70, 2, 72, 60 },
     { "蘑菇珊瑚",   "波浪伞盖软体荧光蘑菇",      60, 3, 86, 96 },
+    { "榔头珊瑚",   "T形荧光榔头触手，海浪摇曳", 95, 1, 24, 60 },
+    { "荧光草皮",   "铺石荧光翠绿星花毯，超治愈", 65, 1, 44, 56 },
+    { "瓦片珊瑚",   "螺旋层叠硬骨层片，边缘发光",105, 0, 57, 56 },
+    { "管虫千手佛", "钙质软管绽放双层羽毛花冠",  85, 3, 79, 60 },
+};
+
+const mcrit_info_t MCRIT_INFO[MCRIT_KIND_N] = {
+    { "清洁虾",     "红白条纹+雪白长须，活石巡逻", 90 },
+    { "翻砂海星",   "珊瑚橙五角星，沙底慢行除垢",  75 },
+    { "发光小水母", "半透明荧光伞盖，脉动漂浮",   120 },
 };
 
 const reef_pal_t REEF_PAL[REEF_COLOR_N] = {
@@ -62,15 +79,18 @@ const reef_pal_t REEF_PAL[REEF_COLOR_N] = {
     { 0xf59e0b, 0xfef9c3, 0x7c4506 }, /* 烈焰金 */
 };
 
-static reef_slot_t s_slots[REEF_KIND_N];
-static uint8_t     s_tank_type  = TANK_TYPE_FRESH;
-static uint8_t     s_rock_style = ROCK_NONE;
-static uint8_t     s_wave_mode  = REEF_WAVE_GENTLE;
-static uint8_t     s_light_mode = REEF_LIGHT_DAY;
-static bool        s_loaded     = false;
+static reef_slot_t  s_slots[REEF_KIND_N];
+static mcrit_slot_t s_crits[MCRIT_KIND_N];
+static reef_water_t s_water;
+static float        s_water_save_acc = 0.0f;
+static uint8_t      s_tank_type  = TANK_TYPE_FRESH;
+static uint8_t      s_rock_style = ROCK_NONE;
+static uint8_t      s_wave_mode  = REEF_WAVE_GENTLE;
+static uint8_t      s_light_mode = REEF_LIGHT_DAY;
+static bool         s_loaded     = false;
 
-static int         s_drag_kind  = -1;
-static bool        s_drag_down  = false;
+static int          s_drag_kind  = -1;
+static bool         s_drag_down  = false;
 
 void reef_reset_defaults(void) {
     s_tank_type  = TANK_TYPE_FRESH;
@@ -86,6 +106,16 @@ void reef_reset_defaults(void) {
         s_slots[i].x_pct  = REEF_INFO[i].def_x_pct;
         s_slots[i].y_pct  = REEF_INFO[i].def_y_pct;
     }
+    for (int i = 0; i < MCRIT_KIND_N; i++) {
+        s_crits[i].owned  = 0;
+        s_crits[i].active = 0;
+    }
+    s_water.temp_c    = 25.0f;
+    s_water.salinity  = 1.025f;
+    s_water.ph        = 6.8f;
+    s_water.no3       = 3.2f;
+    s_water.bio_boost = 0.0f;
+    s_water_save_acc  = 0.0f;
     s_loaded = true;
 }
 
@@ -107,6 +137,19 @@ void reef_load(void) {
             s_slots[i].x_pct  = (b.slot[i].x_pct >= 10 && b.slot[i].x_pct <= 90) ? b.slot[i].x_pct : REEF_INFO[i].def_x_pct;
             s_slots[i].y_pct  = (b.slot[i].y_pct >= 42 && b.slot[i].y_pct <= 96) ? b.slot[i].y_pct : REEF_INFO[i].def_y_pct;
         }
+        if (b.ver >= 3 && got >= (size_t)((uint8_t *)&b.temp_x10 - (uint8_t *)&b)) {
+            for (int i = 0; i < MCRIT_KIND_N; i++) {
+                s_crits[i].owned  = b.crit[i].owned ? 1 : 0;
+                s_crits[i].active = (s_crits[i].owned && b.crit[i].active) ? 1 : 0;
+            }
+        }
+        if (b.ver >= 4 && got >= sizeof(reef_blob_t)) {
+            if (b.temp_x10 >= 160 && b.temp_x10 <= 340) s_water.temp_c   = b.temp_x10 * 0.1f;
+            if (b.sg_x1000 >= 1015 && b.sg_x1000 <= 1035) s_water.salinity = b.sg_x1000 * 0.001f;
+            if (b.ph_x10   >= 50  && b.ph_x10   <= 90)  s_water.ph       = b.ph_x10 * 0.1f;
+            if (b.no3_x10  <= 500)                      s_water.no3      = b.no3_x10 * 0.1f;
+            s_water.bio_boost = (float)b.bio_min * 60.0f;
+        }
     }
 }
 
@@ -122,6 +165,12 @@ void reef_save(void) {
     b.wave_mode  = s_wave_mode;
     b.light_mode = s_light_mode;
     memcpy(b.slot, s_slots, sizeof s_slots);
+    memcpy(b.crit, s_crits, sizeof s_crits);
+    b.temp_x10   = (uint16_t)(s_water.temp_c * 10.0f + 0.5f);
+    b.sg_x1000   = (uint16_t)(s_water.salinity * 1000.0f + 0.5f);
+    b.ph_x10     = (uint16_t)(s_water.ph * 10.0f + 0.5f);
+    b.no3_x10    = (uint16_t)(s_water.no3 * 10.0f + 0.5f);
+    b.bio_min    = (uint16_t)(s_water.bio_boost > 0.0f ? (s_water.bio_boost / 60.0f + 0.5f) : 0.0f);
     persist_port_blob_save(REEF_BLOB_KEY, &b, sizeof b);
 }
 
@@ -184,6 +233,10 @@ void reef_set_tank_type(int type) {
     } else {
         s_rock_style = ROCK_NONE;
     }
+    /* Match baseline water chemistry to the newly selected biotope */
+    s_water.ph     = reef_water_ideal_ph();
+    s_water.temp_c = reef_water_ideal_temp();
+    if (reef_is_marine()) s_water.salinity = 1.025f;
     reef_save();
 }
 
@@ -378,4 +431,150 @@ bool reef_drag_touch(float x, float y, bool down) {
         reef_save();
     }
     return true;
+}
+
+const mcrit_slot_t *reef_crit_slot(int kind) {
+    if (!s_loaded) reef_load();
+    if (kind < 0 || kind >= MCRIT_KIND_N) return &s_crits[0];
+    return &s_crits[kind];
+}
+
+int reef_crit_active_count(void) {
+    if (!s_loaded) reef_load();
+    int n = 0;
+    for (int i = 0; i < MCRIT_KIND_N; i++) if (s_crits[i].owned && s_crits[i].active) n++;
+    return n;
+}
+
+bool reef_crit_buy(tank_t *t, int kind) {
+    if (!s_loaded) reef_load();
+    if (!t || kind < 0 || kind >= MCRIT_KIND_N) return false;
+    if (s_crits[kind].owned) return false;
+    int price = MCRIT_INFO[kind].price;
+    if (t->sd_balance < price) return false;
+    t->sd_balance -= price;
+    s_crits[kind].owned  = 1;
+    s_crits[kind].active = 1;
+    reef_save();
+    progression_save(t);
+    return true;
+}
+
+void reef_crit_toggle(int kind) {
+    if (!s_loaded) reef_load();
+    if (kind < 0 || kind >= MCRIT_KIND_N || !s_crits[kind].owned) return;
+    s_crits[kind].active = !s_crits[kind].active;
+    reef_save();
+}
+
+float reef_rock_ledge_y_px(float x_px) {
+    float x_pct = (x_px / (float)TANK_W) * 100.0f;
+    if (x_pct < 10.0f) x_pct = 10.0f;
+    if (x_pct > 90.0f) x_pct = 90.0f;
+    return reef_rock_ledge_y(x_pct);
+}
+
+/* ---- Water Quality System (exp/multi-tank) ---- */
+
+float reef_water_ideal_ph(void) {
+    int tt = reef_tank_type();
+    if (tt == TANK_TYPE_REEF || tt == TANK_TYPE_FOT || tt == TANK_TYPE_CICHLID) return 8.2f;
+    if (tt == TANK_TYPE_BLACKWATER) return 6.2f;
+    if (tt == TANK_TYPE_STREAM)     return 7.2f;
+    return 6.8f; /* freshwater planted */
+}
+
+float reef_water_ideal_temp(void) {
+    return reef_tank_type() == TANK_TYPE_STREAM ? 21.5f : 25.0f;
+}
+
+const reef_water_t *reef_water(void) {
+    if (!s_loaded) reef_load();
+    return &s_water;
+}
+
+int reef_water_grade(void) {
+    if (!s_loaded) reef_load();
+    float ph_err = s_water.ph - reef_water_ideal_ph();
+    if (ph_err < 0.0f) ph_err = -ph_err;
+    bool sg_bad = reef_is_marine() && (s_water.salinity > 1.0285f || s_water.salinity < 1.0215f);
+    if (s_water.no3 >= 25.0f || ph_err >= 0.7f || sg_bad) return WATER_POOR;
+    if (s_water.no3 >= 10.0f || ph_err >= 0.35f || (reef_is_marine() && s_water.salinity > 1.027f)) return WATER_FAIR;
+    return WATER_GREAT;
+}
+
+const char *reef_water_grade_name(void) {
+    int g = reef_water_grade();
+    return g == WATER_GREAT ? "极佳" : g == WATER_FAIR ? "良好" : "需换水";
+}
+
+void reef_water_step(const tank_t *t, float dt) {
+    if (!s_loaded) reef_load();
+    if (dt <= 0.0f) return;
+    if (dt > 5.0f) dt = 5.0f;
+    if (s_water.bio_boost > 0.0f) {
+        s_water.bio_boost -= dt;
+        if (s_water.bio_boost < 0.0f) s_water.bio_boost = 0.0f;
+    }
+    /* Gentle day/night temperature drift around biotope ideal */
+    float target_t = reef_water_ideal_temp() + (t && t->night ? -0.4f : 0.3f);
+    s_water.temp_c += (target_t - s_water.temp_c) * (dt * 0.002f);
+    /* Nutrient (NO3) accumulation from fish bioload, offset by live rock, corals & cleanup crew */
+    int nf = t ? t->n_fish : 2;
+    float load = 0.00025f * (float)(nf > 0 ? nf : 1);
+    float filter = 1.0f;
+    if (s_rock_style != ROCK_NONE) filter += 0.35f;
+    if (s_crits[MCRIT_CLEANER_SHRIMP].owned && s_crits[MCRIT_CLEANER_SHRIMP].active) filter += 0.35f;
+    if (s_crits[MCRIT_STARFISH].owned && s_crits[MCRIT_STARFISH].active) filter += 0.30f;
+    if (s_water.bio_boost > 0.0f) filter *= 2.0f;
+    s_water.no3 += (load / filter) * dt;
+    if (s_water.no3 > 50.0f) s_water.no3 = 50.0f;
+    /* Marine evaporation gently raises salinity SG over hours */
+    if (reef_is_marine()) {
+        s_water.salinity += 0.00000045f * dt;
+        if (s_water.salinity > 1.0315f) s_water.salinity = 1.0315f;
+    }
+    /* High NO3 gently pulls pH slightly acidic over time */
+    if (s_water.no3 > 15.0f) {
+        s_water.ph -= 0.000025f * dt;
+        if (s_water.ph < 5.6f) s_water.ph = 5.6f;
+    }
+    s_water_save_acc += dt;
+    if (s_water_save_acc >= 180.0f) {
+        s_water_save_acc = 0.0f;
+        reef_save();
+    }
+}
+
+void reef_water_feed(void) {
+    if (!s_loaded) reef_load();
+    s_water.no3 += (s_water.bio_boost > 0.0f ? 0.35f : 0.70f);
+    if (s_water.no3 > 50.0f) s_water.no3 = 50.0f;
+}
+
+void reef_water_change(void) {
+    if (!s_loaded) reef_load();
+    s_water.no3 *= 0.45f;
+    if (s_water.no3 < 1.5f) s_water.no3 = 1.5f;
+    float iph = reef_water_ideal_ph();
+    s_water.ph += (iph - s_water.ph) * 0.65f;
+    if (reef_is_marine()) s_water.salinity += (1.025f - s_water.salinity) * 0.65f;
+    s_water.temp_c += (reef_water_ideal_temp() - s_water.temp_c) * 0.50f;
+    reef_save();
+}
+
+void reef_water_topoff(void) {
+    if (!s_loaded) reef_load();
+    if (reef_is_marine()) s_water.salinity = 1.025f;
+    s_water.ph = reef_water_ideal_ph();
+    s_water.temp_c = reef_water_ideal_temp();
+    reef_save();
+}
+
+void reef_water_add_bio(void) {
+    if (!s_loaded) reef_load();
+    s_water.bio_boost = 86400.0f; /* 24h biological filtration boost */
+    s_water.no3 -= 4.0f;
+    if (s_water.no3 < 1.0f) s_water.no3 = 1.0f;
+    reef_save();
 }

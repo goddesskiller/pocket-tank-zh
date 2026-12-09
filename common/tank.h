@@ -163,7 +163,7 @@ enum { PATTERN_BARS, PATTERN_MASK, PATTERN_EYEBAND, PATTERN_SOLID, PATTERN_N };
 #define PATTERN_TILES 3
 extern const char *const SHAPE_NAMES[SHAPE_N], *const FINS_NAMES[FINS_N], *const PATTERN_NAMES[PATTERN_N];
 
-/* Classic marine reef species (CN edition, stored separately from save_t to preserve save layout lock). */
+/* Classic marine & biotope species (CN marine edition, stored separately from save_t to preserve save layout lock). */
 enum {
     FISH_SP_NONE = 0,
     FISH_SP_CLOWN,       /* 小丑鱼 */
@@ -174,6 +174,14 @@ enum {
     FISH_SP_DAMSEL,      /* 蓝魔鬼 */
     FISH_SP_EMPEROR,     /* 皇后神仙 (FOT明星) */
     FISH_SP_COPPERBAND,  /* 三间火箭 (FOT明星) */
+    FISH_SP_BLACKCLOWN,  /* 黑冰小丑 */
+    FISH_SP_POWDERBLUE,  /* 粉蓝吊 */
+    FISH_SP_PURPLETANG,  /* 紫吊 */
+    FISH_SP_FIRE_GOBY,   /* 雷达虾虎 */
+    FISH_SP_CARDINAL,    /* 宝莲灯 (草缸/黑水缸) */
+    FISH_SP_DISCUS,      /* 七彩神仙 (南美黑水缸) */
+    FISH_SP_FRONTOZA,    /* 蓝六间 (三湖慈鲷缸) */
+    FISH_SP_YELLOWLAB,   /* 黄王子 (三湖慈鲷缸) */
     FISH_SP_N
 };
 extern const char *const SPECIES_NAMES[FISH_SP_N];

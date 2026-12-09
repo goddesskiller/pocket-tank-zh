@@ -1054,6 +1054,8 @@ void setup_evo_bands_draw(const tank_t *t, uint16_t *fb, int stride, double cloc
     evo_sounds(t, &pg);
     render_evo_bands(t, fb, stride, clock, &pg);
 }
+static int s_marine_page = 0;
+
 int setup_hit(float x, float y) {
     if (!s_active) return 0;
     x -= PAGE_X; y -= PAGE_Y;                           /* the page's own coordinates (render.h) */
@@ -1061,10 +1063,17 @@ int setup_hit(float x, float y) {
     if (s_evo) return evo_hit(x, y);
     if (s_marine_pick && page_is_body()) {
         if (in_box(x, y, MR_X + MR_W - 68, MR_Y + 8, 58, 26, 8)) return SETUP_HIT_MARINE_CLOSE;
-        for (int i = 0; i < FISH_SP_N - 1; i++) {
+        if (in_box(x, y, MR_X + MR_W - 144, MR_Y + 8, 70, 26, 8)) {
+            s_marine_page = (s_marine_page + 1) % 2;
+            return 0;
+        }
+        int base = 1 + s_marine_page * 8;
+        int cnt = FISH_SP_N - base;
+        if (cnt > 8) cnt = 8;
+        for (int i = 0; i < cnt; i++) {
             int col = i % 4, row = i / 4;
             int cx = MR_GX + col * (MR_CW + MR_GAP), cy = MR_GY + row * (MR_CH + MR_GAP);
-            if (in_box(x, y, cx, cy, MR_CW, MR_CH, 4)) return SETUP_HIT_MARINE_PICK0 + 1 + i;
+            if (in_box(x, y, cx, cy, MR_CW, MR_CH, 4)) return SETUP_HIT_MARINE_PICK0 + base + i;
         }
         if (in_box(x, y, MR_X + 12, MR_Y + MR_H - 36, 174, 28, 6)) {
             reef_set_tank_type((reef_tank_type() + 1) % TANK_TYPE_N);
@@ -2375,7 +2384,7 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
         if (!setup_lab_black()) st_tiles(t, fb, stride, clock);         /* (the lab's held page: a moving box of their own) */
         if (body) {
             const fish_t *cf = &t->fish[page_fish()];
-            const char *mlbl = (cf->species > FISH_SP_NONE && cf->species < FISH_SP_N) ? SPECIES_NAMES[cf->species] : "海水鱼";
+            const char *mlbl = (cf->species > FISH_SP_NONE && cf->species < FISH_SP_N) ? SPECIES_NAMES[cf->species] : "名贵鱼";
             render_button(fb, stride, MR_BTN_X, MR_BTN_Y, MR_BTN_W, MR_BTN_H, cf->species ? 0x133844 : C_KEY, C_EDGE, mlbl, 2);
         }
         if (body && s_marine_pick) {
@@ -2383,11 +2392,15 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
             render_rect(fb, stride, MR_X, MR_Y, MR_W, MR_H, 0x05161c);
             render_rect_edge(fb, stride, MR_X, MR_Y, MR_W, MR_H, C_EDGE);
             render_rect_edge(fb, stride, MR_X + 1, MR_Y + 1, MR_W - 2, MR_H - 2, C_DIM);
-            render_text(fb, stride, MR_X + 14, MR_Y + 12, 2, C_TEXT, "选择经典海水鱼 (8种)");
+            render_text(fb, stride, MR_X + 14, MR_Y + 12, 2, C_TEXT, s_marine_page == 0 ? "名贵鱼种 1/2 (16种)" : "名贵鱼种 2/2 (16种)");
+            render_button(fb, stride, MR_X + MR_W - 144, MR_Y + 8, 70, 26, 0x0e2a34, C_EDGE, s_marine_page == 0 ? "下一页>" : "<上一页", 2);
             render_button(fb, stride, MR_X + MR_W - 68, MR_Y + 8, 58, 26, C_KEY, C_DIM, "关闭", 2);
             const fish_t *cf = &t->fish[page_fish()];
-            for (int i = 0; i < FISH_SP_N - 1; i++) {
-                int sp = 1 + i;
+            int base = 1 + s_marine_page * 8;
+            int cnt = FISH_SP_N - base;
+            if (cnt > 8) cnt = 8;
+            for (int i = 0; i < cnt; i++) {
+                int sp = base + i;
                 int col = i % 4, row = i / 4;
                 int cx = MR_GX + col * (MR_CW + MR_GAP), cy = MR_GY + row * (MR_CH + MR_GAP);
                 bool on = cf->species == sp;

@@ -229,7 +229,10 @@ const char *const SHAPE_NAMES[SHAPE_N]     = { "经典", "修长", "圆润" };
 const char *const FINS_NAMES[FINS_N]       = { "经典鳍", "纱尾鳍", "高帆鳍" };
 const char *const PATTERN_NAMES[PATTERN_N] = { "条纹", "面罩纹", "眼带纹", "纯色" };
 const char *const GENE_NAMES[GENE_N]       = { "体型", "鱼鳍", "花纹", "体色", "纹色" };
-const char *const SPECIES_NAMES[FISH_SP_N] = { "自定义", "小丑鱼", "蓝吊", "黄金吊", "火焰神仙", "人字蝶", "蓝魔鬼", "皇后神仙", "三间火箭" };
+const char *const SPECIES_NAMES[FISH_SP_N] = {
+    "自定义", "小丑鱼", "蓝吊", "黄金吊", "火焰神仙", "人字蝶", "蓝魔鬼", "皇后神仙", "三间火箭",
+    "黑冰小丑", "粉蓝吊", "紫吊", "雷达虾虎", "宝莲灯", "七彩神仙", "蓝六间", "黄王子"
+};
 
 void tank_apply_species(fish_t *f, int sp) {
     if (!f) return;
@@ -285,6 +288,54 @@ void tank_apply_species(fish_t *f, int sp) {
         f->shape = SHAPE_BULBOUS; f->fins = FINS_SAIL; f->pattern = PATTERN_BARS;
         tank_set_body(f, BODY_LEN[SHAPE_CLASSIC] * 1.04f, BODY_DEP[SHAPE_BULBOUS] * 1.02f);
         tank_set_fin_len(f, 0, 0.84f); tank_set_fin_len(f, 1, 0.98f); tank_set_fin_len(f, 2, 0.94f);
+        break;
+    case FISH_SP_BLACKCLOWN: /* 黑冰小丑: 曜石黑体 + 橘吻 + 3道亮白带 */
+        f->color = 0x1a1d24; f->fin = 0x161920; f->accent = 0xf8fafc;
+        f->shape = SHAPE_CLASSIC; f->fins = FINS_CLASSIC; f->pattern = PATTERN_BARS;
+        tank_set_body(f, BODY_LEN[SHAPE_CLASSIC] * 0.96f, BODY_DEP[SHAPE_CLASSIC] * 1.08f);
+        tank_set_fin_len(f, 0, 0.88f); tank_set_fin_len(f, 1, 0.95f); tank_set_fin_len(f, 2, 0.0f);
+        break;
+    case FISH_SP_POWDERBLUE: /* 粉蓝吊: 天青蓝身 + 明黄背鳍 + 黑面罩 + 洁白喉部 */
+        f->color = 0x4db8ff; f->fin = 0xffd826; f->accent = 0x12161e;
+        f->shape = SHAPE_BULBOUS; f->fins = FINS_SAIL; f->pattern = PATTERN_MASK;
+        tank_set_body(f, BODY_LEN[SHAPE_CLASSIC] * 1.04f, BODY_DEP[SHAPE_BULBOUS] * 0.96f);
+        tank_set_fin_len(f, 0, 0.90f); tank_set_fin_len(f, 1, 0.86f); tank_set_fin_len(f, 2, 0.82f);
+        break;
+    case FISH_SP_PURPLETANG: /* 紫吊: 深邃皇家紫高身 + 明黄圆月尾 + 白尾刺 */
+        f->color = 0x4b249e; f->fin = 0xffd426; f->accent = 0xf6f8fa;
+        f->shape = SHAPE_BULBOUS; f->fins = FINS_SAIL; f->pattern = PATTERN_SOLID;
+        tank_set_body(f, BODY_LEN[SHAPE_BULBOUS] * 0.98f, BODY_DEP[SHAPE_BULBOUS] * 1.02f);
+        tank_set_fin_len(f, 0, 0.90f); tank_set_fin_len(f, 1, 0.98f); tank_set_fin_len(f, 2, 0.94f);
+        break;
+    case FISH_SP_FIRE_GOBY:  /* 雷达虾虎: 修长前白后炽红 + 高耸细长天线背鳍 */
+        f->color = 0xf2f6fa; f->fin = 0xff3b1f; f->accent = 0xff5a26;
+        f->shape = SHAPE_SLENDER; f->fins = FINS_CLASSIC; f->pattern = PATTERN_SOLID;
+        tank_set_body(f, BODY_LEN[SHAPE_SLENDER] * 1.08f, BODY_DEP[SHAPE_SLENDER] * 0.84f);
+        tank_set_fin_len(f, 0, 0.96f); tank_set_fin_len(f, 1, 1.15f); tank_set_fin_len(f, 2, 0.0f);
+        break;
+    case FISH_SP_CARDINAL:   /* 宝莲灯: 贯穿全身电光青蓝背带 + 炽红腹 */
+        f->color = 0xe82838; f->fin = 0x38d9ff; f->accent = 0x1ee6ff;
+        f->shape = SHAPE_SLENDER; f->fins = FINS_CLASSIC; f->pattern = PATTERN_SOLID;
+        tank_set_body(f, BODY_LEN[SHAPE_SLENDER] * 0.94f, BODY_DEP[SHAPE_SLENDER] * 0.86f);
+        tank_set_fin_len(f, 0, 0.92f); tank_set_fin_len(f, 1, 0.84f); tank_set_fin_len(f, 2, 0.0f);
+        break;
+    case FISH_SP_DISCUS:     /* 七彩神仙: 极致圆盘高身 + 松石蓝波纹 + 炽红眼 */
+        f->color = 0x1b88b8; f->fin = 0x38d4e8; f->accent = 0xff6b35;
+        f->shape = SHAPE_BULBOUS; f->fins = FINS_SAIL; f->pattern = PATTERN_BARS;
+        tank_set_body(f, BODY_LEN[SHAPE_BULBOUS] * 0.94f, BODY_DEP[SHAPE_BULBOUS] * 1.14f);
+        tank_set_fin_len(f, 0, 0.78f); tank_set_fin_len(f, 1, 0.92f); tank_set_fin_len(f, 2, 0.92f);
+        break;
+    case FISH_SP_FRONTOZA:   /* 蓝六间: 银蓝高额身 + 6道漆黑竖带 + 飘逸蓝鳍 */
+        f->color = 0x7ab4e8; f->fin = 0x3278e6; f->accent = 0x10141c;
+        f->shape = SHAPE_CLASSIC; f->fins = FINS_SAIL; f->pattern = PATTERN_BARS;
+        tank_set_body(f, BODY_LEN[SHAPE_CLASSIC] * 1.06f, BODY_DEP[SHAPE_CLASSIC] * 1.12f);
+        tank_set_fin_len(f, 0, 0.92f); tank_set_fin_len(f, 1, 0.94f); tank_set_fin_len(f, 2, 0.88f);
+        break;
+    case FISH_SP_YELLOWLAB:  /* 黄王子: 柠檬亮黄身 + 漆黑背鳍粗边 */
+        f->color = 0xffe01a; f->fin = 0xffd000; f->accent = 0x101318;
+        f->shape = SHAPE_CLASSIC; f->fins = FINS_CLASSIC; f->pattern = PATTERN_SOLID;
+        tank_set_body(f, BODY_LEN[SHAPE_CLASSIC] * 1.02f, BODY_DEP[SHAPE_CLASSIC] * 0.98f);
+        tank_set_fin_len(f, 0, 0.92f); tank_set_fin_len(f, 1, 0.94f); tank_set_fin_len(f, 2, 0.0f);
         break;
     }
 }
@@ -3995,7 +4046,7 @@ void tank_feed(tank_t *t, float x, int n) {
         t->food[i].age = 0; t->food[i].floor_s = 0; t->food[i].nibbled = 0;
         n--; dropped++;
     }
-    if (dropped) tank_emit(TEV_FEED, -1);        /* the plink is for pellets, not for the tap (a full tank drops none) */
+    if (dropped) { tank_emit(TEV_FEED, -1); reef_water_feed(); } /* the plink is for pellets, not for the tap (a full tank drops none) */
     t->feed_spot_x = t->feed_spot_x < 0 ? x : t->feed_spot_x + (x - t->feed_spot_x) * 0.3f;
     t->feed_open = true;                         /* a meal once somebody eats from it */
 }
@@ -4455,7 +4506,7 @@ static target_t target_for_goal(tank_t *t, int idx, goal_id_t goal, bool glance)
     }
     case GOAL_REST:
         /* Clownfish naturally host & hover gently in Bubble-tip Anemone tentacles; other fish tuck inside reef caves! */
-        if (f->species == FISH_SP_CLOWN && reef_slot(REEF_ANEMONE)->owned && reef_slot(REEF_ANEMONE)->placed) {
+        if ((f->species == FISH_SP_CLOWN || f->species == FISH_SP_BLACKCLOWN) && reef_slot(REEF_ANEMONE)->owned && reef_slot(REEF_ANEMONE)->placed) {
             float ax, ay; reef_coral_pos(REEF_ANEMONE, &ax, &ay);
             tg.x = ax + sinf(tm * 0.9f + f->wander) * 10.0f;
             tg.y = ay - 22.0f + cosf(tm * 1.1f + f->wander) * 5.0f;
@@ -4715,13 +4766,16 @@ static void update_fish(tank_t *t, int idx, float dt) {
             if (tank_dist(f->x, f->y, cx, cy) < 42.0f) { stress_drop *= 2.0f; break; }
         }
     }
-    if (f->species == FISH_SP_CLOWN && reef_slot(REEF_ANEMONE)->owned && reef_slot(REEF_ANEMONE)->placed) {
+    if ((f->species == FISH_SP_CLOWN || f->species == FISH_SP_BLACKCLOWN) && reef_slot(REEF_ANEMONE)->owned && reef_slot(REEF_ANEMONE)->placed) {
         float ax, ay; reef_coral_pos(REEF_ANEMONE, &ax, &ay);
         if (tank_dist(f->x, f->y, ax, ay - 20.0f) < 38.0f) {
             stress_drop *= 2.2f;
             f->energy = clampf(f->energy + dt * 0.12f, 0, 10);
         }
     }
+    int wg = reef_water_grade();
+    if (wg == WATER_GREAT) stress_drop *= 1.25f;
+    else if (wg == WATER_POOR) stress_drop *= 0.55f;
     f->stress    = clampf(f->stress - dt * stress_drop, 0, 10);
     /* Subtle periodic surge drift when wave-maker is on Med/Strong */
     if (reef_wave_mode() > REEF_WAVE_GENTLE && f->goal.id != GOAL_REST) {
@@ -5343,6 +5397,7 @@ void tank_tick(tank_t *t, float dt, advisor_fn advise) {
     t->light_known = true;
 
     touch_tick(t, dt);
+    reef_water_step(t, dt);
 
     /* food sinks, settles, decays */
     int live_food = 0;
