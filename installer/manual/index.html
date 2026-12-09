@@ -562,6 +562,17 @@
           </div>
           <div class="nb"><b>已经有鱼缸了？</b>同样打开中文刷机站、点击同一个红色按钮即可无损升级，绝不会清除你的小鱼和存档。提示：鱼缸内的 Wi-Fi 功能建议仅用于自动校时，请勿使用原版「系统更新」以免被覆盖回英文原版固件。</div>
         </div>
+        <div class="bar blue">切换并刷入其他分支版本</div>
+        <p>本项目在 GitHub 上维护 <b>三个独立分支</b>（均内置完整家长防沉迷系统，且底层存档格式 100% 互通，互刷不丢鱼）：</p>
+        <dl class="plates">
+          <dt>zh-vanilla</dt><dd><b>纯净原版汉化版</b>：100% 保留原版养鱼与造景玩法，叠加全量中文字库、2 字中文昵称滚轮与家长防沉迷。</dd>
+          <dt>main</dt><dd><b>正式发布版（默认）</b>：当前云端刷机站默认发布的稳定版本。</dd>
+          <dt>exp/multi-tank</dt><dd><b>多缸型实验版</b>：在稳定版基础上新增 6 种经典鱼缸类型（淡水草缸 / 海水珊瑚缸 / 海水 FOT 缸 / 南美黑水缸 / 原生溪流缸 / 三湖慈鲷缸）、3 款双层多孔活石礁石、8 种经典海水鱼、6 种可触摸 2D 拖拽摆放的荧光珊瑚，以及造浪水流与荧光蓝灯玩法。</dd>
+        </dl>
+        <p class="nb"><b>如何在线刷入其他分支（无需配置本地编译环境）：</b><br>
+        1. 打开 GitHub Actions 的刷机构建页：<a href="https://github.com/goddesskiller/pocket-tank-zh/actions/workflows/installer.yml">actions/workflows/installer.yml</a>；<br>
+        2. 点击右侧 <b>Run workflow</b>，在 <b>Use workflow from</b> 下拉框中选中目标分支（如 <code>exp/multi-tank</code> 或 <code>zh-vanilla</code>），再点绿色 <b>Run workflow</b> 按钮；<br>
+        3. 等待约 <b>3～5 分钟</b> 构建完成出现绿勾后，打开中文刷机站 <a href="https://goddesskiller.github.io/pocket-tank-zh/">goddesskiller.github.io/pocket-tank-zh</a> 按 <kbd>Ctrl</kbd>+<kbd>F5</kbd> 强刷页面，点击红色按钮即可一键无损刷入该分支固件。如需切回正式版，按同样步骤选 <code>main</code> 运行一次即可。</p>
         <div class="bar">首次启动向导</div>
         <div class="rw">
           <div>

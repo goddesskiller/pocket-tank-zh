@@ -61,8 +61,23 @@ typedef struct {
     uint32_t dark;           /* shaded stalk/base */
 } reef_pal_t;
 
+enum {
+    REEF_WAVE_GENTLE = 0, /* 微流 */
+    REEF_WAVE_MED,        /* 中浪 */
+    REEF_WAVE_STRONG,     /* 强浪 */
+    REEF_WAVE_N
+};
+
+enum {
+    REEF_LIGHT_DAY = 0,   /* 自然光 */
+    REEF_LIGHT_ACTINIC,   /* 荧光蓝灯 */
+    REEF_LIGHT_N
+};
+
 extern const char       *const TANK_TYPE_NAMES[TANK_TYPE_N];
 extern const char       *const ROCK_STYLE_NAMES[ROCK_STYLE_N];
+extern const char       *const REEF_WAVE_NAMES[REEF_WAVE_N];
+extern const char       *const REEF_LIGHT_NAMES[REEF_LIGHT_N];
 extern const reef_info_t REEF_INFO[REEF_KIND_N];
 extern const reef_pal_t  REEF_PAL[REEF_COLOR_N];
 
@@ -73,8 +88,15 @@ void               reef_save(void);
 int                reef_tank_type(void);
 void               reef_set_tank_type(int type);
 bool               reef_is_marine(void);
+bool               reef_hide_fresh_grass(void);
 int                reef_rock_style(void);
 void               reef_set_rock_style(int style);
+int                reef_wave_mode(void);
+void               reef_set_wave_mode(int mode);
+float              reef_wave_strength(void);
+int                reef_light_mode(void);
+void               reef_set_light_mode(int mode);
+bool               reef_actinic_on(void);
 int                reef_cave_count(void);
 void               reef_cave_pos(int idx, float *cx, float *cy);
 

@@ -2069,6 +2069,24 @@ static void draw_fish_core(ctx_t *c, const fish_t *f, float beat, bool asleep, f
                 fill_ellipse(c, fx, fy, 3.0f * mark * s, 3.0f * mark, 0xf8fafc, 240);
                 fill_ellipse(c, fx, fy, 1.9f * mark * s, 1.9f * mark, ink, 250);
             }
+            /* Iconic slender elongated snout ("copperband forceps beak") */
+            float nx0 = fm->x[0], ny0 = fm->y[0];
+            float bx[3] = { TX(nx0 - 1.0f, ny0 - 2.0f), TX(nx0 + 6.2f, ny0 - 0.3f), TX(nx0 - 1.0f, ny0 + 1.8f) };
+            float by[3] = { TY(nx0 - 1.0f, ny0 - 2.0f), TY(nx0 + 6.2f, ny0 - 0.3f), TY(nx0 - 1.0f, ny0 + 1.8f) };
+            fill_poly(c, bx, by, 3, mix(0xf4f7fa, 0x7a8a8e, pale));
+        }
+        /* Subtle 3D shading + animated translucent pectoral fin on all other marine species */
+        if (msp != FISH_SP_CLOWN) {
+            float s0 = fabsf(yaw_at(yh, yt, 1.0f));
+            if (s0 > 0.28f) {
+                float flap = sinf(tail * 0.75f) * 1.2f;
+                float px0 = fm->eye_x - 4.4f, py0 = 0.20f * H;
+                uint32_t pcol = (msp == FISH_SP_BLUETANG || msp == FISH_SP_DAMSEL) ? 0x6ecbff
+                              : (msp == FISH_SP_YELLOWTANG || msp == FISH_SP_BUTTERFLY) ? 0xffe875
+                              : (msp == FISH_SP_EMPEROR) ? 0x588eff : 0xffb380;
+                fill_ellipse(c, TX(px0 - 1.4f, py0 + flap * 0.18f), TY(px0 - 1.4f, py0 + flap * 0.18f),
+                             3.5f * mark * s0, (2.2f + flap * 0.2f) * mark, mix(pcol, 0x7a8a8e, pale), 155);
+            }
         }
     } else if (f->stage >= STAGE_JUV && f->pattern != PATTERN_SOLID) {   /* SOLID: no markings at all */
         int pat = f->pattern < PATTERN_N ? f->pattern : 0;
@@ -10236,14 +10254,22 @@ static void render_tank_(const tank_t *t, uint16_t *fb, int stride);
 /* ---- Multi-species mix-and-match marine corals (CN marine edition) ---- */
 static void draw_reef_coral(ctx_t *c, int kind, float cx, float by, float sc, int color_idx, float clock, bool night) {
     const reef_pal_t *pal = &REEF_PAL[(color_idx >= 0 && color_idx < REEF_COLOR_N) ? color_idx : 0];
-    uint32_t body = night ? mix(pal->body, 0x051822, 0.35f) : pal->body;
-    uint32_t tip  = night ? mix(pal->tip,  0x0b2a36, 0.20f) : pal->tip;
-    uint32_t dark = night ? mix(pal->dark, 0x030c12, 0.45f) : pal->dark;
-    uint32_t rock = night ? 0x182228 : 0x37434a;
-    uint32_t rock_hi = night ? 0x24323a : 0x516068;
-    /* Live rock base */
-    fill_ellipse(c, cx, by - 3.0f * sc, 21.0f * sc, 6.5f * sc, rock, 245);
-    fill_ellipse(c, cx - 4.0f * sc, by - 5.0f * sc, 12.0f * sc, 3.8f * sc, rock_hi, 180);
+    const bool act = reef_actinic_on();
+    const float wv = reef_wave_strength();
+    uint32_t body = act ? mix(pal->body, pal->tip, 0.28f) : night ? mix(pal->body, 0x051822, 0.35f) : pal->body;
+    uint32_t tip  = act ? mix(pal->tip,  0xffffff, 0.25f) : night ? mix(pal->tip,  0x0b2a36, 0.20f) : pal->tip;
+    uint32_t dark = act ? mix(pal->dark, 0x0a1c42, 0.35f) : night ? mix(pal->dark, 0x030c12, 0.45f) : pal->dark;
+    uint32_t rock = night ? 0x182228 : act ? 0x1c223c : 0x37434a;
+    uint32_t rock_hi = night ? 0x24323a : act ? 0x2c365c : 0x516068;
+    /* Jagged mini live-rock plug base */
+    {
+        float rx[7] = { cx - 19 * sc, cx - 14 * sc, cx - 4 * sc, cx + 8 * sc, cx + 18 * sc, cx + 15 * sc, cx - 15 * sc };
+        float ry[7] = { by, by - 6 * sc, by - 8 * sc, by - 7 * sc, by - 1 * sc, by + 2 * sc, by + 2 * sc };
+        fill_poly_a(c, rx, ry, 7, rock, 245);
+        fill_ellipse(c, cx - 3.0f * sc, by - 5.0f * sc, 10.0f * sc, 2.8f * sc, rock_hi, 175);
+    }
+    /* Soft actinic fluorescent halo when actinic blue light is active */
+    if (act) fill_ellipse(c, cx, by - 18.0f * sc, 26.0f * sc, 20.0f * sc, tip, 38);
 
     if (kind == REEF_ANEMONE) {
         /* Bubble-tip Anemone: fleshy pedal base + 14 swaying plump tentacles with glowing bubble tips */
@@ -10252,7 +10278,7 @@ static void draw_reef_coral(ctx_t *c, int kind, float cx, float by, float sc, in
         for (int i = 0; i < 14; i++) {
             float u = (float)i / 13.0f;
             float ang = -2.65f + u * 2.15f;
-            float sway = sinf(clock * 1.9f + i * 0.72f) * 3.8f * sc;
+            float sway = sinf(clock * (1.7f + 0.35f * wv) + i * 0.72f) * (3.4f * wv) * sc;
             float len = (17.0f + ((i * 5) % 4) * 3.5f) * sc;
             float bx0 = cx + cosf(ang) * 7.5f * sc;
             float by0 = by - 10.5f * sc + sinf(ang) * 2.5f * sc;
@@ -10266,8 +10292,8 @@ static void draw_reef_coral(ctx_t *c, int kind, float cx, float by, float sc, in
             float px[4] = { bx0 - nx * w0, bx0 + nx * w0, tx1 + nx * w1, tx1 - nx * w1 };
             float py[4] = { by0 - ny * w0, by0 + ny * w0, ty1 + ny * w1, ty1 - ny * w1 };
             fill_poly_a(c, px, py, 4, (i & 1) ? body : mix(body, tip, 0.25f), 240);
-            fill_ellipse(c, mx * 0.25f + tx1 * 0.75f, my * 0.25f + ty1 * 0.75f, 3.2f * sc, 3.2f * sc, tip, 235);
-            fill_ellipse(c, tx1, ty1, 2.0f * sc, 2.0f * sc, 0xffffff, 175);
+            fill_ellipse(c, mx * 0.25f + tx1 * 0.75f, my * 0.25f + ty1 * 0.75f, 3.2f * sc, 3.2f * sc, tip, 240);
+            fill_ellipse(c, tx1, ty1, 2.0f * sc, 2.0f * sc, 0xffffff, act ? 225 : 175);
         }
     } else if (kind == REEF_TORCH) {
         /* Torch Coral (LPS): dark calcified stalks + 16 long flowing tentacles with glowing neon tips */
@@ -10280,7 +10306,7 @@ static void draw_reef_coral(ctx_t *c, int kind, float cx, float by, float sc, in
         for (int i = 0; i < 16; i++) {
             float u = (float)i / 15.0f;
             float ang = -2.55f + u * 1.95f;
-            float wave = sinf(clock * 2.3f + i * 0.55f) * 6.5f * sc;
+            float wave = sinf(clock * (2.0f + 0.45f * wv) + i * 0.55f) * (5.2f * wv) * sc;
             float len = (24.0f + ((i * 7) % 5) * 3.0f) * sc;
             float bx0 = cx + (u - 0.5f) * 20.0f * sc;
             float by0 = by - 13.0f * sc;
@@ -10295,8 +10321,8 @@ static void draw_reef_coral(ctx_t *c, int kind, float cx, float by, float sc, in
             float rx[4] = { mx - w * 0.85f, mx + w * 0.85f, tx1 + w * 0.65f, tx1 - w * 0.65f };
             float ry[4] = { my, my, ty1, ty1 };
             fill_poly_a(c, rx, ry, 4, body, 240);
-            fill_ellipse(c, tx1, ty1, 2.7f * sc, 2.7f * sc, tip, 250);
-            fill_ellipse(c, tx1, ty1, 1.3f * sc, 1.3f * sc, 0xffffff, 200);
+            fill_ellipse(c, tx1, ty1, (act ? 3.2f : 2.7f) * sc, (act ? 3.2f : 2.7f) * sc, tip, 250);
+            fill_ellipse(c, tx1, ty1, 1.3f * sc, 1.3f * sc, 0xffffff, act ? 240 : 200);
         }
     } else if (kind == REEF_STAGHORN) {
         /* Staghorn SPS Coral: multi-branched stony tree with glowing growth tips */
@@ -10383,66 +10409,86 @@ static void draw_reef_coral(ctx_t *c, int kind, float cx, float by, float sc, in
     }
 }
 
+/* Natural irregular angular rock boulder helper (replaces round ellipses for realistic live rock & Seiryu stone!) */
+static void draw_jagged_rock(ctx_t *c, float cx, float cy, float rx, float ry, uint32_t base, uint32_t hi, uint32_t shade, int seed) {
+    static const float angs[10] = { 0.0f, 0.58f, 1.18f, 1.78f, 2.42f, 3.05f, 3.68f, 4.30f, 4.95f, 5.62f };
+    static const float rad[10]  = { 1.00f, 0.88f, 1.04f, 0.84f, 0.98f, 0.92f, 1.06f, 0.86f, 1.02f, 0.90f };
+    float xs[10], ys[10];
+    for (int i = 0; i < 10; i++) {
+        float rj = rad[(i + seed) % 10];
+        xs[i] = cx + cosf(angs[i]) * rx * rj;
+        ys[i] = cy + sinf(angs[i]) * ry * rj;
+    }
+    fill_poly(c, xs, ys, 10, base);
+    /* Top sunlit faceted shelf */
+    float hxs[5] = { xs[6], xs[7], xs[8], xs[9], cx + rx * 0.15f };
+    float hys[5] = { ys[6], ys[7], ys[8], ys[9], cy - ry * 0.08f };
+    fill_poly_a(c, hxs, hys, 5, hi, 210);
+    /* Lower crevice shadow */
+    float sxs[5] = { xs[1], xs[2], xs[3], xs[4], cx };
+    float sys[5] = { ys[1], ys[2], ys[3], ys[4], cy + ry * 0.12f };
+    fill_poly_a(c, sxs, sys, 5, shade, 195);
+    /* Porous live-rock micro-pitting */
+    fill_ellipse(c, cx - rx * 0.28f, cy - ry * 0.10f, rx * 0.11f, ry * 0.09f, shade, 170);
+    fill_ellipse(c, cx + rx * 0.24f, cy + ry * 0.08f, rx * 0.09f, ry * 0.08f, shade, 165);
+}
+
 static void draw_reef_rock_layer(ctx_t *c, int style, bool front, bool night, bool cichlid) {
     if (style <= ROCK_NONE || style >= ROCK_STYLE_N) return;
     float w = (float)TANK_W, bot = (float)TANK_BOT;
-    uint32_t rk_base = cichlid ? (night ? 0x1c252c : 0x3b4954) : (night ? 0x262434 : 0x564e66);
-    uint32_t rk_hi   = cichlid ? (night ? 0x2b3842 : 0x5b6e7d) : (night ? 0x3b364e : 0x7b6e8f);
-    uint32_t rk_dark = cichlid ? (night ? 0x0e1418 : 0x212a30) : (night ? 0x151320 : 0x342d40);
-    uint32_t cave    = night ? 0x020609 : 0x050d14;
-    uint32_t coralline = night ? 0x452246 : 0x8d427d;
+    bool act = reef_actinic_on() && !cichlid;
+    uint32_t rk_base = cichlid ? (night ? 0x1c252c : 0x3b4954) : act ? 0x2a244c : (night ? 0x262434 : 0x5c536e);
+    uint32_t rk_hi   = cichlid ? (night ? 0x2b3842 : 0x5e7282) : act ? 0x423a78 : (night ? 0x3b364e : 0x84779c);
+    uint32_t rk_dark = cichlid ? (night ? 0x0e1418 : 0x202930) : act ? 0x16122c : (night ? 0x151320 : 0x352e44);
+    uint32_t cave    = night ? 0x020609 : 0x040b12;
+    uint32_t coralline = act ? 0x9e34a8 : night ? 0x452246 : 0x964486;
 
     if (!front) {
-        /* Back rock mass + dark cave interiors (drawn BEFORE fish so fish can enter caves) */
+        /* Back rock mass + dark jagged cave interiors (drawn BEFORE fish so fish can tuck inside caves) */
         if (style == ROCK_ARCH) {
-            /* Twin-arch porous live rock reef spanning left & right with central coral shelf */
-            fill_ellipse(c, w * 0.28f, bot - 44.0f, w * 0.23f, 52.0f, rk_dark, 245);
-            fill_ellipse(c, w * 0.72f, bot - 44.0f, w * 0.23f, 52.0f, rk_dark, 245);
-            fill_ellipse(c, w * 0.50f, bot - 60.0f, w * 0.21f, 64.0f, rk_base, 250);
-            fill_ellipse(c, w * 0.50f, bot - 96.0f, w * 0.14f, 22.0f, rk_hi, 235);
-            /* Two dark cave openings (left & right) */
-            fill_ellipse(c, w * 0.30f, bot - 36.0f, w * 0.085f, 30.0f, cave, 250);
-            fill_ellipse(c, w * 0.70f, bot - 36.0f, w * 0.085f, 30.0f, cave, 250);
-            /* Coralline algae patches on live rock */
+            draw_jagged_rock(c, w * 0.26f, bot - 44.0f, w * 0.22f, 52.0f, rk_dark, rk_base, cave, 1);
+            draw_jagged_rock(c, w * 0.74f, bot - 44.0f, w * 0.22f, 52.0f, rk_dark, rk_base, cave, 4);
+            draw_jagged_rock(c, w * 0.50f, bot - 58.0f, w * 0.20f, 62.0f, rk_base, rk_hi, rk_dark, 2);
+            draw_jagged_rock(c, w * 0.50f, bot - 96.0f, w * 0.14f, 20.0f, rk_hi, mix(rk_hi, 0xffffff, 0.15f), rk_base, 7);
+            /* Natural cave openings */
+            draw_jagged_rock(c, w * 0.30f, bot - 36.0f, w * 0.088f, 30.0f, cave, cave, cave, 3);
+            draw_jagged_rock(c, w * 0.70f, bot - 36.0f, w * 0.088f, 30.0f, cave, cave, cave, 6);
             if (!cichlid) {
-                fill_ellipse(c, w * 0.48f, bot - 104.0f, 18.0f, 6.0f, coralline, 160);
-                fill_ellipse(c, w * 0.25f, bot - 84.0f, 15.0f, 5.5f, coralline, 150);
-                fill_ellipse(c, w * 0.75f, bot - 82.0f, 15.0f, 5.5f, coralline, 150);
+                fill_ellipse(c, w * 0.48f, bot - 103.0f, 18.0f, 5.5f, coralline, 175);
+                fill_ellipse(c, w * 0.25f, bot - 84.0f, 15.0f, 5.0f, coralline, 155);
+                fill_ellipse(c, w * 0.75f, bot - 82.0f, 15.0f, 5.0f, coralline, 155);
             }
         } else if (style == ROCK_ISLAND) {
-            /* Stepped terraced reef island with central lower cave & 3 coral shelves */
-            fill_ellipse(c, w * 0.50f, bot - 34.0f, w * 0.34f, 44.0f, rk_dark, 250);
-            fill_ellipse(c, w * 0.48f, bot - 68.0f, w * 0.24f, 38.0f, rk_base, 250);
-            fill_ellipse(c, w * 0.52f, bot - 98.0f, w * 0.14f, 24.0f, rk_hi, 240);
-            fill_ellipse(c, w * 0.50f, bot - 34.0f, w * 0.10f, 28.0f, cave, 250);
+            draw_jagged_rock(c, w * 0.50f, bot - 34.0f, w * 0.34f, 44.0f, rk_dark, rk_base, cave, 2);
+            draw_jagged_rock(c, w * 0.48f, bot - 68.0f, w * 0.23f, 36.0f, rk_base, rk_hi, rk_dark, 5);
+            draw_jagged_rock(c, w * 0.52f, bot - 98.0f, w * 0.14f, 22.0f, rk_hi, mix(rk_hi, 0xffffff, 0.15f), rk_base, 8);
+            draw_jagged_rock(c, w * 0.50f, bot - 34.0f, w * 0.10f, 28.0f, cave, cave, cave, 1);
             if (!cichlid) {
-                fill_ellipse(c, w * 0.52f, bot - 112.0f, 18.0f, 6.0f, coralline, 165);
-                fill_ellipse(c, w * 0.33f, bot - 72.0f, 14.0f, 5.0f, coralline, 150);
+                fill_ellipse(c, w * 0.52f, bot - 110.0f, 18.0f, 5.5f, coralline, 170);
+                fill_ellipse(c, w * 0.33f, bot - 72.0f, 14.0f, 4.8f, coralline, 155);
             }
         } else if (style == ROCK_CLIFF) {
-            /* Dramatic left overhanging reef cliff with deep cave + open right swim lane */
-            fill_ellipse(c, w * 0.22f, bot - 58.0f, w * 0.22f, 70.0f, rk_dark, 250);
-            fill_ellipse(c, w * 0.31f, bot - 96.0f, w * 0.20f, 32.0f, rk_base, 250);
-            fill_ellipse(c, w * 0.26f, bot - 116.0f, w * 0.14f, 18.0f, rk_hi, 240);
-            fill_ellipse(c, w * 0.28f, bot - 40.0f, w * 0.105f, 34.0f, cave, 250);
-            if (!cichlid) fill_ellipse(c, w * 0.32f, bot - 114.0f, 18.0f, 6.0f, coralline, 160);
+            draw_jagged_rock(c, w * 0.22f, bot - 58.0f, w * 0.21f, 68.0f, rk_dark, rk_base, cave, 0);
+            draw_jagged_rock(c, w * 0.31f, bot - 96.0f, w * 0.20f, 30.0f, rk_base, rk_hi, rk_dark, 3);
+            draw_jagged_rock(c, w * 0.26f, bot - 116.0f, w * 0.14f, 17.0f, rk_hi, mix(rk_hi, 0xffffff, 0.15f), rk_base, 6);
+            draw_jagged_rock(c, w * 0.28f, bot - 40.0f, w * 0.105f, 34.0f, cave, cave, cave, 2);
+            if (!cichlid) fill_ellipse(c, w * 0.32f, bot - 113.0f, 18.0f, 5.5f, coralline, 165);
         }
     } else {
-        /* Foreground arch pillars & cave rims (drawn AFTER fish so hiding fish tuck naturally behind rock!) */
+        /* Foreground angular arch pillars & cave rims (drawn AFTER fish so hiding fish tuck naturally behind rock!) */
         if (style == ROCK_ARCH) {
-            /* Left & right outer pillars + upper arch crowns */
-            fill_ellipse(c, w * 0.17f, bot - 30.0f, w * 0.075f, 36.0f, rk_base, 245);
-            fill_ellipse(c, w * 0.83f, bot - 30.0f, w * 0.075f, 36.0f, rk_base, 245);
-            fill_ellipse(c, w * 0.30f, bot - 72.0f, w * 0.11f, 16.0f, rk_hi, 240);
-            fill_ellipse(c, w * 0.70f, bot - 72.0f, w * 0.11f, 16.0f, rk_hi, 240);
-            fill_ellipse(c, w * 0.50f, bot - 28.0f, w * 0.095f, 34.0f, rk_base, 245);
+            draw_jagged_rock(c, w * 0.16f, bot - 28.0f, w * 0.078f, 34.0f, rk_base, rk_hi, rk_dark, 5);
+            draw_jagged_rock(c, w * 0.84f, bot - 28.0f, w * 0.078f, 34.0f, rk_base, rk_hi, rk_dark, 8);
+            draw_jagged_rock(c, w * 0.30f, bot - 72.0f, w * 0.115f, 15.0f, rk_hi, mix(rk_hi, 0xffffff, 0.12f), rk_dark, 2);
+            draw_jagged_rock(c, w * 0.70f, bot - 72.0f, w * 0.115f, 15.0f, rk_hi, mix(rk_hi, 0xffffff, 0.12f), rk_dark, 4);
+            draw_jagged_rock(c, w * 0.50f, bot - 26.0f, w * 0.095f, 32.0f, rk_base, rk_hi, rk_dark, 1);
         } else if (style == ROCK_ISLAND) {
-            fill_ellipse(c, w * 0.36f, bot - 26.0f, w * 0.075f, 30.0f, rk_base, 245);
-            fill_ellipse(c, w * 0.64f, bot - 26.0f, w * 0.075f, 30.0f, rk_base, 245);
-            fill_ellipse(c, w * 0.50f, bot - 66.0f, w * 0.12f, 14.0f, rk_hi, 240);
+            draw_jagged_rock(c, w * 0.35f, bot - 26.0f, w * 0.075f, 28.0f, rk_base, rk_hi, rk_dark, 3);
+            draw_jagged_rock(c, w * 0.65f, bot - 26.0f, w * 0.075f, 28.0f, rk_base, rk_hi, rk_dark, 7);
+            draw_jagged_rock(c, w * 0.50f, bot - 66.0f, w * 0.12f, 14.0f, rk_hi, mix(rk_hi, 0xffffff, 0.12f), rk_dark, 9);
         } else if (style == ROCK_CLIFF) {
-            fill_ellipse(c, w * 0.13f, bot - 40.0f, w * 0.08f, 46.0f, rk_base, 245);
-            fill_ellipse(c, w * 0.31f, bot - 82.0f, w * 0.15f, 17.0f, rk_hi, 242);
+            draw_jagged_rock(c, w * 0.13f, bot - 40.0f, w * 0.08f, 44.0f, rk_base, rk_hi, rk_dark, 4);
+            draw_jagged_rock(c, w * 0.31f, bot - 82.0f, w * 0.15f, 16.0f, rk_hi, mix(rk_hi, 0xffffff, 0.12f), rk_dark, 7);
         }
     }
 }
@@ -10460,13 +10506,25 @@ static void draw_tank_type_env(ctx_t *c, const tank_t *t) {
         uint32_t s_bot = nt ? 0x16222a : 0x768d9b;
         fill_ellipse(c, w * 0.50f, bot + 2.0f, w * 0.62f, 22.0f, s_bot, 245);
         fill_ellipse(c, w * 0.50f, bot - 5.0f, w * 0.58f, 12.0f, s_top, 235);
-        /* Gentle localized blue-violet actinic light shafts at top (low CPU cost) */
-        if (tt == TANK_TYPE_REEF && !nt) {
+        /* Gentle localized blue-violet actinic light shafts at top (intensified in Actinic mode) */
+        if ((tt == TANK_TYPE_REEF || reef_actinic_on()) && !nt) {
+            int al = reef_actinic_on() ? 52 : 24;
+            uint32_t beam = reef_actinic_on() ? 0x1e48ff : 0x2a5bff;
             for (int r = 0; r < 3; r++) {
                 float x0 = w * (0.22f + r * 0.28f) + sinf(clk * 0.5f + r) * 8.0f;
-                float px[4] = { x0 - 16.0f, x0 + 16.0f, x0 + 42.0f, x0 - 42.0f };
-                float py[4] = { 0.0f, 0.0f, bot * 0.58f, bot * 0.58f };
-                fill_poly_a(c, px, py, 4, 0x2a5bff, 26);
+                float px[4] = { x0 - 16.0f, x0 + 16.0f, x0 + 46.0f, x0 - 46.0f };
+                float py[4] = { 0.0f, 0.0f, bot * 0.66f, bot * 0.66f };
+                fill_poly_a(c, px, py, 4, beam, al);
+            }
+        }
+        /* Wave-maker current streaks when Med / Strong wave mode is on */
+        if (reef_wave_mode() > REEF_WAVE_GENTLE) {
+            float spd = 38.0f * reef_wave_strength();
+            int nst = reef_wave_mode() == REEF_WAVE_STRONG ? 7 : 4;
+            for (int s = 0; s < nst; s++) {
+                float sx = fmodf(clk * (spd + s * 7.0f) + s * 83.0f, w + 70.0f) - 35.0f;
+                float sy = 50.0f + s * 36.0f + sinf(clk * 2.0f + s) * 6.0f;
+                fill_ellipse(c, sx, sy, 18.0f, 1.3f, reef_actinic_on() ? 0x70a8ff : 0x8be4f0, nt ? 22 : 52);
             }
         }
     } else if (tt == TANK_TYPE_BLACKWATER) {
@@ -10729,6 +10787,7 @@ static void render_tank_(const tank_t *t, uint16_t *fb, int stride) {
             }
             { const int way = gl_k >= 0; g_glp[way ? 0 : 1]++; if (g_glp_last >= 0 && way != g_glp_last) g_glp[2]++; g_glp_last = way; }   /* (THE GRASS PROBE) */
         } else g_glp_last = -1;
+        if (reef_hide_fresh_grass()) { gl_k = -1; sgv = false; }
         PF(1);
         if (gl_k >= 0) {
             if (!gl_primed) { PC(10, 1);
@@ -10839,9 +10898,9 @@ static void render_tank_(const tank_t *t, uint16_t *fb, int stride) {
        spans skip the pieces above it (veg_skip_for), and a bed in front of
        the lantern is backlit (g_pk_shade_all). */
     const int *veg_seed = VEG_SEED;
-#define VEG_PASS(b, layer) do { g_veg_skip = veg_skip_for(t, (b)); \
+#define VEG_PASS(b, layer) do { if (!reef_hide_fresh_grass()) { g_veg_skip = veg_skip_for(t, (b)); \
         LT_EACH(g_pk_shade_all = g_pk_lx >= 0 && ((b) == 3 ? tank_decor_above(t, 0, g_lt_item) : LT_Z == DECOR_Z_BACK)); \
-        draw_veg(&c, t, (b), veg_seed[(b)], (layer), cached); LT_EACH(g_pk_shade_all = false); } while (0)
+        draw_veg(&c, t, (b), veg_seed[(b)], (layer), cached); LT_EACH(g_pk_shade_all = false); } } while (0)
     bool cr_vback, cr_held;
     const bool dep_any = dep_any_of(t, cached, &cr_vback, &cr_held);   /* SWIM DEPTH: a fish BEHIND or THROUGH the grass this frame */
     g_dep_pieces = g_dep_save && cached && !g_dep_off && g_npc > 0;   /* ... and against the pieces (phase 2) */
@@ -16813,14 +16872,14 @@ static int g_shp_reef_pick;          /* 0..REEF_KIND_N-1 picked in reef manager 
 
 /* Marine coral reef & tank-type shop modal layout (centered inside PAGE_W x PAGE_H) */
 #define RFM_W     368
-#define RFM_H     304
+#define RFM_H     332
 #define RFM_X     ((PAGE_W - RFM_W) / 2)
 #define RFM_Y     ((PAGE_H - RFM_H) / 2)
 #define RFM_CW    110
-#define RFM_CH    72
+#define RFM_CH    70
 #define RFM_GAP   8
 #define RFM_GX    (RFM_X + (RFM_W - (3 * RFM_CW + 2 * RFM_GAP)) / 2)
-#define RFM_GY    (RFM_Y + 74)
+#define RFM_GY    (RFM_Y + 104)
 #define RFM_BTN_X (SHP_ARROW_X0 - 94)
 #define RFM_BTN_Y (SHP_ARROW_Y)
 #define RFM_BTN_W 86
@@ -16834,12 +16893,17 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t) {
     snprintf(hdr, sizeof hdr, "造景与缸型 (%d/%d)", reef_placed_count(), REEF_KIND_N);
     draw_text(c, RFM_X + 12, RFM_Y + 12, 2, 0xffffff, hdr);
     button(c, RFM_X + RFM_W - 66, RFM_Y + 7, 56, 26, 0x0e2a34, MSP_DIM, "关闭", 2);
-    /* Row of 2 switch pills: Tank Type (6 types) & Live Rock Scape (4 styles) */
-    char tbuf[48], rbuf[48];
+    /* Row 1: Tank Type & Live Rock Scape */
+    char tbuf[48], rbuf[48], wbuf[48], lbuf[48];
     snprintf(tbuf, sizeof tbuf, "缸型:%s", TANK_TYPE_NAMES[reef_tank_type()]);
     snprintf(rbuf, sizeof rbuf, "礁石:%s", ROCK_STYLE_NAMES[reef_rock_style()]);
-    button(c, RFM_X + 12, RFM_Y + 40, 168, 26, 0x0e2a34, MSP_TEAL, tbuf, 2);
-    button(c, RFM_X + 188, RFM_Y + 40, 168, 26, 0x0e2a34, MSP_TEAL, rbuf, 2);
+    snprintf(wbuf, sizeof wbuf, "造浪:%s", REEF_WAVE_NAMES[reef_wave_mode()]);
+    snprintf(lbuf, sizeof lbuf, "灯光:%s", REEF_LIGHT_NAMES[reef_light_mode()]);
+    button(c, RFM_X + 12,  RFM_Y + 40, 168, 25, 0x0e2a34, MSP_TEAL, tbuf, 2);
+    button(c, RFM_X + 188, RFM_Y + 40, 168, 25, 0x0e2a34, MSP_TEAL, rbuf, 2);
+    /* Row 2: Wave-maker & Actinic Blue Light */
+    button(c, RFM_X + 12,  RFM_Y + 70, 168, 25, 0x0e2a34, MSP_TEAL, wbuf, 2);
+    button(c, RFM_X + 188, RFM_Y + 70, 168, 25, reef_actinic_on() ? 0x1a2c6e : 0x0e2a34, MSP_TEAL, lbuf, 2);
 
     float clk = anim(t);
     for (int i = 0; i < REEF_KIND_N; i++) {
@@ -17561,10 +17625,15 @@ static int shp_tap(const tank_t *t, float x, float y) {
                                                                    MOVE, SHELVE, a close) (THE TOUCH RULE: not restarted) */
     if (g_shp_modal == SHP_MODAL_REEF) {
         if (x >= RFM_X + RFM_W - 72 && x < RFM_X + RFM_W && y >= RFM_Y && y < RFM_Y + 38) { g_shp_modal = -1; return SHOP_TAP_KEPT; }
-        /* Tank type & live rock style switch pills */
-        if (y >= RFM_Y + 36 && y < RFM_Y + 70) {
+        /* Row 1: Tank type & live rock style switch pills */
+        if (y >= RFM_Y + 38 && y < RFM_Y + 67) {
             if (x >= RFM_X + 8 && x < RFM_X + 184) { reef_set_tank_type((reef_tank_type() + 1) % TANK_TYPE_N); return SHOP_TAP_KEPT; }
             if (x >= RFM_X + 184 && x < RFM_X + RFM_W - 8) { reef_set_rock_style((reef_rock_style() + 1) % ROCK_STYLE_N); return SHOP_TAP_KEPT; }
+        }
+        /* Row 2: Wave-maker & Actinic Blue Light switch pills */
+        if (y >= RFM_Y + 68 && y < RFM_Y + 98) {
+            if (x >= RFM_X + 8 && x < RFM_X + 184) { reef_set_wave_mode((reef_wave_mode() + 1) % REEF_WAVE_N); return SHOP_TAP_KEPT; }
+            if (x >= RFM_X + 184 && x < RFM_X + RFM_W - 8) { reef_set_light_mode((reef_light_mode() + 1) % REEF_LIGHT_N); return SHOP_TAP_KEPT; }
         }
         for (int i = 0; i < REEF_KIND_N; i++) {
             int col = i % 3, row = i / 3;

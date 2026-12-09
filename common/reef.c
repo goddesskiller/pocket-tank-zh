@@ -12,7 +12,8 @@ typedef struct {
     uint16_t    count;
     uint8_t     tank_type;
     uint8_t     rock_style;
-    uint8_t     pad[2];
+    uint8_t     wave_mode;
+    uint8_t     light_mode;
     reef_slot_t slot[REEF_KIND_N];
 } reef_blob_t;
 
@@ -30,6 +31,17 @@ const char *const ROCK_STYLE_NAMES[ROCK_STYLE_N] = {
     "双拱门活石",
     "阶梯岛屿礁",
     "悬挑岩崖礁",
+};
+
+const char *const REEF_WAVE_NAMES[REEF_WAVE_N] = {
+    "微流",
+    "中浪",
+    "强浪",
+};
+
+const char *const REEF_LIGHT_NAMES[REEF_LIGHT_N] = {
+    "自然光",
+    "荧光蓝灯",
 };
 
 const reef_info_t REEF_INFO[REEF_KIND_N] = {
@@ -53,6 +65,8 @@ const reef_pal_t REEF_PAL[REEF_COLOR_N] = {
 static reef_slot_t s_slots[REEF_KIND_N];
 static uint8_t     s_tank_type  = TANK_TYPE_FRESH;
 static uint8_t     s_rock_style = ROCK_NONE;
+static uint8_t     s_wave_mode  = REEF_WAVE_GENTLE;
+static uint8_t     s_light_mode = REEF_LIGHT_DAY;
 static bool        s_loaded     = false;
 
 static int         s_drag_kind  = -1;
@@ -61,6 +75,8 @@ static bool        s_drag_down  = false;
 void reef_reset_defaults(void) {
     s_tank_type  = TANK_TYPE_FRESH;
     s_rock_style = ROCK_NONE;
+    s_wave_mode  = REEF_WAVE_GENTLE;
+    s_light_mode = REEF_LIGHT_DAY;
     s_drag_kind  = -1;
     s_drag_down  = false;
     for (int i = 0; i < REEF_KIND_N; i++) {
@@ -81,6 +97,8 @@ void reef_load(void) {
     if (b.ver >= 2 && got >= 12) {
         s_tank_type  = b.tank_type < TANK_TYPE_N ? b.tank_type : TANK_TYPE_FRESH;
         s_rock_style = b.rock_style < ROCK_STYLE_N ? b.rock_style : ROCK_NONE;
+        s_wave_mode  = b.wave_mode < REEF_WAVE_N ? b.wave_mode : REEF_WAVE_GENTLE;
+        s_light_mode = b.light_mode < REEF_LIGHT_N ? b.light_mode : REEF_LIGHT_DAY;
         int n = b.count < REEF_KIND_N ? b.count : REEF_KIND_N;
         for (int i = 0; i < n; i++) {
             s_slots[i].owned  = b.slot[i].owned ? 1 : 0;
@@ -101,6 +119,8 @@ void reef_save(void) {
     b.count      = REEF_KIND_N;
     b.tank_type  = s_tank_type;
     b.rock_style = s_rock_style;
+    b.wave_mode  = s_wave_mode;
+    b.light_mode = s_light_mode;
     memcpy(b.slot, s_slots, sizeof s_slots);
     persist_port_blob_save(REEF_BLOB_KEY, &b, sizeof b);
 }
@@ -113,6 +133,44 @@ int reef_tank_type(void) {
 bool reef_is_marine(void) {
     int tt = reef_tank_type();
     return tt == TANK_TYPE_REEF || tt == TANK_TYPE_FOT;
+}
+
+bool reef_hide_fresh_grass(void) {
+    int tt = reef_tank_type();
+    return tt == TANK_TYPE_REEF || tt == TANK_TYPE_FOT || tt == TANK_TYPE_CICHLID;
+}
+
+int reef_wave_mode(void) {
+    if (!s_loaded) reef_load();
+    return s_wave_mode;
+}
+
+void reef_set_wave_mode(int mode) {
+    if (!s_loaded) reef_load();
+    if (mode < 0 || mode >= REEF_WAVE_N) return;
+    s_wave_mode = (uint8_t)mode;
+    reef_save();
+}
+
+float reef_wave_strength(void) {
+    int m = reef_wave_mode();
+    return m == REEF_WAVE_STRONG ? 2.6f : m == REEF_WAVE_MED ? 1.7f : 1.0f;
+}
+
+int reef_light_mode(void) {
+    if (!s_loaded) reef_load();
+    return s_light_mode;
+}
+
+void reef_set_light_mode(int mode) {
+    if (!s_loaded) reef_load();
+    if (mode < 0 || mode >= REEF_LIGHT_N) return;
+    s_light_mode = (uint8_t)mode;
+    reef_save();
+}
+
+bool reef_actinic_on(void) {
+    return reef_light_mode() == REEF_LIGHT_ACTINIC;
 }
 
 void reef_set_tank_type(int type) {

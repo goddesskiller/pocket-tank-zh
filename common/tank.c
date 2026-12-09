@@ -4707,7 +4707,27 @@ static void update_fish(tank_t *t, int idx, float dt) {
         } else f->at_bubbles = false;
         f->curiosity = clampf(f->curiosity + dt * dc, 0, 10);
     }
-    f->stress    = clampf(f->stress - dt * (f->goal.id == GOAL_REST ? 0.48f : 0.18f), 0, 10);
+    /* Live-rock cave shelter & Clownfish-Anemone symbiosis bonuses: double stress relief & gentle energy boost */
+    float stress_drop = (f->goal.id == GOAL_REST ? 0.48f : 0.18f);
+    if (reef_cave_count() > 0) {
+        for (int c = 0; c < reef_cave_count(); c++) {
+            float cx, cy; reef_cave_pos(c, &cx, &cy);
+            if (tank_dist(f->x, f->y, cx, cy) < 42.0f) { stress_drop *= 2.0f; break; }
+        }
+    }
+    if (f->species == FISH_SP_CLOWN && reef_slot(REEF_ANEMONE)->owned && reef_slot(REEF_ANEMONE)->placed) {
+        float ax, ay; reef_coral_pos(REEF_ANEMONE, &ax, &ay);
+        if (tank_dist(f->x, f->y, ax, ay - 20.0f) < 38.0f) {
+            stress_drop *= 2.2f;
+            f->energy = clampf(f->energy + dt * 0.12f, 0, 10);
+        }
+    }
+    f->stress    = clampf(f->stress - dt * stress_drop, 0, 10);
+    /* Subtle periodic surge drift when wave-maker is on Med/Strong */
+    if (reef_wave_mode() > REEF_WAVE_GENTLE && f->goal.id != GOAL_REST) {
+        float surge = sinf((float)t->clock * 1.4f + idx * 0.7f) * (reef_wave_mode() == REEF_WAVE_STRONG ? 7.5f : 3.5f);
+        f->x = clampf(f->x + surge * dt, 24.0f, (float)(TANK_W - 24));
+    }
     /* energy: the prototype's per-second drain (full to empty in ~3 min of
      * cruising) kept the school at energy ~3 - permanently tired, so the
      * advisor never had a fish fit enough to dart and read every content
