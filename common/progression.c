@@ -2169,16 +2169,81 @@ static void fry_age(tank_t *t, float seconds) {
     if (s_fry_age >= FRY_OFFER_S) progression_fry_roll(t);    /* a week away is one fresh three */
 }
 void progression_fry_open(tank_t *t) { set_tms(t, TMS_FIRST_SALE); fry_age(t, 0); }
+/* Independent NVS blob "fsp" persisting marine species by fish UID without altering save_t. */
+#define FSP_BLOB_KEY   "fsp"
+#define FSP_BLOB_MAGIC 0x46535031u /* "FSP1" */
+#define FSP_MAX_RECS   64
+typedef struct { uint32_t uid; uint8_t sp; uint8_t pad[3]; } fsp_rec_t;
+typedef struct { uint32_t magic; uint16_t count, pad; fsp_rec_t rec[FSP_MAX_RECS]; } fsp_blob_t;
+
+static void fsp_blob_load(tank_t *t) {
+    fsp_blob_t b; size_t got = 0;
+    if (!persist_port_blob_load(FSP_BLOB_KEY, &b, sizeof b, &got) || got < 8 || b.magic != FSP_BLOB_MAGIC) return;
+    int n = b.count < FSP_MAX_RECS ? b.count : FSP_MAX_RECS;
+    for (int i = 0; i < t->n_fish && i < N_FISH_MAX; i++) {
+        uint32_t uid = t->fish[i].uid;
+        if (!uid) continue;
+        for (int k = 0; k < n; k++) {
+            if (b.rec[k].uid == uid && b.rec[k].sp > FISH_SP_NONE && b.rec[k].sp < FISH_SP_N) {
+                t->fish[i].species = b.rec[k].sp;
+                break;
+            }
+        }
+    }
+}
+
+static void fsp_blob_save(const tank_t *t) {
+    fsp_blob_t b; size_t got = 0;
+    bool had = persist_port_blob_load(FSP_BLOB_KEY, &b, sizeof b, &got) && got >= 8 && b.magic == FSP_BLOB_MAGIC;
+    if (!had) { memset(&b, 0, sizeof b); b.magic = FSP_BLOB_MAGIC; }
+    int n = b.count < FSP_MAX_RECS ? b.count : FSP_MAX_RECS;
+    bool any_marine = false;
+    for (int i = 0; i < t->n_fish && i < N_FISH_MAX; i++) {
+        uint32_t uid = t->fish[i].uid;
+        uint8_t sp = t->fish[i].species < FISH_SP_N ? t->fish[i].species : 0;
+        if (sp) any_marine = true;
+        if (!uid) continue;
+        int pos = -1;
+        for (int k = 0; k < n; k++) if (b.rec[k].uid == uid) { pos = k; break; }
+        if (sp) {
+            if (pos >= 0) b.rec[pos].sp = sp;
+            else {
+                if (n >= FSP_MAX_RECS) { memmove(&b.rec[0], &b.rec[1], (FSP_MAX_RECS - 1) * sizeof b.rec[0]); n = FSP_MAX_RECS - 1; }
+                b.rec[n++] = (fsp_rec_t){ uid, sp, { 0, 0, 0 } };
+            }
+        } else if (pos >= 0) {
+            memmove(&b.rec[pos], &b.rec[pos + 1], (size_t)(n - 1 - pos) * sizeof b.rec[0]);
+            n--;
+        }
+    }
+    b.count = (uint16_t)n;
+    if (had || any_marine) persist_port_blob_save(FSP_BLOB_KEY, &b, 8u + (size_t)n * sizeof b.rec[0]);
+}
+
 bool progression_buy_fry(tank_t *t, int k) {
-    if (!progression_fry_for_sale(t) || !s_fry_seed || k < 0 || k >= FRY_OFFER_N || (s_fry_sold >> k & 1) ||
-        !progression_fry_room_to_buy(t) || t->sd_balance < SD_PRICE_FRY) return false;
-    fry_offer_t o; progression_fry_offer(k, &o);
-    int slot = tank_add_bought_fry(t, o.body, o.accent);
-    if (slot < 0) return false;
-    t->fish[slot].shape = o.shape; t->fish[slot].fins = o.fins; t->fish[slot].pattern = o.pattern;   /* the form it was sold with */
+    const bool marine = k >= FRY_OFFER_MARINE_BASE + 1 && k < FRY_OFFER_MARINE_BASE + FISH_SP_N;
+    if (!marine) {
+        if (!progression_fry_for_sale(t) || !s_fry_seed || k < 0 || k >= FRY_OFFER_N || (s_fry_sold >> k & 1) ||
+            !progression_fry_room_to_buy(t) || t->sd_balance < SD_PRICE_FRY) return false;
+    } else {
+        if (!progression_fry_room_to_buy(t) || t->sd_balance < SD_PRICE_FRY) return false;
+    }
+    int slot = -1;
+    if (marine) {
+        const int sp = k - FRY_OFFER_MARINE_BASE;
+        fish_t proto; memset(&proto, 0, sizeof proto); tank_apply_species(&proto, sp);
+        slot = tank_add_bought_fry(t, proto.color, proto.accent);
+        if (slot < 0) return false;
+        tank_apply_species(&t->fish[slot], sp);
+    } else {
+        fry_offer_t o; progression_fry_offer(k, &o);
+        slot = tank_add_bought_fry(t, o.body, o.accent);
+        if (slot < 0) return false;
+        t->fish[slot].shape = o.shape; t->fish[slot].fins = o.fins; t->fish[slot].pattern = o.pattern;   /* the form it was sold with */
+    }
     tank_roll_carried(t, slot);                    /* ... and copies it carries, a founder's roll: its fry may surprise */
     t->sd_balance -= SD_PRICE_FRY;
-    s_fry_sold |= (uint8_t)(1u << k);
+    if (!marine) s_fry_sold |= (uint8_t)(1u << k);
     s_age[slot] = 0; s_starve_s[slot] = 0; s_lived[slot] = 0; s_from[slot] = 0;
     t->fish[slot].ms_bits = MS_ARRIVED | MS_BOUGHT;   /* (FAMILY's THE SHOP: audit P10) */
     t->sd_paid_fish[slot] = 0;                     /* its stages pay; no birth dollars - it was bought */
@@ -2199,6 +2264,7 @@ int progression_lab_pour(tank_t *t, const fish_t *recipe) {
     if (slot < 0) return -1;
     fish_t *f = &t->fish[slot];
     f->shape = r.shape < SHAPE_N ? r.shape : 0; f->fins = r.fins < FINS_N ? r.fins : 0; f->pattern = r.pattern < PATTERN_N ? r.pattern : 0;
+    f->species = r.species < FISH_SP_N ? r.species : 0;
     {   uint8_t s[PASSPORT_STRETCH]; fish_t tmp = r; memset(tmp.body_c, 0, 2); memset(tmp.finl_c, 0, 3);   /* what it shows, checked as a passport's is */
         passport_stretch_from(s, &tmp); const uint8_t keep = f->carried[GENE_SHAPE]; passport_stretch_to(s, f); f->carried[GENE_SHAPE] = keep; }
     tank_roll_carried(t, slot);                    /* what it carries is the tank's secret: a founder's roll, named copies */
@@ -3045,6 +3111,7 @@ static bool load_save(tank_t *t, int64_t *saved_unix) {
         s_owed_ld_on = any;
     }
     s_owed_flash = s_owed_ld_on; s_owed_fl = s_owed_ld; memcpy(s_owed_fl_uid, s_owed_uid, sizeof s_owed_fl_uid);
+    fsp_blob_load(t);
     return true;
 }
 
@@ -3650,6 +3717,7 @@ static bool save_tank(tank_t *t) {
     }
     s_since_save = 0; s_dirty = false; s_dirty_since = 0;
     s_owed_flash = owes;                          /* (OWED CARDS: the flash owes cards) */
+    fsp_blob_save(t);
     gift_settle(t);
     bowl_settle(t);
     return true;

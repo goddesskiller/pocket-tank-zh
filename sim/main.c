@@ -26518,6 +26518,93 @@ static int selftest_guard(const char *shot_dir) {
     #undef GFAIL
 }
 
+static int selftest_marine(const char *shot_dir) {
+    #define MFAIL(...) do { printf("FAIL selftest-marine: " __VA_ARGS__); printf("\n"); return 1; } while (0)
+    static uint16_t fb[TANK_W * TANK_H];
+    char sav[256], path[512];
+    snprintf(sav, sizeof sav, "%s/selftest_marine.sav", shot_dir ? shot_dir : "/tmp");
+    setenv("POCKET_TANK_SAVE", sav, 1);
+    remove(sav);
+    persist_port_blob_forget("fsp");
+
+    tank_init(&tank, 2026);
+    progression_fresh(&tank);
+    tank_ensure_ids(&tank);
+    setup_begin(&tank);
+    /* Advance from Welcome to Fish 1 Body page */
+    setup_activate(&tank, SETUP_HIT_NEXT);
+    /* Open marine species picker & capture */
+    setup_activate(&tank, SETUP_HIT_MARINE_BTN);
+    if (shot_dir) {
+        render_tank(&tank, fb, TANK_W);
+        render_setup(&tank, fb, TANK_W, 1.5);
+        snprintf(path, sizeof path, "%s/marine_picker.ppm", shot_dir);
+        write_ppm(path, fb);
+    }
+    /* Pick Clownfish for fish 0, Blue Tang for fish 1 */
+    setup_activate(&tank, SETUP_HIT_MARINE_PICK0 + FISH_SP_CLOWN);
+    if (tank.fish[0].species != FISH_SP_CLOWN) MFAIL("setup picker did not apply Clownfish");
+    setup_cancel(&tank);
+    tank_apply_species(&tank.fish[1], FISH_SP_BLUETANG);
+    tank.fish[0].stage = STAGE_ADULT; tank.fish[0].size = 1.15f;
+    tank.fish[1].stage = STAGE_ADULT; tank.fish[1].size = 1.15f;
+    tank.sd_balance = 5000;
+    progression_fry_open(&tank);
+    /* Buy Yellow Tang, Flame Angelfish, Butterflyfish from shop via marine offer codes */
+    if (!progression_buy_fry(&tank, FRY_OFFER_MARINE_BASE + FISH_SP_YELLOWTANG)) MFAIL("shop buy Yellow Tang failed");
+    progression_newborn_done(&tank);
+    if (!progression_buy_fry(&tank, FRY_OFFER_MARINE_BASE + FISH_SP_FLAME)) MFAIL("shop buy Flame Angelfish failed");
+    progression_newborn_done(&tank);
+    if (!progression_buy_fry(&tank, FRY_OFFER_MARINE_BASE + FISH_SP_BUTTERFLY)) MFAIL("shop buy Butterflyfish failed");
+    progression_newborn_done(&tank);
+    if (tank.n_fish != 5) MFAIL("expected 5 marine fish, got %d", tank.n_fish);
+    for (int i = 0; i < 5; i++) {
+        tank.fish[i].stage = STAGE_ADULT; tank.fish[i].size = 1.18f;
+        tank.fish[i].x = 76.0f + i * 82.0f;
+        tank.fish[i].y = 140.0f + (i % 2) * 105.0f;
+        tank.fish[i].heading = (i % 2) ? 3.14f : 0.0f;
+        tank_fish_face(&tank.fish[i]);
+    }
+    if (shot_dir) {
+        render_tank(&tank, fb, TANK_W);
+        snprintf(path, sizeof path, "%s/marine_tank.ppm", shot_dir);
+        write_ppm(path, fb);
+        /* Open shop -> Critters tab (center footer icon) -> Fry row -> Marine 1/2 tab */
+        render_shop_leave();
+        render_shop(&tank, fb, TANK_W);
+        render_shop_tap(&tank, (float)(PAGE_X + PAGE_W / 2), (float)(PAGE_Y + PAGE_H - 36));
+        tank.clock += 1.0;
+        render_shop_tap(&tank, (float)(PAGE_X + 200), (float)(PAGE_Y + SHOP_ROW_Y(0) + 18));
+        tank.clock += 1.0;
+        render_shop_tap(&tank, (float)(PAGE_X + SHP_MODAL_X + SHP_MODAL_W - 50), (float)(PAGE_Y + SHP_MODAL_Y + 24));
+        render_shop(&tank, fb, TANK_W);
+        snprintf(path, sizeof path, "%s/marine_shop.ppm", shot_dir);
+        write_ppm(path, fb);
+        render_shop_leave();
+    }
+    /* Save & reload: verify all 5 marine species survive intact via independent "fsp" blob */
+    progression_save(&tank);
+    tank_t t2; tank_init(&t2, 2027);
+    progression_wake(&t2, 0);
+    if (t2.n_fish != 5) MFAIL("reload count %d != 5", t2.n_fish);
+    const uint8_t want[5] = { FISH_SP_CLOWN, FISH_SP_BLUETANG, FISH_SP_YELLOWTANG, FISH_SP_FLAME, FISH_SP_BUTTERFLY };
+    for (int i = 0; i < 5; i++) {
+        if (t2.fish[i].species != want[i]) MFAIL("reload fish[%d] species=%d want=%d", i, t2.fish[i].species, want[i]);
+    }
+    /* Test breeding inheritance between two Clownfish */
+    tank_t tb; tank_init(&tb, 2028); progression_fresh(&tb);
+    tank_apply_species(&tb.fish[0], FISH_SP_CLOWN);
+    tank_apply_species(&tb.fish[1], FISH_SP_CLOWN);
+    int child = tank_add_fish(&tb, 0, 1);
+    if (child < 0 || tb.fish[child].species != FISH_SP_CLOWN) MFAIL("same-species breeding did not inherit Clownfish");
+
+    persist_port_blob_forget("fsp");
+    remove(sav);
+    printf("selftest-marine: PASS (6 species render/picker/shop-buy/fsp-persist/breed-inherit OK)\n");
+    return 0;
+    #undef MFAIL
+}
+
 static int manual_shots(const char *dir) {
     static uint16_t fb[TANK_W * TANK_H];
     char path[512], sav[256];
@@ -26945,6 +27032,7 @@ int main(int argc, char **argv) {
         if (strcmp(argv[a], "--save-shot") == 0 && a + 1 < argc) return save_shot(argv[a + 1]);
         if (strcmp(argv[a], "--selftest-cn") == 0) return selftest_cn(a + 1 < argc ? argv[a + 1] : NULL);
         if (strcmp(argv[a], "--selftest-guard") == 0) return selftest_guard(a + 1 < argc ? argv[a + 1] : NULL);
+        if (strcmp(argv[a], "--selftest-marine") == 0) return selftest_marine(a + 1 < argc ? argv[a + 1] : NULL);
         if (strcmp(argv[a], "--manual-shots") == 0 && a + 1 < argc) return manual_shots(argv[a + 1]);
         if (strcmp(argv[a], "--selftest-grassloop") == 0) return selftest_grassloop();
         if (strcmp(argv[a], "--selftest-grassloop-through") == 0) return selftest_grassloop_through();

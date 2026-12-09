@@ -537,6 +537,7 @@ bool progression_lock(tank_t *t, int item, bool on);
  * 0.4 rolls the form (shape, fins, pattern) from the same hash. */
 #define SD_PRICE_FRY   200
 #define FRY_OFFER_N    3
+#define FRY_OFFER_MARINE_BASE 10   /* k = FRY_OFFER_MARINE_BASE + sp (sp = 1..6) buys a classic marine reef fry */
 #define FRY_OFFER_S    (24 * 3600.0f)
 typedef struct { uint32_t body, accent; bool sold; uint8_t shape, fins, pattern; } fry_offer_t;   /* (0.4, 11-01: its form - genetics in the shop) */
 bool  progression_fry_for_sale(const tank_t *t);   /* the first sale's badge is earned */

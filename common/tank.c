@@ -228,6 +228,53 @@ const char *const SHAPE_NAMES[SHAPE_N]     = { "经典", "修长", "圆润" };
 const char *const FINS_NAMES[FINS_N]       = { "经典鳍", "纱尾鳍", "高帆鳍" };
 const char *const PATTERN_NAMES[PATTERN_N] = { "条纹", "面罩纹", "眼带纹", "纯色" };
 const char *const GENE_NAMES[GENE_N]       = { "体型", "鱼鳍", "花纹", "体色", "纹色" };
+const char *const SPECIES_NAMES[FISH_SP_N] = { "自定义", "小丑鱼", "蓝吊", "黄金吊", "火焰神仙", "人字蝶", "蓝魔鬼" };
+
+void tank_apply_species(fish_t *f, int sp) {
+    if (!f) return;
+    if (sp <= FISH_SP_NONE || sp >= FISH_SP_N) { f->species = FISH_SP_NONE; return; }
+    f->species = (uint8_t)sp;
+    tank_clear_body(f);
+    tank_clear_fin_len(f);
+    switch (sp) {
+    case FISH_SP_CLOWN:      /* 公子小丑鱼: 亮橙体 + 3道黑边白带 + 黑边橙鳍 */
+        f->color = 0xff6614; f->fin = 0xd94b00; f->accent = 0xf6f8fa;
+        f->shape = SHAPE_CLASSIC; f->fins = FINS_CLASSIC; f->pattern = PATTERN_BARS;
+        tank_set_body(f, BODY_LEN[SHAPE_CLASSIC] * 0.96f, BODY_DEP[SHAPE_CLASSIC] * 1.08f);
+        tank_set_fin_len(f, 0, 0.88f); tank_set_fin_len(f, 1, 0.95f); tank_set_fin_len(f, 2, 0.0f);
+        break;
+    case FISH_SP_BLUETANG:   /* 蓝吊(拟刺尾鲷): 皇家蓝 + 黑色调色盘侧斑 + 明黄三角尾 */
+        f->color = 0x165dff; f->fin = 0xffd426; f->accent = 0x11151c;
+        f->shape = SHAPE_BULBOUS; f->fins = FINS_SAIL; f->pattern = PATTERN_MASK;
+        tank_set_body(f, BODY_LEN[SHAPE_CLASSIC] * 1.02f, BODY_DEP[SHAPE_BULBOUS] * 0.95f);
+        tank_set_fin_len(f, 0, 0.92f); tank_set_fin_len(f, 1, 0.84f); tank_set_fin_len(f, 2, 0.80f);
+        break;
+    case FISH_SP_YELLOWTANG: /* 黄金吊: 柠檬金黄菱形高身 + 尾柄白刺 */
+        f->color = 0xffd61a; f->fin = 0xf0b800; f->accent = 0xf6f8fa;
+        f->shape = SHAPE_BULBOUS; f->fins = FINS_SAIL; f->pattern = PATTERN_SOLID;
+        tank_set_body(f, BODY_LEN[SHAPE_BULBOUS] * 0.98f, BODY_DEP[SHAPE_BULBOUS] * 1.02f);
+        tank_set_fin_len(f, 0, 0.88f); tank_set_fin_len(f, 1, 1.00f); tank_set_fin_len(f, 2, 0.95f);
+        break;
+    case FISH_SP_FLAME:      /* 火焰神仙: 火红橙身 + 4道深黑竖纹 + 宝蓝镶边鳍 */
+        f->color = 0xff4214; f->fin = 0x1e5cff; f->accent = 0x12141a;
+        f->shape = SHAPE_BULBOUS; f->fins = FINS_SAIL; f->pattern = PATTERN_BARS;
+        tank_set_body(f, BODY_LEN[SHAPE_CLASSIC] * 0.96f, BODY_DEP[SHAPE_BULBOUS] * 0.95f);
+        tank_set_fin_len(f, 0, 0.88f); tank_set_fin_len(f, 1, 0.92f); tank_set_fin_len(f, 2, 0.88f);
+        break;
+    case FISH_SP_BUTTERFLY:  /* 人字蝶: 银白+金黄双色身 + 黑色过眼带 + 尾柄假眼 */
+        f->color = 0xf0f4f8; f->fin = 0xffcc1a; f->accent = 0x141820;
+        f->shape = SHAPE_BULBOUS; f->fins = FINS_SAIL; f->pattern = PATTERN_EYEBAND;
+        tank_set_body(f, BODY_LEN[SHAPE_BULBOUS] * 0.96f, BODY_DEP[SHAPE_BULBOUS] * 1.00f);
+        tank_set_fin_len(f, 0, 0.86f); tank_set_fin_len(f, 1, 0.96f); tank_set_fin_len(f, 2, 0.92f);
+        break;
+    case FISH_SP_DAMSEL:     /* 蓝魔鬼: 霓虹电光蓝身 + 亮黄尾鳍 */
+        f->color = 0x1478ff; f->fin = 0xffe033; f->accent = 0x68c4ff;
+        f->shape = SHAPE_SLENDER; f->fins = FINS_CLASSIC; f->pattern = PATTERN_SOLID;
+        tank_set_body(f, BODY_LEN[SHAPE_SLENDER] * 0.96f, BODY_DEP[SHAPE_SLENDER] * 1.02f);
+        tank_set_fin_len(f, 0, 0.96f); tank_set_fin_len(f, 1, 0.92f); tank_set_fin_len(f, 2, 0.0f);
+        break;
+    }
+}
 int tank_gene_values(int g) { return g == GENE_SHAPE ? SHAPE_N : g == GENE_FINS ? FINS_N : g == GENE_PATTERN ? PATTERN_N : LOOK_N; }
 
 /* heredity's stream: xorshift like rng, its own state (tank_t.gene_rng) */
@@ -708,6 +755,14 @@ int tank_add_fish(tank_t *t, int parent_a, int parent_b) {
         if (tank_finl_set(f)) {
             float fl[3]; tank_fin_len(f, fl);
             for (int k = 0; k < 3; k++) tank_set_fin_len(f, k, fl[k] * (1 + (gene_f(t) * 2 - 1) * BODY_DRIFT));
+        }
+        /* Marine species inheritance (never draws from gene_f when neither parent is marine, preserving selftest-genes). */
+        if (pa->species != FISH_SP_NONE || pb->species != FISH_SP_NONE) {
+            int sp = FISH_SP_NONE;
+            if (pa->species == pb->species) sp = pa->species;
+            else if (pa->species != FISH_SP_NONE && pb->species != FISH_SP_NONE) sp = (gene_f(t) < 0.5f) ? pa->species : pb->species;
+            else sp = (gene_f(t) < 0.5f) ? (pa->species ? pa->species : pb->species) : FISH_SP_NONE;
+            if (sp != FISH_SP_NONE) tank_apply_species(f, sp);
         }
     }
     f->parent_a = (int8_t)(ia < N_FISH_MAX ? ia : -1); f->parent_b = (int8_t)(ib < N_FISH_MAX ? ib : -1);   /* (a visitor parent is no slot of this tank: its ID says who) */

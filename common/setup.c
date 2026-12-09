@@ -125,6 +125,22 @@ static int   s_same_note;      /* the editor (0.4): frames left of "SAME AS ITS 
 /* the legacy keyboards (setup.h, SETUP_KBD_*) */
 static int  s_kbd;             /* the name page's design: the wheel unless the director says otherwise */
 static bool s_cn_wheel = true; /* true = 中文2字预设昵称滚轮, false = A-Z 字母滚轮 */
+static bool s_marine_pick = false;                      /* BODY page: classic marine species picker overlay */
+
+/* Marine species picker layout (centered inside PAGE_W x PAGE_H) */
+#define MR_W      348
+#define MR_H      258
+#define MR_X      ((PAGE_W - MR_W) / 2)
+#define MR_Y      ((PAGE_H - MR_H) / 2)
+#define MR_CW     102
+#define MR_CH     78
+#define MR_GAP    8
+#define MR_GX     (MR_X + (MR_W - (3 * MR_CW + 2 * MR_GAP)) / 2)
+#define MR_GY     (MR_Y + 42)
+#define MR_BTN_X  10
+#define MR_BTN_Y  (SETUP_ST_NOW_Y + 46)
+#define MR_BTN_W  72
+#define MR_BTN_H  28
 static const char *const CN_PRESET_NAMES[] = {
     "泡泡", "团子", "糯米", "麻薯", "布丁", "豆包", "年糕", "奶糖", "汤圆",
     "珊瑚", "珍珠", "浪花", "海盐", "星沙", "水母", "贝壳", "潮汐", "浅蓝",
@@ -1042,6 +1058,17 @@ int setup_hit(float x, float y) {
     x -= PAGE_X; y -= PAGE_Y;                           /* the page's own coordinates (render.h) */
     if (s_sdg) return sdg_hit(x, y);
     if (s_evo) return evo_hit(x, y);
+    if (s_marine_pick && page_is_body()) {
+        if (in_box(x, y, MR_X + MR_W - 68, MR_Y + 8, 58, 26, 8)) return SETUP_HIT_MARINE_CLOSE;
+        for (int i = 0; i < 6; i++) {
+            int col = i % 3, row = i / 3;
+            int cx = MR_GX + col * (MR_CW + MR_GAP), cy = MR_GY + row * (MR_CH + MR_GAP);
+            if (in_box(x, y, cx, cy, MR_CW, MR_CH, 4)) return SETUP_HIT_MARINE_PICK0 + 1 + i;
+        }
+        if (in_box(x, y, MR_X + (MR_W - 156) / 2, MR_Y + MR_H - 36, 156, 28, 6)) return SETUP_HIT_MARINE_PICK0;
+        if (!in_box(x, y, MR_X, MR_Y, MR_W, MR_H, 0)) return SETUP_HIT_MARINE_CLOSE;
+        return 0;
+    }
     const int m = 10;                                   /* a fingertip's slop, as on the reset prompt */
     if (s_lab && s_page == SETUP_PG_LAB_TUBE) {
         if (in_box(x, y, LAB_L, SETUP_LAB_BACK_Y, SETUP_LAB_BACK_W, SETUP_BTN_H, m)) return SETUP_HIT_BACK;
@@ -1114,6 +1141,7 @@ int setup_hit(float x, float y) {
         return SETUP_HIT_Z0 + tank_decor_z_at(s_item, i);
     }
     if (page_is_stretch()) {                           /* (0.4.3) the tiles' row - a band round it, the nearest along x - else the stage */
+        if (page_is_body() && in_box(x, y, MR_BTN_X, MR_BTN_Y, MR_BTN_W, MR_BTN_H, 8)) return SETUP_HIT_MARINE_BTN;
         const int rw = (SETUP_TILE_N - 1) * SETUP_TILE_PX + SETUP_TILE_W;
         if (y >= SETUP_ST_TILE_Y - 6 && y < SETUP_ST_TILE_Y + SETUP_ST_TILE_H + 18 && x >= SETUP_TILE_X - 12 && x < SETUP_TILE_X + rw + 12) {
             int i = (int)((x - SETUP_TILE_X + (SETUP_TILE_PX - SETUP_TILE_W) * 0.5f) / SETUP_TILE_PX);
@@ -1222,6 +1250,7 @@ static void setup_activate_in(tank_t *t, int id) {
     }
     if (s_lab && id == SETUP_HIT_BACK && s_page == SETUP_PG_LAB_BODY) { lab_end(t); return; }   /* out, nothing spent */
     if (id == SETUP_HIT_NEXT) {
+        s_marine_pick = false;
         if (page_is_name()) tidy_name(t, page_fish());
         if (page_is_last()) {                           /* BEGIN / DONE: the debt is paid, the names saved */
             s_active = false; stage(t);
@@ -1233,13 +1262,23 @@ static void setup_activate_in(tank_t *t, int id) {
         return;
     }
     if (id == SETUP_HIT_BACK) {
+        s_marine_pick = false;
         if (page_is_name()) tidy_name(t, page_fish());
         if (s_page > first_page()) s_page--;
         s_slot = 0; s_wh_changed = WHEEL_NEVER; s_typed = false; s_kb_page = 0; s_same_note = 0; s_st_can_undo = false; stage(t);
         return;
     }
     if (page_is_stretch()) {                            /* (0.4.3) ROLL / UNDO, a named body or set in one tap; the stage answers a drag only */
-        if (id == SETUP_HIT_ROLL) { st_roll(t, page_fish()); tank_emit(TEV_WHEEL_TICK, -1); }
+        if (id == SETUP_HIT_MARINE_BTN && page_is_body()) { s_marine_pick = !s_marine_pick; tank_emit(TEV_WHEEL_TICK, -1); return; }
+        if (id == SETUP_HIT_MARINE_CLOSE) { s_marine_pick = false; return; }
+        if (id >= SETUP_HIT_MARINE_PICK0 && id < SETUP_HIT_MARINE_PICK0 + FISH_SP_N) {
+            int sp = id - SETUP_HIT_MARINE_PICK0;
+            tank_apply_species(&t->fish[page_fish()], sp);
+            s_marine_pick = false; s_st_can_undo = false;
+            tank_emit(TEV_CONFIRM, -1);
+            return;
+        }
+        if (id == SETUP_HIT_ROLL) { t->fish[page_fish()].species = FISH_SP_NONE; st_roll(t, page_fish()); tank_emit(TEV_WHEEL_TICK, -1); }
         else if (page_is_body() && id >= SETUP_HIT_SHAPE0 && id < SETUP_HIT_SHAPE0 + SHAPE_N) { tank_set_gene(t, page_fish(), GENE_SHAPE, id - SETUP_HIT_SHAPE0); s_st_can_undo = false; }
         else if (page_is_fins() && id >= SETUP_HIT_FINS0 && id < SETUP_HIT_FINS0 + FINS_N) { tank_set_gene(t, page_fish(), GENE_FINS, id - SETUP_HIT_FINS0); s_st_can_undo = false; }
         return;
@@ -1273,8 +1312,9 @@ static void setup_activate_in(tank_t *t, int id) {
         return;
     }
     if (page_is_look()) {                               /* the fish wears a pick at once: the fry on stage, the grown portrait */
-        if (id == SETUP_HIT_ROLL) { edit_roll(t, page_fish()); tank_emit(TEV_WHEEL_TICK, -1); return; }
+        if (id == SETUP_HIT_ROLL) { t->fish[page_fish()].species = FISH_SP_NONE; edit_roll(t, page_fish()); tank_emit(TEV_WHEEL_TICK, -1); return; }
         if (id == SETUP_HIT_SWAP && page_is_colors()) {       /* body <-> markings: one palette, so exact */
+            t->fish[page_fish()].species = FISH_SP_NONE;
             int b = tank_gene(f, GENE_BODY), a = tank_gene(f, GENE_ACCENT);
             tank_set_look(t, page_fish(), LOOK_COLORS[a], LOOK_COLORS[b]);
             tank_emit(TEV_WHEEL_TICK, -1); return;
@@ -1285,6 +1325,7 @@ static void setup_activate_in(tank_t *t, int id) {
                 int v = id - r[k].hit0;
                 if (r[k].gene == GENE_ACCENT && LOOK_ACCENT[v] == f->color) { s_same_note = 75; return; }   /* struck out: say why (~3 s) */
                 if (r[k].gene == GENE_PATTERN && v == f->pattern) v = PATTERN_SOLID;   /* the picked tile again: deselected - solid */
+                t->fish[page_fish()].species = FISH_SP_NONE;
                 tank_set_gene(t, page_fish(), r[k].gene, v);
                 return;
             }
@@ -2327,6 +2368,33 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
         if (!setup_lab_black()) st_moving(t, fb, stride, clock);          /* (the lab's black page: its boxes draw these - setup_lab_bands_draw) */
         text_c(fb, stride, CX, SETUP_ST_HINT_Y, 2, C_CAPT, body ? "拖动变形，或直接点选：" : "拖动鱼鳍，或选择款式：");
         if (!setup_lab_black()) st_tiles(t, fb, stride, clock);         /* (the lab's held page: a moving box of their own) */
+        if (body) {
+            const fish_t *cf = &t->fish[page_fish()];
+            const char *mlbl = (cf->species > FISH_SP_NONE && cf->species < FISH_SP_N) ? SPECIES_NAMES[cf->species] : "海水鱼";
+            render_button(fb, stride, MR_BTN_X, MR_BTN_Y, MR_BTN_W, MR_BTN_H, cf->species ? 0x133844 : C_KEY, C_EDGE, mlbl, 2);
+        }
+        if (body && s_marine_pick) {
+            render_rect_blend(fb, stride, -PAGE_X, -PAGE_Y, TANK_W, TANK_H, 0x020b0f, 175);
+            render_rect(fb, stride, MR_X, MR_Y, MR_W, MR_H, 0x05161c);
+            render_rect_edge(fb, stride, MR_X, MR_Y, MR_W, MR_H, C_EDGE);
+            render_rect_edge(fb, stride, MR_X + 1, MR_Y + 1, MR_W - 2, MR_H - 2, C_DIM);
+            render_text(fb, stride, MR_X + 14, MR_Y + 12, 2, C_TEXT, "选择经典海水鱼");
+            render_button(fb, stride, MR_X + MR_W - 68, MR_Y + 8, 58, 26, C_KEY, C_DIM, "关闭", 2);
+            const fish_t *cf = &t->fish[page_fish()];
+            for (int i = 0; i < 6; i++) {
+                int sp = 1 + i;
+                int col = i % 3, row = i / 3;
+                int cx = MR_GX + col * (MR_CW + MR_GAP), cy = MR_GY + row * (MR_CH + MR_GAP);
+                bool on = cf->species == sp;
+                render_rect(fb, stride, cx, cy, MR_CW, MR_CH, on ? 0x143540 : C_KEY);
+                render_rect_edge(fb, stride, cx, cy, MR_CW, MR_CH, on ? C_TEXT : C_DIM);
+                if (on) render_rect_edge(fb, stride, cx + 1, cy + 1, MR_CW - 2, MR_CH - 2, C_TEXT);
+                fish_t pf; memset(&pf, 0, sizeof pf); tank_apply_species(&pf, sp);
+                render_fish_preview(fb, stride, cx + MR_CW / 2.0f, cy + 30.0f, 1.05f, pf.color, pf.fin, pf.accent, &pf, FISH_ROOM_ROW, clock + i * 0.5f);
+                text_c(fb, stride, cx + MR_CW / 2, cy + MR_CH - 18, 2, on ? C_TEXT : C_CAPT, SPECIES_NAMES[sp]);
+            }
+            render_button(fb, stride, MR_X + (MR_W - 156) / 2, MR_Y + MR_H - 36, 156, 28, C_KEY, C_DIM, "恢复自定义普通鱼", 2);
+        }
         dots(fb, stride, PAGE_H - 14);
     } else if (page_is_look()) {
         /* THE EDITOR (setup.h): straight on the tank, the fry ringed on stage

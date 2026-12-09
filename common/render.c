@@ -1761,11 +1761,29 @@ static void draw_fish_core(ctx_t *c, const fish_t *f, float beat, bool asleep, f
         const int no_dorsal = !evo || f->stage < STAGE_ADULT ? -1
                             : f->evo == EVO_BANNER ? (fins == FINS_CLASSIC ? 1 : fins == FINS_VEIL ? 3 : -1)
                             : f->evo == EVO_SPINES ? (fins == FINS_CLASSIC ? 1 : fins == FINS_VEIL ? 3 : 2) : -1;
+        const uint8_t msp = f->species < FISH_SP_N ? f->species : FISH_SP_NONE;
         for (int k = 0; k < nf; k++) {
             if (k == no_dorsal) continue;
             float xs[4], ys[4];
             for (int i = 0; i < fp[k].n; i++) { xs[i] = TX(fp[k].x[i], fp[k].y[i]); ys[i] = TY(fp[k].x[i], fp[k].y[i]); }
-            fill_poly(c, xs, ys, fp[k].n, fin);
+            uint32_t fcol = fin;
+            if (msp == FISH_SP_BLUETANG)      fcol = (k == 0) ? mix(0xffd426, 0x7a8a8e, pale) : mix(0x0f3eb8, 0x5a6a6e, pale);
+            else if (msp == FISH_SP_DAMSEL)   fcol = (k == 0) ? mix(0xffe033, 0x7a8a8e, pale) : mix(0x2892ff, 0x5a6a6e, pale);
+            else if (msp == FISH_SP_CLOWN)    fcol = mix(0xff6614, 0x7a8a8e, pale);
+            else if (msp == FISH_SP_FLAME)    fcol = (k == 0) ? mix(0x1e5cff, 0x5a6a6e, pale) : mix(0xd92e14, 0x5a6a6e, pale);
+            /* Clownfish & Flame Angelfish dark/blue fin trim */
+            if (msp == FISH_SP_CLOWN || (msp == FISH_SP_FLAME && k > 0) || (msp == FISH_SP_BLUETANG && k > 0)) {
+                uint32_t trim = (msp == FISH_SP_FLAME) ? mix(0x1e5cff, 0x5a6a6e, pale) : 0x101318;
+                fill_poly(c, xs, ys, fp[k].n, trim);
+                float cx0 = 0, cy0 = 0;
+                for (int i = 0; i < fp[k].n; i++) { cx0 += xs[i]; cy0 += ys[i]; }
+                cx0 /= fp[k].n; cy0 /= fp[k].n;
+                float ixs[4], iys[4];
+                for (int i = 0; i < fp[k].n; i++) { ixs[i] = cx0 + (xs[i] - cx0) * 0.78f; iys[i] = cy0 + (ys[i] - cy0) * 0.78f; }
+                fill_poly(c, ixs, iys, fp[k].n, fcol);
+            } else {
+                fill_poly(c, xs, ys, fp[k].n, fcol);
+            }
         }
         if (evo) evo_draw(c, &xf, fm, fp, nf, EVL_MID, tail, lag, body, fin);
     }
@@ -1779,9 +1797,113 @@ static void draw_fish_core(ctx_t *c, const fish_t *f, float beat, bool asleep, f
         float sm = yaw_at(yh, yt, 2), rx = FISH_THICK * f->size * sqrtf(fmaxf(0, 1 - sm * sm));
         if (rx >= 1) fill_ellipse(c, TX(2, 0), TY(2, 0), rx, 9.5f * (H / 10) * f->size, body, 255);
     }
-    /* the pattern, in the accent color. A FRY has none yet: its markings
-     * come in with its first growth spurt */
-    if (f->stage >= STAGE_JUV && f->pattern != PATTERN_SOLID) {   /* SOLID: no markings at all */
+    /* Classic marine reef species markings (shown from fry to elder so species are instantly recognizable). */
+    const uint8_t msp = f->species < FISH_SP_N ? f->species : FISH_SP_NONE;
+    if (msp != FISH_SP_NONE && !(evo && f->evo == EVO_ARMOR)) {
+        const uint32_t ink = 0x10141c;
+        if (msp == FISH_SP_CLOWN) {
+            /* Clownfish: 3 bold white vertical bands clipped to body with crisp black borders. */
+            const float bx_pos[3] = { fm->eye_x - 4.2f, 0.2f, fm->x[5] + 4.8f };
+            const float bw[3]     = { 2.3f, 2.7f, 1.8f };
+            for (int b = 0; b < 3; b++) {
+                for (int pass = 0; pass < 2; pass++) {
+                    float hw = bw[b] + (pass == 0 ? 1.15f : 0.0f);
+                    float x0 = bx_pos[b] - hw, x1 = bx_pos[b] + hw;
+                    float ax[16], ay[16], tx2[16], ty2[16]; int n = 10;
+                    memcpy(ax, fm->x, sizeof fm->x); memcpy(ay, fm->y, sizeof fm->y);
+                    n = clip_side(ax, ay, n, x0, -1.4f * H, x0,  1.4f * H, tx2, ty2);
+                    memcpy(ax, tx2, sizeof(float) * n); memcpy(ay, ty2, sizeof(float) * n);
+                    if (n >= 3) {
+                        n = clip_side(ax, ay, n, x1,  1.4f * H, x1, -1.4f * H, tx2, ty2);
+                        memcpy(ax, tx2, sizeof(float) * n); memcpy(ay, ty2, sizeof(float) * n);
+                    }
+                    if (n >= 3) {
+                        for (int i = 0; i < n; i++) { float lx = ax[i], ly = ay[i]; ax[i] = TX(lx, ly); ay[i] = TY(lx, ly); }
+                        fill_poly_a(c, ax, ay, n, pass == 0 ? ink : 0xf8fafc, pass == 0 ? 245 : 250);
+                    }
+                }
+            }
+        } else if (msp == FISH_SP_BLUETANG) {
+            /* Regal Blue Tang: signature black "palette" lateral marking + bright yellow tail wedge into peduncle. */
+            float s = fabsf(yaw_at(yh, yt, 0));
+            if (s > 0.2f) {
+                int al = (int)(245 * fminf(1.0f, (s - 0.15f) / 0.55f));
+                /* Yellow tail-base wedge */
+                float yx[3] = { TX(fm->x[5] + 4.5f, 0), TX(fm->x[5] - 1.0f, -0.34f * H), TX(fm->x[5] - 1.0f, 0.34f * H) };
+                float yy[3] = { TY(fm->x[5] + 4.5f, 0), TY(fm->x[5] - 1.0f, -0.34f * H), TY(fm->x[5] - 1.0f, 0.34f * H) };
+                fill_poly_a(c, yx, yy, 3, mix(0xffd426, 0x7a8a8e, pale), al);
+                /* Upper-flank black sweeping band from behind eye to tail base */
+                float px[7] = {
+                    TX(fm->eye_x - 1.5f, -0.18f * H), TX(fm->eye_x - 3.0f, -0.58f * H),
+                    TX(1.5f, -0.78f * H),             TX(fm->x[5] + 2.5f, -0.42f * H),
+                    TX(fm->x[5] + 2.5f, -0.05f * H),  TX(0.5f, -0.30f * H),
+                    TX(fm->eye_x - 3.5f, -0.05f * H)
+                };
+                float py[7] = {
+                    TY(fm->eye_x - 1.5f, -0.18f * H), TY(fm->eye_x - 3.0f, -0.58f * H),
+                    TY(1.5f, -0.78f * H),             TY(fm->x[5] + 2.5f, -0.42f * H),
+                    TY(fm->x[5] + 2.5f, -0.05f * H),  TY(0.5f, -0.30f * H),
+                    TY(fm->eye_x - 3.5f, -0.05f * H)
+                };
+                fill_poly_a(c, px, py, 7, ink, al);
+                /* Iconic blue "thumb-hole" oval inside the palette */
+                fill_ellipse(c, TX(1.0f, -0.40f * H), TY(1.0f, -0.40f * H), 3.2f * mark * s, 0.16f * H * mark, body, al);
+            }
+        } else if (msp == FISH_SP_YELLOWTANG) {
+            /* Yellow Tang: subtle warm dorsal sheen + signature white caudal scalpel spine. */
+            float s = fabsf(yaw_at(yh, yt, fm->x[5] + 3.0f));
+            if (s > 0.25f) {
+                fill_ellipse(c, TX(fm->x[5] + 3.2f, 0), TY(fm->x[5] + 3.2f, 0), 2.4f * mark * s, 1.1f * mark, 0xf8fafc, 245);
+                fill_ellipse(c, TX(2.0f, -0.15f * H), TY(2.0f, -0.15f * H), 5.0f * mark * s, 0.22f * H * mark, 0xfff07a, 95);
+            }
+        } else if (msp == FISH_SP_FLAME) {
+            /* Flame Angelfish: fiery orange mid-body glow + 4 crisp vertical black bars. */
+            float s0 = fabsf(yaw_at(yh, yt, 1.0f));
+            if (s0 > 0.2f)
+                fill_ellipse(c, TX(1.5f, 0), TY(1.5f, 0), 6.5f * mark * s0, 0.42f * H * mark, mix(0xff841c, 0x7a8a8e, pale), 130);
+            for (int i = 0; i < 4; i++) {
+                float lx = fm->bar_x + (i - 1.5f) * (fm->bar_dx * 0.85f);
+                float s = fabsf(yaw_at(yh, yt, lx));
+                if (s > 0.25f)
+                    fill_ellipse(c, TX(lx, -0.05f * H), TY(lx, -0.05f * H), 1.45f * mark * s, 0.56f * H * mark,
+                                 ink, (int)(225 * (s - 0.25f) / 0.75f));
+            }
+        } else if (msp == FISH_SP_BUTTERFLY) {
+            /* Threadfin/Chevron Butterflyfish: yellow rear dorsal half + black eye band + white-ringed false eyespot. */
+            float ax[16], ay[16], tx2[16], ty2[16]; int n = 10;
+            memcpy(ax, fm->x, sizeof fm->x); memcpy(ay, fm->y, sizeof fm->y);
+            n = clip_side(ax, ay, n, 3.0f, -1.4f * H, -4.5f, 1.4f * H, tx2, ty2);
+            if (n >= 3) {
+                for (int i = 0; i < n; i++) { float lx = tx2[i], ly = ty2[i]; ax[i] = TX(lx, ly); ay[i] = TY(lx, ly); }
+                fill_poly_a(c, ax, ay, n, mix(0xffcc1a, 0x7a8a8e, pale), 245);
+            }
+            /* Black vertical eye band */
+            float ex0 = fm->eye_x;
+            n = 10; memcpy(ax, fm->x, sizeof fm->x); memcpy(ay, fm->y, sizeof fm->y);
+            n = clip_side(ax, ay, n, ex0 - 0.4f, -1.3f * H, ex0 - 5.2f,  1.3f * H, tx2, ty2);
+            memcpy(ax, tx2, sizeof(float) * n); memcpy(ay, ty2, sizeof(float) * n);
+            if (n >= 3) {
+                n = clip_side(ax, ay, n, ex0 - 0.4f,  1.3f * H, ex0 + 4.4f, -1.3f * H, tx2, ty2);
+                memcpy(ax, tx2, sizeof(float) * n); memcpy(ay, ty2, sizeof(float) * n);
+            }
+            if (n >= 3) {
+                for (int i = 0; i < n; i++) { float lx = ax[i], ly = ay[i]; ax[i] = TX(lx, ly); ay[i] = TY(lx, ly); }
+                fill_poly_a(c, ax, ay, n, ink, 240);
+            }
+            /* Signature white-ringed black false eyespot near upper rear */
+            float s = fabsf(yaw_at(yh, yt, fm->x[5] + 5.5f));
+            if (s > 0.25f) {
+                float fx = TX(fm->x[5] + 5.5f, -0.34f * H), fy = TY(fm->x[5] + 5.5f, -0.34f * H);
+                fill_ellipse(c, fx, fy, 3.1f * mark * s, 3.1f * mark, 0xf8fafc, 235);
+                fill_ellipse(c, fx, fy, 2.0f * mark * s, 2.0f * mark, ink, 245);
+            }
+        } else if (msp == FISH_SP_DAMSEL) {
+            /* Yellowtail Blue Damselfish: electric neon blue shimmer ridge along back. */
+            float s = fabsf(yaw_at(yh, yt, 1.0f));
+            if (s > 0.25f)
+                fill_ellipse(c, TX(1.5f, -0.28f * H), TY(1.5f, -0.28f * H), 7.5f * mark * s, 0.22f * H * mark, 0x6ce0ff, 145);
+        }
+    } else if (f->stage >= STAGE_JUV && f->pattern != PATTERN_SOLID) {   /* SOLID: no markings at all */
         int pat = f->pattern < PATTERN_N ? f->pattern : 0;
         if (pat == PATTERN_BARS) {
             if (!(evo && f->evo == EVO_ARMOR))               /* (0.4.3: armor's scales cover the flank - no bars under them) */
@@ -12940,7 +13062,7 @@ static void draw_still_c(ctx_t *cc, float x, float y, float size, fish_t *f, con
     ctx_t c = *cc;
     f->heading = 0; f->speed = 40;
     f->hunger = 4; f->stress = 0; f->goal.id = GOAL_EXPLORE;
-    if (form) { f->shape = form->shape; f->fins = form->fins; f->pattern = form->pattern; f->evo = form->evo;
+    if (form) { f->shape = form->shape; f->fins = form->fins; f->pattern = form->pattern; f->evo = form->evo; f->species = form->species;
                 memcpy(f->body, form->body, sizeof f->body); memcpy(f->finl, form->finl, sizeof f->finl); }   /* (evo: a paragon's part shows wherever the fish is drawn, 0.4.3) */
     if (room > 0) fish_fit(f, x, y, size, room); else { f->x = x; f->y = y; f->size = size; }
     tank_fish_face(f);                           /* side-on, facing right */
@@ -16191,6 +16313,7 @@ static void have_line(ctx_t *c, int X, int W, int y, int bal) {
 #define SHP_MODAL_LAB 97             /* g_shp_modal: THE FISH LAB's modal (0.4.3) */
 #define SHP_MODAL_BREED 98           /* g_shp_modal: SELECTIVE BREEDING's modal (0.4.2) */
 static int g_shp_fry_pick;           /* the fry picked in its modal */
+static int g_shp_fry_tab;            /* 0 = regular fry, 1 = marine 1..3, 2 = marine 4..6 */
 static bool shp_fry(const tank_t *t) { return progression_fry_for_sale(t); }
 /* THE SHOP'S AREAS (0.4.1; Strato 11-04, the look from working-assets/shop-navigation-v1): DECORATIONS, CRITTERS and
  * BACKGROUNDS, each a square tab in the foot, three rows a page. A row is an item (0..), the FRY (-1: CRITTERS' first
@@ -16401,35 +16524,61 @@ static void shop_fry_row(ctx_t *c, const tank_t *t, uint16_t *fb, int stride, in
                                  draw_text(c, SHP_BTN_X + (SHP_BTN_W - text_w(b, 2)) / 2, top + (SHP_BTN_H - 14) / 2, 2, MSP_INK, b); }
     else button(c, SHP_BTN_X, top, SHP_BTN_W, SHP_BTN_H, 0x1c2f36, MSP_DIM, b, 2);
 }
+static void marine_fry_draw(uint16_t *fb, int stride, float x, float y, float size, int sp, double clock) {
+    fish_t f; memset(&f, 0, sizeof f);
+    f.stage = STAGE_ADULT;
+    tank_apply_species(&f, sp);
+    render_fish_portrait(fb, stride, x, y, size, &f, FISH_ROOM_ROW, clock);
+}
 static void shop_fry_modal(ctx_t *c, const tank_t *t, uint16_t *fb, int stride) {
     const int X = SHP_MODAL_X, Y = SHP_MODAL_Y, W = SHP_MODAL_W, H = SHP_MODAL_H;
     rect_fill(c, X, Y, W, H, 0x04141a);
     rect_edge(c, X, Y, W, H, MSP_TEAL); rect_edge(c, X + 1, Y + 1, W - 2, H - 2, 0x1c2f36);
-    draw_text(c, X + (W - text_w("精选鱼苗", 3)) / 2, Y + 14, 3, 0xffffff, "精选鱼苗");
+    const bool marine = g_shp_fry_tab > 0;
+    const char *title = g_shp_fry_tab == 1 ? "海水鱼苗 1/2" : g_shp_fry_tab == 2 ? "海水鱼苗 2/2" : "精选鱼苗";
+    draw_text(c, X + 14, Y + 15, 3, 0xffffff, title);
+    /* Mode / page switch pill at top-right of modal */
+    const int tw = 86, th = 26, tx = X + W - tw - 12, ty = Y + 11;
+    const char *tlbl = g_shp_fry_tab == 0 ? "海水鱼 >" : g_shp_fry_tab == 1 ? "下一页 >" : "< 普通鱼";
+    button(c, tx, ty, tw, th, 0x0e2a34, MSP_TEAL, tlbl, 2);
     for (int k = 0; k < FRY_OFFER_N; k++) {
-        fry_offer_t o; progression_fry_offer(k, &o);
         int bx = SHP_FRY_BOX_X(k), by = SHP_FRY_BOX_Y;
-        bool lit = !o.sold && k == g_shp_fry_pick;
-        rect_fill(c, bx, by, SHP_FRY_BOX_W, SHP_FRY_BOX_H, lit ? 0x14303a : 0x0b1d23);
-        uint32_t e = lit ? 0xffffff : o.sold ? 0x1c2f36 : 0x4d6a72;
-        rect_edge(c, bx, by, SHP_FRY_BOX_W, SHP_FRY_BOX_H, e);
-        if (lit) rect_edge(c, bx + 1, by + 1, SHP_FRY_BOX_W - 2, SHP_FRY_BOX_H - 2, e);
-        if (o.sold) continue;                                    /* bought: a blank until the fresh three */
-        fry_draw(fb, stride, bx + SHP_FRY_BOX_W / 2, by + 34, 1.5f, &o, t->clock + k * 0.7f);
-        /* its body in words, where the color squares were (the adult shows its colors) - the body alone, Strato 11-01: the fins and
-           the pattern were too tiny to read, "and we can leave a bit of mystery there" */
-        draw_text(c, bx + (SHP_FRY_BOX_W - text_w(SHAPE_NAMES[o.shape], 2)) / 2, by + SHP_FRY_BOX_H - 20, 2, lit ? 0xffffff : 0x9fd8e2, SHAPE_NAMES[o.shape]);
+        if (marine) {
+            int sp = (g_shp_fry_tab == 1 ? 1 : 4) + k;
+            bool lit = k == g_shp_fry_pick;
+            rect_fill(c, bx, by, SHP_FRY_BOX_W, SHP_FRY_BOX_H, lit ? 0x14303a : 0x0b1d23);
+            uint32_t e = lit ? 0xffffff : 0x4d6a72;
+            rect_edge(c, bx, by, SHP_FRY_BOX_W, SHP_FRY_BOX_H, e);
+            if (lit) rect_edge(c, bx + 1, by + 1, SHP_FRY_BOX_W - 2, SHP_FRY_BOX_H - 2, e);
+            marine_fry_draw(fb, stride, bx + SHP_FRY_BOX_W / 2, by + 34, 1.45f, sp, t->clock + k * 0.7f);
+            draw_text(c, bx + (SHP_FRY_BOX_W - text_w(SPECIES_NAMES[sp], 2)) / 2, by + SHP_FRY_BOX_H - 20, 2, lit ? 0xffffff : 0x9fd8e2, SPECIES_NAMES[sp]);
+        } else {
+            fry_offer_t o; progression_fry_offer(k, &o);
+            bool lit = !o.sold && k == g_shp_fry_pick;
+            rect_fill(c, bx, by, SHP_FRY_BOX_W, SHP_FRY_BOX_H, lit ? 0x14303a : 0x0b1d23);
+            uint32_t e = lit ? 0xffffff : o.sold ? 0x1c2f36 : 0x4d6a72;
+            rect_edge(c, bx, by, SHP_FRY_BOX_W, SHP_FRY_BOX_H, e);
+            if (lit) rect_edge(c, bx + 1, by + 1, SHP_FRY_BOX_W - 2, SHP_FRY_BOX_H - 2, e);
+            if (o.sold) continue;                                    /* bought: a blank until the fresh three */
+            fry_draw(fb, stride, bx + SHP_FRY_BOX_W / 2, by + 34, 1.5f, &o, t->clock + k * 0.7f);
+            draw_text(c, bx + (SHP_FRY_BOX_W - text_w(SHAPE_NAMES[o.shape], 2)) / 2, by + SHP_FRY_BOX_H - 20, 2, lit ? 0xffffff : 0x9fd8e2, SHAPE_NAMES[o.shape]);
+        }
     }
     bool room = progression_fry_room_to_buy(t), can = t->sd_balance >= SD_PRICE_FRY;
-    fry_offer_t pk; progression_fry_offer(g_shp_fry_pick, &pk);
-
-    bool go = room && can && !pk.sold && progression_fry_left() > 0;
-    char line[32]; snprintf(line, sizeof line, "%d", SD_PRICE_FRY);
+    bool go = false;
+    if (marine) {
+        go = room && can;
+    } else {
+        fry_offer_t pk; progression_fry_offer(g_shp_fry_pick, &pk);
+        go = room && can && !pk.sold && progression_fry_left() > 0;
+    }
+    char line[48]; snprintf(line, sizeof line, "%d", SD_PRICE_FRY);
     price_tag(c, X + (W - 20 - text_w(line, 2)) / 2, Y + 138, SD_PRICE_FRY, go ? 0xffffff : MSP_QUIET);
     if (!room) { snprintf(line, sizeof line, "%s", render_shop_why_line(t, SHOP_ROW_FRY));   /* (a place held for a gift or a fry next door: full) */
                  draw_text(c, X + (W - text_w(line, 2)) / 2, Y + 160, 2, MSP_QUIET, line); }
     else if (!can) have_line(c, X, W, Y + 160, (int)t->sd_balance);
-    fry_hours(line, sizeof line);
+    if (marine) snprintf(line, sizeof line, "经典海水鱼 · 随时可购");
+    else fry_hours(line, sizeof line);
     draw_text(c, X + (W - text_w(line, 2)) / 2, Y + 180, 2, MSP_QUIET, line);
     const int bx = X + (W - MSP_HOW_W) / 2, by = Y + H - 12 - MSP_HOW_H;
     if (go) { button(c, bx, by, MSP_HOW_W, MSP_HOW_H, MSP_TEAL, MSP_TEAL, "购买", 2);
@@ -16833,18 +16982,33 @@ static int shp_tap(const tank_t *t, float x, float y) {
     if (g_shp_earn) { g_shp_earn = false; return SHOP_TAP_KEPT; }
     if (g_shp_modal >= 0 && shp_fresh(t)) return SHOP_TAP_KEPT;   /* the row's tap doubled: spent, the modal stays (BUY,
                                                                    MOVE, SHELVE, a close) (THE TOUCH RULE: not restarted) */
-    if (g_shp_modal == SHP_MODAL_FRY) {                       /* the fry: a box picks, BUY buys the pick, elsewhere closes */
+    if (g_shp_modal == SHP_MODAL_FRY) {                       /* the fry: tab switches regular/marine, a box picks, BUY buys, elsewhere closes */
+        const int tw = 86, th = 26, tx = SHP_MODAL_X + SHP_MODAL_W - tw - 12, ty = SHP_MODAL_Y + 11;
+        if (x >= tx - 8 && x < tx + tw + 8 && y >= ty - 8 && y < ty + th + 8) {
+            g_shp_fry_tab = (g_shp_fry_tab + 1) % 3;
+            g_shp_fry_pick = 0;
+            if (g_shp_fry_tab == 0) { int k = fry_first_left(); if (k >= 0) g_shp_fry_pick = k; }
+            return SHOP_TAP_KEPT;
+        }
         if (y >= SHP_FRY_BOX_Y - 8 && y < SHP_FRY_BOX_Y + SHP_FRY_BOX_H + 6)
             for (int k = 0; k < FRY_OFFER_N; k++)
                 if (x >= SHP_FRY_BOX_X(k) - SHP_FRY_BOX_GAP / 2 && x < SHP_FRY_BOX_X(k) + SHP_FRY_BOX_W + SHP_FRY_BOX_GAP / 2) {
+                    if (g_shp_fry_tab > 0) { g_shp_fry_pick = k; return SHOP_TAP_KEPT; }
                     fry_offer_t o; progression_fry_offer(k, &o);
                     if (!o.sold) g_shp_fry_pick = k;
                     return SHOP_TAP_KEPT;
                 }
         const int bx = SHP_MODAL_X + (SHP_MODAL_W - MSP_HOW_W) / 2, by = SHP_MODAL_Y + SHP_MODAL_H - 12 - MSP_HOW_H;
         bool on_btn = y >= by - MSP_HOW_SLOP_UP && y < by + MSP_HOW_H + MSP_HOW_SLOP_DN && x >= bx - MSP_HOW_SLOP_X && x < bx + MSP_HOW_W + MSP_HOW_SLOP_X;
-        fry_offer_t pk; progression_fry_offer(g_shp_fry_pick, &pk);
+        const int tab = g_shp_fry_tab;
         g_shp_modal = -1;
+        if (tab > 0) {
+            int sp = (tab == 1 ? 1 : 4) + (g_shp_fry_pick >= 0 && g_shp_fry_pick < FRY_OFFER_N ? g_shp_fry_pick : 0);
+            if (on_btn && progression_fry_room_to_buy(t) && t->sd_balance >= SD_PRICE_FRY)
+                return SHOP_TAP_FRY + FRY_OFFER_MARINE_BASE + sp;
+            return SHOP_TAP_KEPT;
+        }
+        fry_offer_t pk; progression_fry_offer(g_shp_fry_pick, &pk);
         if (on_btn && !pk.sold && progression_fry_room_to_buy(t) && t->sd_balance >= SD_PRICE_FRY) return SHOP_TAP_FRY + g_shp_fry_pick;
         return SHOP_TAP_KEPT;
     }
@@ -16936,7 +17100,7 @@ static int shp_tap(const tank_t *t, float x, float y) {
                 && (!(SD_ITEMS[i].bit & SD_CRIT_BITS) || tank_crit_room(t))) return SHOP_TAP_PLACE + i;   /* the row's PUT BACK (0.3.9; a critter
                                                                    past the cap opens its modal instead, to say why: 0.4.2) */
             g_shp_up = false;
-            if (i < 0) { int k = fry_first_left(); g_shp_fry_pick = k < 0 ? 0 : k; g_shp_modal = SHP_MODAL_FRY; }   /* the fry's modal, the first one left picked */
+            if (i < 0) { int k = fry_first_left(); g_shp_fry_tab = 0; g_shp_fry_pick = k < 0 ? 0 : k; g_shp_modal = SHP_MODAL_FRY; }   /* the fry's modal, the first one left picked */
             else { g_shp_modal = i; g_shp_up = shp_upgradable(t, i) && x >= SHP_BTN_X - 8; }   /* (a staged piece's UPGRADE button: the upgrade's pop-up; the rest of its row, the piece's own) */
             g_shp_open_clock = t->clock;
             return SHOP_TAP_KEPT;
@@ -16945,7 +17109,7 @@ static int shp_tap(const tank_t *t, float x, float y) {
     return SHOP_TAP_NONE;
 }
 bool render_shop_modal_up(void) { return g_shp_modal >= 0 || g_shp_earn; }
-void render_shop_leave(void) { g_shp_shut_clock = -1e9; g_shp_modal = -1; g_shp_up = false; g_shp_earn = false; g_shp_page = 0; g_shp_area = SHP_AREA_DECOR; g_shp_sell_armed = false; g_shelf_key[0] = g_shelf_key[1] = g_shelf_key[2] = 0; g_cjar_built = 0; }
+void render_shop_leave(void) { g_shp_shut_clock = -1e9; g_shp_modal = -1; g_shp_fry_tab = 0; g_shp_up = false; g_shp_earn = false; g_shp_page = 0; g_shp_area = SHP_AREA_DECOR; g_shp_sell_armed = false; g_shelf_key[0] = g_shelf_key[1] = g_shelf_key[2] = 0; g_cjar_built = 0; }
 
 /* the toast: "+N" by a coin, top centre, for TOAST_S on the tank clock */
 #define TOAST_S 2.5f

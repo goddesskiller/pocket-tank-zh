@@ -211,6 +211,9 @@ enum { SETUP_PG_LAB_BODY = SETUP_PG_ABOUT + 1, SETUP_PG_LAB_FINS, SETUP_PG_LAB_C
 #define SETUP_LAB_BACK_Y 36
 #define SETUP_HIT_POUR   191
 #define SETUP_HIT_CN_TOGGLE 192           /* Chinese 2-char preset naming wheel <-> A-Z letter wheel toggle */
+#define SETUP_HIT_MARINE_BTN   193        /* BODY page: open classic marine reef species picker */
+#define SETUP_HIT_MARINE_CLOSE 194        /* marine species modal: close */
+#define SETUP_HIT_MARINE_PICK0 195        /* + 0..FISH_SP_N-1 (0=custom, 1..6=marine species) */
 void setup_set_cn_wheel(bool on);
 bool setup_is_cn_wheel(void);
 void setup_begin_lab(tank_t *t);

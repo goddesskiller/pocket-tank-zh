@@ -162,6 +162,19 @@ enum { FINS_CLASSIC, FINS_VEIL, FINS_SAIL, FINS_N };
 enum { PATTERN_BARS, PATTERN_MASK, PATTERN_EYEBAND, PATTERN_SOLID, PATTERN_N };
 #define PATTERN_TILES 3
 extern const char *const SHAPE_NAMES[SHAPE_N], *const FINS_NAMES[FINS_N], *const PATTERN_NAMES[PATTERN_N];
+
+/* Classic marine reef species (CN edition, stored separately from save_t to preserve save layout lock). */
+enum {
+    FISH_SP_NONE = 0,
+    FISH_SP_CLOWN,       /* 小丑鱼 */
+    FISH_SP_BLUETANG,    /* 蓝吊 */
+    FISH_SP_YELLOWTANG,  /* 黄金吊 */
+    FISH_SP_FLAME,       /* 火焰神仙 */
+    FISH_SP_BUTTERFLY,   /* 人字蝶 */
+    FISH_SP_DAMSEL,      /* 蓝魔鬼 */
+    FISH_SP_N
+};
+extern const char *const SPECIES_NAMES[FISH_SP_N];
 /* heredity (0.4): five genes. Every fish SHOWS one copy of each and CARRIES a
  * second it does not show. A fry takes one copy from each parent - the one
  * that parent shows, or GENE_PASS_CARRIED of the time the one it carries -
@@ -539,6 +552,7 @@ typedef struct {
     /* MADE IN THE FISH LAB (0.4.3 audit r1, SLB-2): carried on its passport (v5), so a lab fish given, swapped or given back
      * still says THE LAB wherever it lives (progression: ITS STORY's FROM). Not saved here: progression's from_tank holds it */
     uint8_t  lab;
+    uint8_t  species;           /* FISH_SP_* (0 = custom fish, 1..6 = classic marine reef species) */
     /* the tank link's doors (0.4, docs/tank-link-0.4.md). away: one of ours
      * visiting next door - not simulated, not drawn, not aged here (saved, so a
      * crash brings it home). door: where it is with a door - DOOR_NONE, HEADING
@@ -555,6 +569,7 @@ typedef struct {
     double   door_seen;         /* tank clock of its last visit next door (the neighbor ages like a zone) */
     double   door_refused;      /* tank clock until which a door refused it is glass for it */
 } fish_t;
+void tank_apply_species(fish_t *f, int sp);
 enum { DOOR_NONE, DOOR_HEADING, DOOR_ASKED, DOOR_PASSING, DOOR_ENTERING };
 
 /* THE PARAGON'S PARTS (0.4.3). The numbers are saved and travel on passports: never renumber, only append
