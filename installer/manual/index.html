@@ -460,8 +460,9 @@
           <li><a href="#sleep"><span>休眠与电池</span><span class="dots"></span><span class="n">31</span></a></li>
           <li><a href="#settings"><span>设置与系统更新</span><span class="dots"></span><span class="n">32</span></a></li>
           <li><a href="#guard"><span>家长防沉迷与夜间护眼</span><span class="dots"></span><span class="n">33</span></a></li>
-          <li><a href="#tanks"><span>我的鱼缸</span><span class="dots"></span><span class="n">34</span></a></li>
-          <li><a href="#trouble"><span>常见问题排查</span><span class="dots"></span><span class="n">35</span></a></li>
+          <li><a href="#exp-multi"><span>多缸实验版：海缸、16 种鱼与水质系统</span><span class="dots"></span><span class="n">34</span></a></li>
+          <li><a href="#tanks"><span>我的鱼缸</span><span class="dots"></span><span class="n">35</span></a></li>
+          <li><a href="#trouble"><span>常见问题排查</span><span class="dots"></span><span class="n">36</span></a></li>
         </ol>
         <span class="pno"></span>
       </section>
@@ -562,18 +563,22 @@
           </div>
           <div class="nb"><b>已经有鱼缸了？</b>同样打开中文刷机站、点击同一个红色按钮即可无损升级，绝不会清除你的小鱼和存档。提示：鱼缸内的 Wi-Fi 功能建议仅用于自动校时，请勿使用原版「系统更新」以免被覆盖回英文原版固件。</div>
         </div>
-        <div class="bar blue">切换并刷入其他分支版本</div>
-        <p>本项目在 GitHub 上维护 <b>三个独立分支</b>（均内置完整家长防沉迷系统，且底层存档格式 100% 互通，互刷不丢鱼）：</p>
+        <div class="bar blue">切换并刷入 2 个或更多分支版本</div>
+        <p>本项目在 GitHub 上长期维护 <b>三个独立分支</b>（均内置完整家长防沉迷系统，且底层存档格式 <code>save_t</code> 100% 互通，互刷不丢鱼）：</p>
         <dl class="plates">
           <dt>zh-vanilla</dt><dd><b>纯净原版汉化版</b>：100% 保留原版养鱼与造景玩法，叠加全量中文字库、2 字中文昵称滚轮与家长防沉迷。</dd>
-          <dt>main</dt><dd><b>正式发布版（默认）</b>：当前云端刷机站默认发布的稳定版本。</dd>
-          <dt>exp/multi-tank</dt><dd><b>多缸型实验版</b>：在稳定版基础上新增 6 种经典鱼缸类型（淡水草缸 / 海水珊瑚缸 / 海水 FOT 缸 / 南美黑水缸 / 原生溪流缸 / 三湖慈鲷缸）、3 款双层多孔活石礁石、8 种经典海水鱼、6 种可触摸 2D 拖拽摆放的荧光珊瑚，以及造浪水流与荧光蓝灯玩法。</dd>
+          <dt>main</dt><dd><b>正式稳定版（默认）</b>：当前云端刷机站默认发布的稳定版本，适合日常长期稳定养鱼。</dd>
+          <dt>exp/multi-tank</dt><dd><b>多缸型实验版</b>：在稳定版基础上扩展 <b>6 大缸型</b>、<b>3 款多孔活石</b>、<b>16 种经典海鱼/原生鱼</b>、<b>10 种物理贴合活石珊瑚</b>（2D 触摸拖拽）、<b>3 种特色小生物</b>（清洁虾/翻砂海星/发光小水母）、造浪与荧光蓝灯，以及<b>完整水质监测维护系统</b>（详见<a href="#exp-multi">多缸实验版专属玩法</a>）。</dd>
         </dl>
-        <p class="nb"><b>如何切换并刷入其他版本（直接在刷机网页内选择，无需任何命令行）：</b><br>
-        1. 用电脑版 Chrome 或 Edge 打开中文刷机站 <a href="https://goddesskiller.github.io/pocket-tank-zh/">goddesskiller.github.io/pocket-tank-zh</a>；<br>
-        2. 在「第一步」选中你的微雪开发板型号（如 <b>2.16 寸方屏版</b>）；<br>
-        3. 在「第二步：选择要刷入的固件版本」中直接点选 <b>正式稳定版（main）</b>、<b>多缸型实验版（exp/multi-tank）</b> 或 <b>纯净原版汉化（zh-vanilla）</b>；<br>
-        4. 点击下方红色 <b>一键安装赛博鱼缸中文版</b> 按钮即可无损刷入对应版本。三分支底层存档 100% 互通，随时互刷绝不清除你的小鱼、名字、沙币和徽章。</p>
+        <p class="nb"><b>想同时体验或刷入 2 个版本？请按你的硬件情况选择以下任一操作方法（全程网页操作，无需命令行）：</b><br>
+        <b>方案 A · 两块开发板分别刷入 2 个版本（推荐，例如一块日常稳定版 + 一块多缸实验版）：</b><br>
+        1. 先用 USB-C 数据线将 <b>第 1 块开发板</b> 连到电脑，用 Chrome / Edge 打开 <a href="https://goddesskiller.github.io/pocket-tank-zh/">goddesskiller.github.io/pocket-tank-zh</a>；<br>
+        2. 第一步选择板型（如 <b>2.16 寸方屏版</b>），第二步点选 <b>正式稳定版（main）</b>（或 <b>纯净原版汉化 zh-vanilla</b>），点击红色按钮完成刷机并拔下；<br>
+        3. 再插上 <b>第 2 块开发板</b>，在第二步改选 <b>多缸型实验版（exp/multi-tank）</b>，点击红色按钮完成刷机。两块板子各自独立运行不同版本，且依然可通过「鱼缸互联」让小鱼互相串门！<br><br>
+        <b>方案 B · 同一块开发板无损切换 2 个版本（单板随时互刷）：</b><br>
+        &middot; <em>说明</em>：ESP32-S3 单芯片没有“开机选系统”的双启动菜单，但通过浏览器一键刷机只需约 1 分钟即可在两个版本间自由切换。<br>
+        &middot; <em>操作</em>：连上 USB-C → 打开刷机页 → 选好板型 → 在「第二步」选中想切换的版本（如从 <code>main</code> 切到 <code>exp/multi-tank</code>，或反过来）→ 点击红色按钮直接刷入即可。<br>
+        &middot; <em>存档保障</em>：三分支底层存档 100% 互通，互刷绝不清除你的小鱼、名字、沙币、徽章和家长密码；实验版新增的珊瑚、小生物与水质数据存在独立 NVS 区块，切回稳定版时互不干扰，下次切回实验版仍会完整保留。</p>
         <div class="bar">首次启动向导</div>
         <div class="rw">
           <div>
@@ -1552,6 +1557,33 @@
             <p>开启后，每晚 22:00 至次日 07:00 鱼缸会自动关灯进入「小鱼睡觉啦」休眠模式（次日 7 点自动唤醒），期间家长也可输入密码临时解锁 10 分钟。</p>
             <h4 class="tag">隐藏家长管理入口</h4>
             <p>在「设置」页面中 <b>长按 <kbd>BOOT</kbd> 键 5 秒再轻触屏幕</b> 可进入隐藏的「高级设置」，点击底部左侧的 <b>「防沉迷」</b> 按钮并验证旧密码后，即可自由开启/关闭防沉迷、切换夜间护眼或修改 4 位家长密码。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== exp/multi-tank experimental features ===== -->
+      <section class="pg" id="exp-multi" aria-labelledby="h-exp-multi">
+        <div class="hd">
+          <h2 id="h-exp-multi">多缸实验版：海缸、16 种鱼与水质系统</h2>
+          <p>刷入 <code>exp/multi-tank</code> 分支后，可在商店「造景与缸型」面板与开缸/买鱼苗页解锁 6 大生态缸型、16 种名贵鱼、10 种贴石珊瑚、3 种特色小生物及实时水质监测维护玩法。</p>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/exp-reef-showcase.webp" alt="多缸实验版海水珊瑚缸实景：黑冰小丑、粉蓝吊、紫吊、雷达虾虎与 10 种贴合活石的珊瑚、清洁虾、翻砂海星、发光小水母" width="480" height="480" loading="lazy"><figcaption>海水珊瑚缸实景：10 种珊瑚全部紧贴活石/沙底，清洁虾巡逻活石、海星翻砂、小水母上层脉动。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/exp-water-panel.webp" alt="多缸实验版水质监测与维护面板：显示当前水温、海水盐度、硝酸盐 NO3 进度条、硝化过滤状态及换水/补水/加硝化菌按钮" width="480" height="480" loading="lazy"><figcaption>水质监测与维护面板：支持一键换水 30%、补水调质与添加硝化菌。</figcaption></figure>
+          </div>
+          <div>
+            <h4 class="tag">6 大生态缸型 &amp; 活石造景</h4>
+            <p>在商店顶部点开 <b>「造景与缸型」</b>，可一键切换 <b>淡水草缸 / 海水珊瑚缸 / 海水 FOT 缸 / 南美黑水缸 / 原生溪流缸 / 三湖慈鲷缸</b> 6 种风格，搭配 <b>双拱门活石 / 阶梯岛屿礁 / 悬挑岩崖礁</b>（双层立体遮挡，小鱼休息时会钻入洞穴减压；海缸与三湖缸会自动隐藏淡水水草）。同时支持切换 <b>微流/中浪/强浪</b> 造浪水流与 <b>自然光/荧光蓝灯</b> 珊瑚荧光灯效。</p>
+            <h4 class="tag">16 种经典海鱼与原生鱼</h4>
+            <p>开缸选鱼页面点击左侧「名贵鱼」可翻阅 2 页共 16 种经典鱼，商店「精选鱼苗」右上角也可切换 6 页随时购买（均可正常长大且同种繁殖可遗传）：<br>
+            &middot; <b>海水珊瑚/FOT 鱼（12 种）</b>：小丑鱼、蓝吊、黄金吊、火焰神仙、人字蝶、蓝魔鬼、皇后神仙、三间火箭、黑冰小丑（与小丑鱼同样可钻奶嘴海葵共生）、粉蓝吊、紫吊、雷达虾虎；<br>
+            &middot; <b>南美与三湖鱼（4 种）</b>：宝莲灯、七彩神仙、蓝六间、黄王子。</p>
+            <h4 class="tag">10 种贴石珊瑚 &amp; 3 种特色小生物</h4>
+            <p>在「造景与缸型」右上角切换标签页可浏览 <code>珊瑚 1/2</code>（奶嘴海葵、火柴头、鹿角、荧光脑、纽扣丛、蘑菇）、<code>珊瑚 2/2</code>（榔头珊瑚、荧光草皮、瓦片珊瑚、管虫千手佛）与 <code>小生物</code>（清洁虾、翻砂海星、发光小水母）。所有珊瑚均支持多株混搭、6 种荧光换色与 <b>2D 触摸拖拽摆放</b>，松手时自动物理吸附到活石平台或沙底，绝不浮空。</p>
+            <h4 class="tag">水质监测与一键维护</h4>
+            <p>将「造景与缸型」右上角切至 <code>水质管理</code>，可实时查看当前缸型的 <b>水温</b>、<b>海水比重 SG / 淡水 pH</b>、<b>硝酸盐 NO3 (ppm)</b> 与 <b>硝化过滤</b> 状态。日常喂食与鱼口会缓慢累积 NO3，活石、清洁虾与翻砂海星可减缓上升；若 NO3 ≥ 25 ppm 水面会出现轻微偏浊提示，点击底部 <b>换水 30%</b>、<b>补水调质</b> 或 <b>加硝化菌</b> 即可立刻恢复清澈优良水质。</p>
           </div>
         </div>
         <span class="pno"></span>
