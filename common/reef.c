@@ -45,12 +45,12 @@ const char *const REEF_LIGHT_NAMES[REEF_LIGHT_N] = {
 };
 
 const reef_info_t REEF_INFO[REEF_KIND_N] = {
-    { "奶嘴海葵",   "摇曳气泡触手，小丑鱼最爱",  80, 0, 18, 92 },
-    { "火柴头珊瑚", "飘逸荧光触手，随波轻摆",   100, 1, 31, 72 },
-    { "鹿角珊瑚",   "多分支硬骨珊瑚，枝尖发光", 110, 4, 50, 62 },
-    { "荧光脑珊瑚", "贴底荧光迷宫纹理半球",      90, 1, 63, 95 },
-    { "纽扣珊瑚丛", "高低错落彩色荧光小花盘",    70, 2, 74, 78 },
-    { "蘑菇珊瑚",   "波浪伞盖软体荧光蘑菇",      60, 3, 86, 94 },
+    { "奶嘴海葵",   "摇曳气泡触手，小丑鱼最爱",  80, 0, 18, 60 },
+    { "火柴头珊瑚", "飘逸荧光触手，随波轻摆",   100, 1, 31, 60 },
+    { "鹿角珊瑚",   "多分支硬骨珊瑚，枝尖发光", 110, 4, 50, 55 },
+    { "荧光脑珊瑚", "贴底荧光迷宫纹理半球",      90, 1, 63, 96 },
+    { "纽扣珊瑚丛", "高低错落彩色荧光小花盘",    70, 2, 72, 60 },
+    { "蘑菇珊瑚",   "波浪伞盖软体荧光蘑菇",      60, 3, 86, 96 },
 };
 
 const reef_pal_t REEF_PAL[REEF_COLOR_N] = {
@@ -230,6 +230,38 @@ const reef_slot_t *reef_slot(int kind) {
     return &s_slots[kind];
 }
 
+/* Compute solid rock-ledge Y at horizontal x_pct (returns sand_y if no rock ledge exists there).
+ * Guarantees corals NEVER float in mid-water — every coral is firmly anchored to live rock or sand! */
+static float reef_rock_ledge_y(float x_pct) {
+    float bot = (float)TANK_BOT;
+    float sand_y = bot - 12.0f;
+    int st = reef_rock_style();
+    if (st == ROCK_ARCH) {
+        if (x_pct >= 38.0f && x_pct <= 62.0f) return bot - 102.0f; /* central highest coral shelf */
+        if (x_pct >= 18.0f && x_pct <  38.0f) return bot - 76.0f;  /* left arch crown */
+        if (x_pct >  62.0f && x_pct <= 82.0f) return bot - 76.0f;  /* right arch crown */
+        if (x_pct >= 10.0f && x_pct <  18.0f) return bot - 54.0f;  /* left outer shoulder */
+        if (x_pct >  82.0f && x_pct <= 90.0f) return bot - 54.0f;  /* right outer shoulder */
+    } else if (st == ROCK_ISLAND) {
+        if (x_pct >= 41.0f && x_pct <= 63.0f) return bot - 106.0f; /* top island plateau */
+        if (x_pct >= 27.0f && x_pct <  41.0f) return bot - 78.0f;  /* left terrace */
+        if (x_pct >  63.0f && x_pct <= 75.0f) return bot - 78.0f;  /* right terrace */
+    } else if (st == ROCK_CLIFF) {
+        if (x_pct >= 14.0f && x_pct <= 44.0f) return bot - 118.0f; /* upper cliff overhang */
+        if (x_pct >  44.0f && x_pct <= 52.0f) return bot - 86.0f;  /* mid cliff step */
+    }
+    return sand_y;
+}
+
+static float reef_snap_y(float x_pct, float want_y) {
+    float sand_y  = (float)(TANK_BOT - 12);
+    float ledge_y = reef_rock_ledge_y(x_pct);
+    if (ledge_y >= sand_y - 2.0f) return sand_y; /* no rock here: anchor to sand bed */
+    /* Snap to whichever solid support (rock ledge vs sand bed) is closer to the user's finger */
+    float mid = 0.5f * (ledge_y + sand_y);
+    return (want_y <= mid + 14.0f) ? ledge_y : sand_y;
+}
+
 void reef_coral_pos(int kind, float *cx, float *cy) {
     const reef_slot_t *sl = reef_slot(kind);
     float x = 28.0f + (float)(TANK_W - 56) * ((float)sl->x_pct / 100.0f);
@@ -238,7 +270,8 @@ void reef_coral_pos(int kind, float *cx, float *cy) {
     float u = ((float)sl->y_pct - 42.0f) / (96.0f - 42.0f);
     if (u < 0.0f) u = 0.0f;
     if (u > 1.0f) u = 1.0f;
-    float y = y_top + (y_bot - y_top) * u;
+    float want_y = y_top + (y_bot - y_top) * u;
+    float y = reef_snap_y((float)sl->x_pct, want_y);
     if (cx) *cx = x;
     if (cy) *cy = y;
 }
@@ -299,9 +332,11 @@ void reef_set_pos_px(int kind, float x, float y) {
     float xp = (x - 28.0f) / (float)(TANK_W - 56) * 100.0f;
     if (xp < 10.0f) xp = 10.0f;
     if (xp > 90.0f) xp = 90.0f;
+    /* Snap Y onto solid live-rock ledge or sand bed so coral never floats in mid-water */
+    float snapped_y = reef_snap_y(xp, y);
     float y_top = (float)TANK_BOT * 0.40f;
     float y_bot = (float)(TANK_BOT - 12);
-    float u = (y - y_top) / (y_bot - y_top);
+    float u = (snapped_y - y_top) / (y_bot - y_top);
     if (u < 0.0f) u = 0.0f;
     if (u > 1.0f) u = 1.0f;
     float yp = 42.0f + u * (96.0f - 42.0f);
