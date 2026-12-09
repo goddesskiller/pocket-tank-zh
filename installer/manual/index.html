@@ -1,0 +1,1644 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#062536">
+<link rel="icon" href="../assets/img/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<meta property="og:site_name" content="赛博鱼缸 Pocket Tank">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<!-- fonts from this site, not Google (2026-10-04, the privacy policy) -->
+<link rel="preload" href="../assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+
+<title>赛博鱼缸（Pocket Tank）中文用户手册</title>
+<meta name="description" content="赛博鱼缸（Pocket Tank）完整中文用户手册：按键操作、触控手势、小鱼养成、至臻进化、商店、沙币、休眠、设置与更新指南。">
+<link rel="canonical" href="https://pocketank.com/manual/">
+<meta property="og:url" content="https://pocketank.com/manual/">
+<meta property="og:title" content="赛博鱼缸（Pocket Tank）中文用户手册">
+<meta property="og:description" content="赛博鱼缸完整中文说明书：按键、触控、养成、商店、沙币、休眠、设置与更新，16-bit 游戏说明书复古排版。">
+<meta property="og:image" content="https://pocketank.com../assets/manual/og-manual.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Pocket Tank instruction booklet's cover">
+<meta name="twitter:image" content="https://pocketank.com../assets/manual/og-manual.jpg">
+<meta name="twitter:title" content="赛博鱼缸（Pocket Tank）中文用户手册">
+<meta name="twitter:description" content="赛博鱼缸完整中文说明书：按键、触控、养成、商店、沙币、休眠、设置与更新。">
+<style>
+  /* the headline weight: the site's Inter Tight file is the variable font
+     (one file serves 400, 500 and 600 in fonts.css), so the heavy cut the
+     booklets' headlines need is in it already; declare the range here */
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 700 900; font-display: swap; src: url(../assets/fonts/inter-tight-latin.woff2) format('woff2');
+               unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 700 900; font-display: swap; src: url(../assets/fonts/inter-tight-latin-ext.woff2) format('woff2');
+               unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  /* ---- the booklet (2026-10-13): a stack of paper pages in the dress of a
+     16-bit console manual - parchment, condensed blue headlines over a cyan
+     rule, colored label plates, a yellow panel for the controls, screenshots
+     at the left with the words at the right, circled page numbers. Nothing
+     here is anyone's mark: just the layout and the mood. Every state is said
+     in words, never by hue alone. ---- */
+  :root {
+    --paper: #ecdcb8; --paper-hi: #f5e9cd; --paper-lo: #dcc69a;
+    --ink-m: #1b1b1b; --ink-soft: #3a3024;
+    --m-blue: #1e4fa6; --m-blue-deep: #16397c; --m-cyan: #3fb2dc; --m-sky: #cfe8f4;
+    --m-red: #d8392b; --m-green: #2e9d52; --m-green-deep: #1f7a3d; --m-yellow: #f7d94b; --m-yellow-deep: #d9b400;
+    --m-purple: #8d5fb0; --m-orange: #ef7d2d; --m-pink: #e9569a;
+    --m-plate: #3f7fcf;
+    --cond: "Inter Tight", "Arial Narrow", Impact, "Helvetica Neue", Arial, sans-serif;
+    --sans: "Inter Tight", Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  body { background: var(--surface-2); }
+  .shelf { padding: 28px 0 60px; }
+  .shelf .wrap { max-width: 900px; }
+  .intro { color: var(--text); margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; justify-content: space-between; }
+  .intro p { margin: 0; font-size: 16px; }
+  .intro .eyebrow { margin: 0; }
+
+  /* a page */
+  .pg {
+    position: relative; isolation: isolate; counter-increment: page;
+    background: radial-gradient(120% 90% at 50% 20%, var(--paper-hi) 0, var(--paper) 55%, var(--paper-lo) 100%);
+    color: var(--ink-m); border-radius: 4px; padding: 44px 48px 56px;
+    margin: 0 0 22px; box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 18px 40px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.4);
+    font: 400 17px/1.5 var(--sans); letter-spacing: 0;
+    overflow: hidden;
+  }
+  .pg::before {                                /* the grain of the paper */
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .34;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .16 0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+    mix-blend-mode: multiply;
+  }
+  .pg p { margin: 0 0 .8em; }
+  .pg b, .pg strong { color: inherit; font-weight: 700; }
+  .pg a { color: var(--m-blue); }
+  .pg a:hover { color: var(--m-red); }
+  .pg kbd { font: 700 13px/1 var(--mono); color: #fff; background: var(--ink-m); border-radius: 4px; padding: 3px 6px; }
+  .pg code { font: 600 .9em/1 var(--mono); background: rgba(0,0,0,.08); color: inherit; }
+  .pno {                                        /* the circled page number */
+    position: absolute; bottom: 16px; right: 20px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--m-cyan); color: #fff; font: 700 13px/26px var(--cond); text-align: center;
+  }
+  .pno::before { content: counter(page); }
+  .pg:nth-child(odd) .pno { right: auto; left: 20px; }
+
+  /* the big headline: condensed caps in blue, a cyan rule above and a
+     subtitle in bold blue beneath, as the 16-bit booklets set them */
+  .hd { margin: 0 0 24px; padding-top: 10px; border-top: 4px solid var(--m-cyan); }
+  .hd h2 {
+    margin: 10px 0 6px; font: 800 clamp(34px, 6vw, 56px)/0.98 var(--cond); letter-spacing: -.01em; text-transform: uppercase;
+    color: var(--m-blue); text-shadow: 1px 1px 0 rgba(255,255,255,.55);
+  }
+  .hd h2.red { color: var(--m-red); font-style: italic; }
+  .hd p { margin: 0; padding-bottom: 10px; font: 700 clamp(16px, 2.2vw, 19px)/1.3 var(--sans); color: var(--m-blue); border-bottom: 3px solid var(--m-cyan); }
+  .hd.center { text-align: center; }
+
+  /* section bars and small heads */
+  .bar {
+    margin: 22px 0 14px; padding: 7px 14px; color: #fff; background: var(--m-green);
+    font: 800 20px/1.1 var(--cond); letter-spacing: .02em; text-transform: uppercase;
+    box-shadow: 0 2px 0 var(--m-green-deep); text-shadow: 0 1px 0 rgba(0,0,0,.25);
+  }
+  .bar.blue { background: var(--m-plate); box-shadow: 0 2px 0 var(--m-blue-deep); }
+  .bar.red { background: var(--m-red); box-shadow: 0 2px 0 #9e2318; }
+  .bar.purple { background: var(--m-purple); box-shadow: 0 2px 0 #5e3a7a; }
+  .bar.dark { background: #111; box-shadow: 0 2px 0 #000; color: var(--m-yellow); }
+  .bar.center { text-align: center; }
+  .bar:first-child { margin-top: 0; }
+  h3.sub { margin: 20px 0 6px; font: 800 24px/1.05 var(--cond); text-transform: uppercase; color: var(--m-cyan); letter-spacing: .01em;
+           text-shadow: 1px 1px 0 rgba(255,255,255,.6); border-bottom: 2px solid var(--m-blue); padding-bottom: 4px; }
+  h3.sub.purple { color: var(--m-purple); border-color: var(--m-purple); }
+  h3.sub.red { color: var(--m-red); border-color: var(--m-red); }
+  h3.sub.green { color: var(--m-green); border-color: var(--m-green); }
+  h3.sub.notop { margin-top: 0; }
+  h4.tag { margin: 14px 0 4px; font: 800 17px/1.2 var(--cond); text-transform: uppercase; color: var(--m-blue); }
+  h4.tag::before { content: ""; display: inline-block; width: 12px; height: 12px; background: var(--m-green); margin-right: 8px; vertical-align: -1px; }
+
+  /* label plates: a blue plate at the left, the words at the right */
+  .plates { display: grid; grid-template-columns: 170px 1fr; gap: 10px 16px; margin: 0 0 10px; align-items: start; }
+  .plates dt {
+    margin: 0; padding: 6px 8px; color: #fff; background: var(--m-plate); text-align: center;
+    font: 800 15px/1.15 var(--cond); text-transform: uppercase; letter-spacing: .02em;
+    box-shadow: 0 2px 0 var(--m-blue-deep); text-shadow: 0 1px 0 rgba(0,0,0,.3);
+  }
+  .plates dt.purple { background: var(--m-purple); box-shadow: 0 2px 0 #5e3a7a; }
+  .plates dt.green { background: var(--m-green); box-shadow: 0 2px 0 var(--m-green-deep); }
+  .plates dt.red { background: var(--m-red); box-shadow: 0 2px 0 #9e2318; }
+  .plates dt.gold { background: var(--m-yellow-deep); box-shadow: 0 2px 0 #9a7f00; }
+  .plates dt.ink { background: var(--ink-m); box-shadow: 0 2px 0 #000; }
+  .plates dd { margin: 0; font-size: 16px; line-height: 1.45; padding-top: 3px; }
+  .plates dd p { margin: 0 0 .4em; }
+  .plates.gest dt { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 6px; text-align: left; padding: 5px 8px; }
+  .plates.gest dt svg { width: 32px; height: 32px; display: block; }
+
+  /* the yellow panel: the booklets' controls page */
+  .panel { background: var(--m-yellow); border: 2px solid #111; padding: 18px 20px 20px; margin: 16px 0 20px; color: var(--ink-m); }
+  .panel h3 { margin: 0 0 12px; font: 800 24px/1.05 var(--cond); text-transform: uppercase; color: var(--m-red); }
+  .panel h3 small { display: block; font: 700 14px/1.3 var(--sans); color: var(--ink-m); text-transform: none; margin-top: 4px; }
+  .panel .plates dt { background: #fff; color: var(--ink-m); box-shadow: 0 2px 0 rgba(0,0,0,.35); text-shadow: none; }
+
+  /* pictures: a screenshot with a thin white frame and a black edge, the
+     caption beneath in small type */
+  .fig { margin: 0 0 14px; }
+  .fig img, .fig video { display: block; width: 100%; height: auto; border: 2px solid #111; outline: 3px solid #fff; outline-offset: -5px; background: #000; }
+  .fig figcaption { margin: 8px 0 0; font: 500 13px/1.35 var(--sans); color: var(--ink-soft); }
+  /* PICTURE NEEDED (0.4 drafts): a marked hole where a screenshot goes; every one is listed in
+     docs/copy-0.4-drafts.md. Dashed edge + the words, so it can never pass for a real picture */
+  .fig:has(.todo-pic) { display: none; }   /* (11-03: never shown live - a hole hides with its caption until its picture lands) */
+  .fig .todo-pic { aspect-ratio: 448 / 368; display: grid; place-items: center; text-align: center; padding: 14px;
+                   border: 3px dashed #111; background: repeating-linear-gradient(45deg, #f3e7c4 0 12px, #e9d9ad 12px 24px);
+                   font: 800 18px/1.2 var(--cond); text-transform: uppercase; color: var(--ink-m); }
+  .fig .todo-pic small { display: block; margin-top: 6px; font: 600 12px/1.35 var(--mono); text-transform: none; }
+  .fig.wide-pic .todo-pic { aspect-ratio: 1851 / 502; }
+  .fig.pix img { image-rendering: pixelated; }
+  .rw { display: grid; grid-template-columns: 220px 1fr; gap: 20px 24px; align-items: start; margin: 0 0 8px; }
+  .rw.wide { grid-template-columns: 300px 1fr; }
+  .rw.aside { grid-template-columns: 1fr 270px; }
+  .rw .fig { margin: 0; }
+  .rw .fig + .fig { margin-top: 14px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 26px; }
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .ico { image-rendering: pixelated; display: block; }
+
+  /* an item list: the pixel art at the left, the name in purple, the words */
+  .items { list-style: none; margin: 0; padding: 0; }
+  .items li { display: grid; grid-template-columns: 72px 1fr; gap: 0 14px; align-items: start; margin: 0 0 14px; }
+  .items .art { width: 72px; height: 72px; border: 2px solid #111; background: #0b2a35; display: grid; place-items: center; box-shadow: 2px 2px 0 rgba(0,0,0,.25); }
+  .items .art img { width: 64px; height: 64px; image-rendering: pixelated; }
+  .items .art.sm img { width: 48px; height: 48px; }
+  .items h4 { margin: 0 0 2px; font: 800 20px/1.1 var(--cond); text-transform: uppercase; color: var(--m-purple); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+  .items h4 .tag-price { font: 700 13px/1 var(--mono); color: var(--ink-m); background: var(--m-yellow); padding: 4px 7px; border: 1px solid #111; }
+  .items p { margin: 0; font-size: 15.5px; line-height: 1.42; }
+
+  /* the SP-consumption style table: a label plate and a value */
+  .st { display: grid; grid-template-columns: 1fr auto; margin: 6px 0; border: 2px solid #111; background: #fff; max-width: 420px; }
+  .st dt { padding: 5px 10px; background: var(--m-blue); color: #fff; font: 800 14px/1.2 var(--cond); text-transform: uppercase; }
+  .st dd { margin: 0; padding: 5px 14px; font: 700 15px/1.2 var(--mono); background: var(--m-yellow); min-width: 64px; text-align: right; }
+  .st.green dt { background: var(--m-green); }
+  table.grid { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0 12px; }
+  table.grid th { text-align: left; padding: 6px 10px; background: var(--m-blue); color: #fff; font: 800 14px/1.2 var(--cond); text-transform: uppercase; }
+  table.grid td { padding: 6px 10px; border-bottom: 1px solid rgba(0,0,0,.18); vertical-align: top; }
+  table.grid td:last-child { font: 700 15px/1.3 var(--mono); white-space: nowrap; }
+  table.grid tr:nth-child(even) td { background: rgba(255,255,255,.35); }
+
+  /* the flow of the game: the arrow boxes */
+  .flow { background: var(--m-green); border: 2px solid #111; padding: 22px 26px 26px; margin: 18px 0; }
+  .flow ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .flow li { position: relative; margin: 0 auto; width: min(100%, 520px); text-align: center; padding: 10px 14px 12px; color: #fff;
+             font: 800 19px/1.15 var(--cond); text-transform: uppercase; text-shadow: 0 1px 0 rgba(0,0,0,.35); border: 2px solid #111; }
+  .flow li small { display: block; font: 700 13px/1.2 var(--sans); text-transform: none; text-shadow: none; opacity: .95; margin-top: 2px; }
+  .flow li + li { margin-top: 22px; }
+  .flow li + li::before { content: ""; position: absolute; left: 50%; top: -24px; width: 26px; height: 22px; transform: translateX(-50%);
+                          background: #fff; clip-path: polygon(30% 0, 70% 0, 70% 50%, 100% 50%, 50% 100%, 0 50%, 30% 50%); }
+  .flow li:nth-child(1) { background: var(--m-red); } .flow li:nth-child(2) { background: var(--m-orange); }
+  .flow li:nth-child(3) { background: var(--m-pink); } .flow li:nth-child(4) { background: var(--m-yellow-deep); }
+  .flow li:nth-child(5) { background: var(--m-plate); } .flow li:nth-child(6) { background: var(--m-purple); }
+
+  /* notes and callouts */
+  .nb { background: var(--m-sky); border: 2px solid var(--m-blue); padding: 12px 16px; margin: 12px 0; font-size: 15px; }
+  .nb b { color: var(--m-blue); }
+  .nb.warn { background: #ffe9b0; border-color: var(--m-orange); }
+  .nb.warn b { color: #9c3f00; }
+  .greenbox { background: #cfe8d2; border: 2px solid var(--m-green); padding: 12px 16px; margin: 10px 0; font-size: 15px; }
+
+  /* the callout diagram: an image with leader lines, drawn as one svg */
+  .diagram { margin: 10px 0 16px; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .diagram text { font: 700 14px var(--sans); fill: var(--ink-m); }
+  .diagram text.h { font: 800 17px var(--cond); fill: var(--m-blue); text-transform: uppercase; }
+  .card-list { display: none; }
+  .card-img { display: none; }
+  .diagram .lead { stroke: var(--m-red); stroke-width: 2; fill: none; }
+  .diagram.photo text { font-size: 22px; } .diagram.photo text.h { font-size: 26px; } .diagram.photo .lead { stroke-width: 3; }
+  .keys-pair { display: grid; grid-template-columns: 1fr 250px; gap: 18px; align-items: start; margin-bottom: 14px; }
+  .back-photo img { background: #fff; outline: 0; }
+  .panel-note { margin: 0 0 6px; font-size: 15px; } .panel-note b { color: var(--m-blue); text-transform: uppercase; font: 800 17px/1 var(--cond); }
+  .diagram .dot { fill: var(--m-red); stroke: #fff; stroke-width: 1.5; }
+
+  /* dark pages: the cover and the back */
+  .pg.dark { background: #0a0a0a; color: #fff; padding: 36px 40px; }
+  .pg.dark::before { opacity: .18; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .4 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"); mix-blend-mode: screen; }
+  .pg.dark .pno { display: none; }
+  .pg.cover-art { padding: 0; }
+  .pg.cover-art::before { display: none; }
+  .pg.cover-art img { display: block; width: 100%; height: auto; }
+
+  /* the inside cover and the back: small print */
+  .sm-print { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+  .sm-print p { margin-bottom: .7em; }
+  .warning { text-wrap: pretty; color: var(--m-red); font: 700 15px/1.45 var(--sans); text-transform: uppercase; letter-spacing: .02em; max-width: 46ch; }
+  .seal { display: grid; grid-template-columns: 150px 1fr; gap: 22px; align-items: center; margin-top: 40px; }
+  .seal img { width: 150px; height: 150px; display: block; }
+  .seal p { font-size: 12.5px; line-height: 1.4; margin: 0; text-transform: uppercase; color: var(--ink-soft); }
+
+  /* the blue pages: contents and the opening story */
+  .pg.blue { background: radial-gradient(120% 90% at 50% 0, #2c5bb8 0, #1f439c 50%, #16327a 100%); color: #fff; }
+  .pg.blue::before { opacity: .22; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"); mix-blend-mode: soft-light; }
+  .pg.blue .pno { background: #fff; color: var(--m-blue); }
+  .pg.blue a { color: #fff; }
+  .toc-title { text-align: center; margin: 8px 0 26px; font: 800 clamp(26px, 5vw, 40px)/1 var(--cond); letter-spacing: .5em; text-indent: .5em; color: var(--m-red); text-shadow: 1px 1px 0 #fff; }
+  .toc { list-style: none; margin: 0; padding: 0; }
+  .toc li { margin: 0; }
+  .toc .sec { margin: 18px 0 6px; font: 800 18px/1.2 var(--cond); text-transform: uppercase; letter-spacing: .04em; color: var(--m-yellow); }
+  .toc .sec:first-child { margin-top: 0; }
+  .toc a { display: flex; align-items: baseline; gap: 8px; text-decoration: none; padding: 3px 0; font: 700 16px/1.3 var(--sans); text-transform: uppercase; letter-spacing: .02em; }
+  .toc a::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #fff; flex: none; align-self: center; }
+  .toc a.sub::before { visibility: hidden; }
+  .toc a.sub { padding-left: 18px; }
+  .toc a .dots { flex: 1; border-bottom: 2px dotted rgba(255,255,255,.7); min-width: 30px; transform: translateY(-5px); }
+  .toc a .n { font: 700 15px/1 var(--mono); }
+  .toc a:hover { color: var(--m-yellow); }
+  .story { columns: 1; }
+  .story .hd { border-color: #fff; }
+  .story .hd h2 { color: var(--m-yellow); text-shadow: none; }
+  .story .hd p { color: #fff; border-color: #fff; }
+  .story .lead { font: italic 500 19px/1.55 var(--serif); }
+  .story .lead p { margin-bottom: .9em; }
+  .story .side { float: right; width: 44%; margin: 4px 0 14px 22px; }
+  .story .side img { border: 2px solid #fff; outline: 0; }
+
+  /* the boards: a number badge and a green caption box */
+  .brds { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 26px; }
+  .brd { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: start; }
+  .brd .photo { background: #fff; border: 2px solid #111; padding: 6px; }
+  .brd .photo img { display: block; width: 100%; height: auto; }
+  .brd h3 { margin: 0 0 6px; font: 800 22px/1 var(--cond); text-transform: uppercase; color: var(--m-blue); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .brd h3 .num { width: 22px; height: 22px; border-radius: 50%; background: var(--m-red); color: #fff; font: 800 13px/22px var(--cond); text-align: center; flex: none; }
+  .brd h3 small { font: 700 12px/1 var(--mono); color: var(--ink-soft); }
+  .brd .cap { background: var(--m-green); color: #fff; padding: 8px 10px; font: 600 14px/1.4 var(--sans); border: 2px solid #111; }
+  .brd .cap b { color: var(--m-yellow); font-weight: 800; }
+  .brd .cap a { color: #fff; }
+
+  /* the stages: four plates in a row */
+  .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 16px; }
+  .stages div { background: #fff; border: 2px solid #111; padding: 10px; text-align: center; font-size: 14px; line-height: 1.35; display: flex; flex-direction: column; }
+  .stages div b { display: block; font: 800 18px/1.1 var(--cond); text-transform: uppercase; color: var(--m-purple); margin-bottom: 4px; }
+  .stages div i { display: block; font: 700 14px/1.2 var(--cond); font-style: normal; text-transform: uppercase; margin-top: auto; padding-top: 6px; min-height: 2.4em; }   /* when the stage comes (two lines tall, so the first lines align) */
+  .stages div i span { display: block; font-weight: 400; }
+  .stages img { width: 120px; max-width: 100%; height: auto; display: block; margin: 0 auto 6px; image-rendering: pixelated; }   /* the tank's own fish, drawn by its renderer (2x) */
+
+  /* the paragon's parts (0.4.3): an elder wearing each part, drawn by the tank's renderer (3x), in a dark tile */
+  .parts { list-style: none; margin: 10px 0 16px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .parts li { background: #fff; border: 2px solid #111; padding: 8px; text-align: center; font-size: 13.5px; line-height: 1.3; }
+  .parts img { width: 162px; max-width: 100%; height: auto; display: block; margin: 0 auto 6px; image-rendering: pixelated; border: 2px solid #111; background: #082831; }
+  .parts b { display: block; font: 800 17px/1.1 var(--cond); text-transform: uppercase; color: var(--m-purple); margin-bottom: 2px; }
+  .parts .qbox { display: flex; align-items: center; justify-content: center; width: 162px; max-width: 100%; aspect-ratio: 324 / 210; margin: 0 auto 6px; border: 2px solid #111; background: #082831; color: #9fe8e0; font: 800 56px/1 var(--mono); }
+  .parts .glow { display: block; font: 700 12px/1.2 var(--mono); text-transform: uppercase; margin-top: 3px; }
+
+  /* the badges: pixel art at 2x in a tile, the words beside it */
+  .badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
+  .badges li { display: grid; grid-template-columns: 58px 1fr; gap: 10px; align-items: center; font-size: 14.5px; line-height: 1.35; }
+  .badges .tile { width: 58px; height: 58px; display: grid; place-items: center; background: #0b2a35; border: 2px solid #111; }
+  .badges .tile img { width: 48px; height: 48px; image-rendering: pixelated; }
+  .badges b { display: block; font: 800 15px/1.15 var(--cond); text-transform: uppercase; color: var(--m-blue); }
+
+  /* settings rows: a label and its choices as segments */
+  .segs { display: grid; grid-template-columns: 150px 1fr; gap: 8px 14px; align-items: center; margin: 6px 0 14px; }
+  .segs dt { font: 800 15px/1.2 var(--cond); text-transform: uppercase; color: var(--m-blue); }
+  .segs dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14.5px; }
+  .segs dd span { font: 700 12px/1 var(--mono); border: 1.5px solid #111; padding: 5px 8px; background: #fff; }
+  .segs dd span.on { background: var(--ink-m); color: #fff; }
+  .segs dd em { font-style: normal; color: var(--ink-soft); }
+
+  .back { text-align: center; display: grid; gap: 16px; justify-items: center; padding: 40px 0 10px; }
+  .back .mark { font: 800 34px/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--m-purple); }
+  .back p { margin: 0; color: #ccc; font-size: 15px; }
+  .back a { color: #fff; }
+
+  @media (max-width: 760px) {
+    .pg { padding: 30px 22px 50px; font-size: 16px; }
+    .pg.dark { padding: 26px 20px; }
+    .pg.cover-art { padding: 0; }
+    /* the boards: the name's nowrap is what pushed the green box past the
+       page edge on a phone (Strato) - the name may wrap, the box may shrink */
+    .brd { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
+    .brd h3 { white-space: normal; flex-wrap: wrap; font-size: 21px; }
+    .brd > div { min-width: 0; }
+    .rw, .rw.wide, .rw.aside, .cols, .brds, .keys-pair { grid-template-columns: 1fr; }
+    .cols3 { grid-template-columns: 1fr 1fr; }
+    .plates { grid-template-columns: 1fr; gap: 4px 0; }
+    .plates dt { text-align: left; }
+    .plates dd { margin-bottom: 8px; }
+    .stages { grid-template-columns: 1fr 1fr; }
+    .parts { grid-template-columns: 1fr 1fr; }
+    .badges { grid-template-columns: 1fr; }
+    .story .side { float: none; width: 100%; margin: 0 0 14px; }
+    .segs { grid-template-columns: 1fr; gap: 2px 0; }
+    .segs dd { margin-bottom: 10px; }
+    .seal { grid-template-columns: 1fr; justify-items: start; }
+    /* a phone: the card diagram's lettering would shrink past reading, so the
+       picture stands alone and the labels follow as a list */
+    .diagram.card-d svg { display: none; }
+    .diagram.card-d .card-img { display: block; width: 180px; height: auto; image-rendering: pixelated; border: 2px solid #111; }
+    .card-list { display: grid; }
+  }
+  @media print {
+    .top, .foot, .consent, .intro, .sr-only { display: none !important; }
+    body { background: #fff; }
+    .shelf { padding: 0; }
+    .pg { box-shadow: none; margin: 0; border-radius: 0; break-after: page; min-height: 96vh; }
+    .pg::before { display: none; }
+  }
+
+  /* ---- 中文排版适配 ---- */
+  body, .pg, .pg p, .pg li, .pg dd, .pg dt, .pg td, .pg th {
+    font-family: 'Inter Tight', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  }
+  .pg h1, .pg h2, .pg h3, .pg h4, .pg .ch {
+    font-family: 'Inter Tight', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+    letter-spacing: 0.01em;
+  }
+  .pg p, .pg li, .pg dd { line-height: 1.72; }
+  .pg .folio { letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main">跳转到正文</a>
+<header class="top" data-top>
+  <div class="wrap">
+    <a class="brand" href="https://pocketank.com/" aria-label="赛博鱼缸首页"><picture><source srcset="./assets/img/logo.webp" type="image/webp"><img src="./assets/img/logo.png" alt="赛博鱼缸" width="150" height="45"></picture></a>
+    <nav class="nav" aria-label="主导航">
+      <a class="hide-md" href="https://pocketank.com/#what">项目介绍</a>
+      <a class="hide-md" href="https://pocketank.com/hardware/">硬件支持</a>
+      <a class="hide-md" href="https://pocketank.com/#get">获取设备</a>
+      <a class="hide-md" href="https://pocketank.com/#new">系统更新</a>
+      <a class="hide-md" href="https://pocketank.com/#community">玩家社区</a>
+      <a class="hide-md" href="https://pocketank.com/#list">关注动态</a>
+      <a class="btn small" href="https://pocketank.com/install/">安装</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+        <span class="sr-only" data-menu-label>打开菜单</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+    </nav>
+  </div>
+  <!-- the phone / small-tablet menu: every page, plus its own newsletter signup -->
+  <div class="menu" id="site-menu" hidden data-menu>
+    <div class="wrap">
+      <nav class="menu-links" aria-label="菜单">
+        <a href="https://pocketank.com/#what">项目介绍</a>
+        <a href="https://pocketank.com/hardware/">硬件支持</a>
+        <a href="https://pocketank.com/#get">获取设备</a>
+        <a href="https://pocketank.com/#new">系统更新</a>
+        <a href="https://pocketank.com/#community">玩家社区</a>
+        <a href="https://pocketank.com/help/">帮助中心</a>
+        <a href="https://pocketank.com/manual/" aria-current="page">使用手册</a>
+        <a href="https://pocketank.com/chatter/">开发随笔</a>
+        <a class="btn" href="https://pocketank.com/install/">安装赛博鱼缸</a>
+      </nav>
+      <div class="menu-list">
+        <span class="eyebrow">邮件通讯</span>
+        <h2>关注最新动态</h2>
+        <p>新鱼种、商店新品与新视频更新。每当有值得分享的新消息时，我们会发一封简短的邮件告诉你。</p>
+        <form class="form" action="/subscribe.php" method="post" data-signup>
+          <div class="field">
+            <label class="sr-only" for="menu-email">电子邮箱地址</label>
+            <input type="email" id="menu-email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+            <button class="btn" type="submit">订阅动态</button>
+          </div>
+          <label class="check"><input type="checkbox" name="buy" value="1"> <span>如果推出<b>成品赛博鱼缸</b>，我希望收到开售通知。</span></label>
+          <div class="hp" aria-hidden="true"><label>请留空 <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <input type="hidden" name="t" value="">
+          <input type="hidden" name="from" value="menu">
+          <p class="status" role="status" aria-live="polite"></p>
+          <p class="fine">仅需填写邮箱。绝不发送垃圾邮件，绝不共享或出售，随时可以退订。</p>
+        </form>
+      </div>
+      <p class="menu-foot"><a href="https://pocketank.com/discord">Discord</a><a href="https://www.youtube.com/@StratoBuilds">YouTube</a><a href="https://github.com/mediacutlet/pocket-tank">GitHub</a></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="shelf">
+    <div class="wrap">
+      <div class="intro">
+        <span class="eyebrow">官方使用手册</span>
+        <p>赛博鱼缸全功能指南 · 版本 0.4.4</p>
+      </div>
+
+      <!-- ===== the cover ===== -->
+      <section class="pg dark cover-art" id="cover" aria-label="封面">
+        <img src="./assets/manual/cover-art.webp" alt="手册封面：赛博鱼缸（Pocket Tank）官方使用手册，带有 StratoBuilds 书脊" width="1300" height="946">
+      </section>
+
+      <!-- ===== inside the cover ===== -->
+      <section class="pg" aria-label="封二">
+        <div class="small-print">
+          <p>&copy; 2026 StratoBuilds。赛博鱼缸（Pocket Tank）遵循 PolyForm 非商业许可协议，面向所有人免费开放。如需进行商业销售，须获得 StratoBuilds 授权。<br>本手册对应版本为 0.4.4。你可以在鱼缸「设置」页面的底部查看当前设备的固件版本。</p>
+        </div>
+        <p class="warning" style="margin-top:40px">在喂食、轻触屏幕或让鱼缸进入休眠前，请先阅读本手册，并妥善保存在饲主随时能找到的地方。</p>
+        <p class="warning" style="margin-top:18px">每次系统更新都会完整保留你的小鱼。你的鱼儿昵称、徽章与沙币都不会丢失。</p>
+        <div class="seal">
+          <img src="./assets/manual/seal-stratobuilds.webp" alt="StratoBuilds 品质印章" width="400" height="400">
+          <p>这枚印章代表一项承诺：鱼缸的整个“大脑”完全运行在本地开发板上，未经你的同意，绝不会向外部发送任何数据。Wi-Fi 仅在同步时间或你主动发起操作时才会开启。赛博鱼缸将永久免费，且永无广告。</p>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== contents ===== -->
+      <section class="pg blue" id="contents" aria-label="目录">
+        <h2 class="toc-title">目录</h2>
+        <ol class="toc">
+          <li class="sec">快速入门</li>
+          <li><a href="#story"><span>一座拥有大脑的鱼缸</span><span class="dots"></span><span class="n">4</span></a></li>
+          <li><a href="#outline" class="sub"><span>鱼缸的一生是如何展开的</span><span class="dots"></span><span class="n">5</span></a></li>
+          <li><a href="#boards" class="sub"><span>支持的开发板</span><span class="dots"></span><span class="n">6</span></a></li>
+          <li><a href="#start" class="sub"><span>开启你的第一座鱼缸</span><span class="dots"></span><span class="n">7</span></a></li>
+          <li><a href="#keys" class="sub"><span>实体按键说明</span><span class="dots"></span><span class="n">8</span></a></li>
+          <li><a href="#touch" class="sub"><span>触控操作指南</span><span class="dots"></span><span class="n">9</span></a></li>
+          <li><a href="#card" class="sub"><span>小鱼信息卡</span><span class="dots"></span><span class="n">10</span></a></li>
+          <li class="sec">缸中生态</li>
+          <li><a href="#fish"><span>认识你的小鱼</span><span class="dots"></span><span class="n">11</span></a></li>
+          <li><a href="#forms" class="sub"><span>体型、鱼鳍与花纹</span><span class="dots"></span><span class="n">12</span></a></li>
+          <li><a href="#paragons" class="sub"><span>至臻鱼</span><span class="dots"></span><span class="n">13</span></a></li>
+          <li><a href="#care"><span>照料鱼缸</span><span class="dots"></span><span class="n">15</span></a></li>
+          <li><a href="#tools" class="sub"><span>海绵、剪刀与灯光</span><span class="dots"></span><span class="n">16</span></a></li>
+          <li><a href="#family"><span>繁育鱼宝宝</span><span class="dots"></span><span class="n">17</span></a></li>
+          <li><a href="#keeper"><span>饲主主页</span><span class="dots"></span><span class="n">18</span></a></li>
+          <li><a href="#badges" class="sub"><span>徽章</span><span class="dots"></span><span class="n">19</span></a></li>
+          <li class="sec">沙币与商店</li>
+          <li><a href="#sand"><span>赚取沙币</span><span class="dots"></span><span class="n">20</span></a></li>
+          <li><a href="#shop"><span>商店</span><span class="dots"></span><span class="n">21</span></a></li>
+          <li><a href="#octopus" class="sub"><span>章鱼</span><span class="dots"></span><span class="n">24</span></a></li>
+          <li><a href="#placing" class="sub"><span>摆放与出售回收</span><span class="dots"></span><span class="n">25</span></a></li>
+          <li><a href="#lab" class="sub"><span>鱼类实验室</span><span class="dots"></span><span class="n">26</span></a></li>
+          <li class="sec">鱼缸互联</li>
+          <li><a href="#link"><span>连接两座鱼缸</span><span class="dots"></span><span class="n">27</span></a></li>
+          <li><a href="#visitors" class="sub"><span>访客</span><span class="dots"></span><span class="n">28</span></a></li>
+          <li><a href="#give" class="sub"><span>赠送小鱼</span><span class="dots"></span><span class="n">29</span></a></li>
+          <li><a href="#swap" class="sub"><span>交换小鱼</span><span class="dots"></span><span class="n">30</span></a></li>
+          <li class="sec">设备与管理</li>
+          <li><a href="#sleep"><span>休眠与电池</span><span class="dots"></span><span class="n">31</span></a></li>
+          <li><a href="#settings"><span>设置与系统更新</span><span class="dots"></span><span class="n">32</span></a></li>
+          <li><a href="#tanks"><span>我的鱼缸</span><span class="dots"></span><span class="n">33</span></a></li>
+          <li><a href="#trouble"><span>常见问题排查</span><span class="dots"></span><span class="n">34</span></a></li>
+        </ol>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== the opening story ===== -->
+      <section class="pg blue story" id="story" aria-labelledby="h-story">
+        <div class="hd">
+          <h2 id="h-story">一座拥有大脑的鱼缸</h2>
+          <p>序章</p>
+        </div>
+        <figure class="fig side"><img src="./assets/manual/fresh-v2.webp" alt="一座干净的鱼缸，两条小鱼苗游弋在水草上方" width="448" height="368" loading="lazy"><figcaption style="color:#fff">全新安装几分钟后的鱼缸模样。</figcaption></figure>
+        <div class="lead">
+          <p>赛博鱼缸是一座微型的 AI 水族箱。里面的小鱼不仅观赏起来妙趣横生，更远非简单的可爱动画。每隔几秒钟，每一条鱼都会环顾四周，自主做出决定：觅食、休息、探索礁石、跟随同伴、自由巡游，或是冲刺嬉戏。</p>
+          <p>在幕后做决定的，是一个微型语言模型。它与聊天机器人同源，只是被精巧地浓缩到了一枚指甲盖大小的芯片之中。</p>
+          <p>每条小鱼都有自己的性格。有的胆大，有的胆小。它们会感到饥饿、疲惫与无聊，也会慢慢学会是否该信任你。当某条鱼拿不定主意时，你甚至能看出它的犹豫不决。</p>
+          <p>而你，就是它们的饲主。你需要给它们喂食、擦拭缸壁、修剪水草，并赚取沙币去商店选购物品。用心照料一对小鱼，它们还会在水草间翩翩起舞，孕育出属于自己的鱼宝宝。</p>
+          <p>即使让鱼缸进入休眠，时间依然在悄然流逝。等你明天再来时，小鱼们已经饿了，水草也长高了，说不定还有一条新生的鱼苗正等着见你呢。</p>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== the outline ===== -->
+      <section class="pg" id="outline" aria-labelledby="h-outline">
+        <div class="hd">
+          <h2 id="h-outline">鱼缸的一生是如何展开的</h2>
+          <p>这里没有写死的剧本。接下来发生的一切，都源于你的悉心照料，并且点点滴滴都会被妥善保存。</p>
+        </div>
+        <div class="rw">
+          <figure class="fig"><img src="./assets/manual/setup-name-v2.webp" alt="字母滚轮界面：为第一条小鱼取名" width="448" height="368" loading="lazy"><figcaption>第一天：为你的第一条鱼苗起个名字。</figcaption></figure>
+          <div>
+            <p>一座全新的鱼缸从两条鱼苗开始。你可以亲手挑选它们的配色、体型与鱼鳍，用字母滚轮为它们起名，再摆好气泡柱的位置。从此，这座鱼缸就正式交给你来照料了。</p>
+            <p>按时喂食，它们就会一路成长，历经幼鱼、成鱼，直到成为长老鱼。记得保持缸壁洁净、修剪水草。将手指轻轻停在缸壁（屏幕）上，信任你的小鱼就会主动游过来。</p>
+            <p>日常照料能为你赚取沙币。你可以去商店购买水草、城堡、珊瑚，以及帮你分担家务的小生物。鱼缸最多可以养到五条鱼，鱼宝宝会一条一条地降生。</p>
+          </div>
+        </div>
+        <div class="flow">
+          <ol>
+            <li>开启新鱼缸<small>通过浏览器一键刷入固件，为你的两条鱼苗起名</small></li>
+            <li>喂食、擦缸、剪草<small>轻触水面投喂鱼粮，用海绵擦拭缸壁，用剪刀修剪水草。</small></li>
+            <li>赢得信任<small>静置手指可赢得信任，惊吓小鱼则会消耗信任。</small></li>
+            <li>赚取沙币<small>喂食、打理家务与陪伴小鱼成长都能获得沙币</small></li>
+            <li>装点鱼缸<small>逛逛商店：水草、城堡、珊瑚、小蜗牛、樱花虾、海胆</small></li>
+            <li>繁育鱼宝宝<small>幸福的一对小鱼在水草间求偶起舞，新的鱼苗就此诞生</small></li>
+            <li>串门拜访<small>把两座鱼缸并排放在一起，小鱼就能游到朋友的缸里</small></li>
+          </ol>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== the boards ===== -->
+      <section class="pg" id="boards" aria-labelledby="h-boards">
+        <div class="hd">
+          <h2 id="h-boards">支持的开发板</h2>
+          <p>每一款开发板都拥有完全相同的小鱼、商店与存档机制。挑选一块你最喜欢的屏幕吧。</p>
+        </div>
+        <div class="brds">
+          <div class="brd">
+            <div class="photo"><img src="./assets/boards/amoled18-front.webp" alt="1.8 寸标准版开发板正面照：圆角矩形黑色机身" width="720" height="747" loading="lazy"></div>
+            <div><h3><span class="num">1</span>标准版 <small>1.8&Prime;</small></h3>
+              <div class="cap"><b>圆角宽屏鱼缸。</b>视频中出镜的经典款式。448×368 像素，内置休眠走时芯片、扬声器以及两枚实体按键。</div></div>
+          </div>
+          <div class="brd">
+            <div class="photo"><img src="./assets/boards/round175c-front.webp" alt="1.75 寸圆屏挂件版开发板正面照：铝合金圆环外壳" width="720" height="747" loading="lazy"></div>
+            <div><h3><span class="num">2</span>挂件版 <small>1.75&Prime;</small></h3>
+              <div class="cap"><b>铝合金外壳中的圆形鱼缸。</b>水景填满整个圆形视野。它没有内置时钟芯片，因此如果你保存了 Wi-Fi，每次唤醒时都会联网校时（详见<a href="#sleep">休眠与电池</a>）。</div></div>
+          </div>
+          <div class="brd">
+            <div class="photo"><img src="./assets/boards/watch206-front.webp" alt="2.06 寸手表版开发板佩戴在表带上的正面照" width="720" height="747" loading="lazy"></div>
+            <div><h3><span class="num">3</span>手表版 <small>2.06&Prime;</small></h3>
+              <div class="cap"><b>可以戴在手腕上的竖屏鱼缸。</b>「设置」里提供了「屏幕方向」选项，无论左右手佩戴都能顺手观赏。</div></div>
+          </div>
+          <div class="brd">
+            <div class="photo"><img src="./assets/boards/amoled216-front.webp" alt="2.16 寸方屏版开发板正面照：白色外壳" width="720" height="747" loading="lazy"></div>
+            <div><h3><span class="num">4</span>方屏版 <small>2.16&Prime;</small></h3>
+              <div class="cap"><b>四款中屏幕最大的一款，装在精致的白色小盒里。</b>480×480 像素，内置时钟芯片，亮屏续航约 12 小时。配备三枚实体按键，电源键 (PWR) 位于正中。</div></div>
+          </div>
+        </div>
+        <figure class="fig" style="margin-top:22px"><img src="./assets/manual/four-boards.webp" alt="同一座新鱼缸分别显示在宽屏、圆屏、竖屏与方屏上的效果对比" width="1851" height="502" loading="lazy"><figcaption>同一座鱼缸在 1.8 寸标准版、1.75 寸挂件版、2.06 寸手表版与 2.16 寸方屏版上的显示效果。</figcaption></figure>
+        <p class="nb">以上所有开发板均由微雪电子（Waveshare）出品。查看<a href="https://pocketank.com/hardware/">各版本详细对比</a>，了解实测续航表现与购买渠道。</p>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== to start ===== -->
+      <section class="pg" id="start" aria-labelledby="h-start">
+        <div class="hd">
+          <h2 id="h-start">开启你的第一座鱼缸</h2>
+          <p>无需焊接，无需写代码。到手开发板后，大约两分钟即可搞定。</p>
+        </div>
+        <div class="bar">通过浏览器安装</div>
+        <div class="rw aside">
+          <div>
+            <dl class="plates">
+              <dt>1 &middot; 连接电脑</dt><dd>用一根 USB-C 数据线将开发板连到电脑。注意部分线材仅支持充电，请务必使用支持数据传输的线材。</dd>
+              <dt>2 &middot; 打开网页</dt><dd>在电脑上使用 Chrome 或 Edge 浏览器访问 <a href="https://pocketank.com/install/">pocketank.com/install</a>。手机暂不支持此步骤。</dd>
+              <dt>3 &middot; 选择型号</dt><dd>选择你手中的开发板：1.8 寸标准版、1.75 寸挂件版、2.06 寸手表版或 2.16 寸方屏版。</dd>
+              <dt>4 &middot; 一键安装</dt><dd>点击<em>安装赛博鱼缸（Install Pocket Tank）</em>，在弹出的设备列表中选中你的开发板，静候进度条走完。随后网页会引导你配置 Wi-Fi，方便鱼缸日后自行在线更新。</dd>
+            </dl>
+          </div>
+          <div class="nb"><b>已经有鱼缸了？</b>点击同一个按钮就能直接升级。更新永远不会清除你的小鱼。你也可以直接在鱼缸的「设置」页面中通过 Wi-Fi 完成在线更新。</div>
+        </div>
+        <div class="bar">首次启动向导</div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/setup-body.webp" alt="为第一条小鱼挑选体型：展示台上的成鱼带有两个拖拽控制柄，下方是修长、经典、圆润三个预设按钮" width="448" height="368" loading="lazy"><figcaption>「体型」页面。在展示台上滑动手指即可自由拉伸鱼身。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/setup-fins.webp" alt="为第一条小鱼挑选鱼鳍：长飘逸纱尾带有三个控制柄，下方是经典鳍、飘逸纱鳍、高帆鳍预设按钮" width="448" height="368" loading="lazy"><figcaption>「鱼鳍」页面。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/setup-colors-v2.webp" alt="为第一条小鱼挑选配色：体色与花纹色块排布整齐，下方有三种花纹图案选项" width="448" height="368" loading="lazy"><figcaption>「配色」页面。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/setup-name-v2.webp" alt="在字母滚轮上为小鱼命名" width="448" height="368" loading="lazy"><figcaption>字母滚轮。按住字母上下滑动即可转动滚轮，也可以轻点小箭头切换。</figcaption></figure>
+          </div>
+          <div>
+            <h4 class="tag">欢迎界面</h4>
+            <p>全新鱼缸会在流动的水景之上展开一段简短的引导。轻点「下一步」即可开始。</p>
+            <h4 class="tag">体型</h4>
+            <p>亲手设计你的第一条小鱼。大鱼预览的是它「长大后」的模样，圈出来的小鱼苗则是它「现在」的样子。将手指放在展示台任意位置拖动：左右拖动可调长短，上下拖动可调高矮胖瘦。鱼身会跟随你的手指实时变化，控制柄会指示当前的拉伸方向。你也可以直接点选「修长」、「经典」或「圆润」预设。点击「随机」让系统帮你搭配，不满意可点「撤销」退回。</p>
+            <h4 class="tag">鱼鳍</h4>
+            <p>左右拖动可调整尾鳍长短；在鱼身中线上方上下拖动可调整背鳍，在下方上下拖动可调整腹鳍。也可以直接点选「经典鳍」、「飘逸纱鳍」或「高帆鳍」。</p>
+            <h4 class="tag">配色</h4>
+            <p>挑选鱼的底色、花纹（条纹、面罩纹或眼带纹）以及花纹颜色。如果想保留纯色无纹，只需再次点击已选中的花纹即可取消。点击双向箭头可以互换底色与花纹色。</p>
+            <h4 class="tag">起名</h4>
+            <p>在字母滚轮上为它起个名字，旁边还会展示它成年后的模样。接着用同样的四个步骤设计第二条小鱼。点按「返回」和「下一步」都会保留你之前的所有选择。</p>
+            <h4 class="tag">摆放气泡</h4>
+            <p>沿着缸底左右拖动气泡柱，气泡会跟着你的手指移动。选好位置后轻点「完成」。</p>
+            <h4 class="tag">照料贴士</h4>
+            <p>最后是一页简明的养鱼小贴士，看完即可正式开启养鱼之旅。你的所有选择都会随鱼缸一并保存。更多细节请参阅<a href="#forms">体型、鱼鳍与花纹</a>。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== the buttons ===== -->
+      <section class="pg" id="keys" aria-labelledby="h-keys">
+        <div class="hd">
+          <h2 id="h-keys">实体按键说明</h2>
+          <p>机身侧面配有两枚按键，其中一枚几乎包揽了日常所有操作。</p>
+        </div>
+        <div class="panel">
+          <h3>按键位置<small>图示为 1.8 寸标准版正面视角，其他型号的按键同样位于机身边缘。2.16 寸方屏版共有三枚按键，电源键 (PWR) 位于正中。1.8 寸标准版与 2.16 寸方屏版的背面均贴有标注各按键名称的贴纸。</small></h3>
+          <p class="panel-note"><b>缸壁（触摸屏）</b>就是你的主控制器，详见下一页。</p>
+          <div class="keys-pair">
+          <div class="diagram photo">
+            <svg viewBox="0 0 1180 748" role="img" aria-label="开发板右前方实拍图：右侧边缘顶部为引导键 (BOOT)，中部为 USB-C 接口，底部为电源键 (PWR)">
+              <image href="./assets/boards/amoled18-angle.webp" x="0" y="0" width="720" height="748"/>
+              <g class="lead"><path d="M548 275 L790 230"/><path d="M640 400 L790 400"/><path d="M486 485 L790 570"/></g>
+              <circle class="dot" cx="548" cy="275" r="7"/><circle class="dot" cx="640" cy="400" r="7"/><circle class="dot" cx="486" cy="485" r="7"/>
+              <text class="h" x="805" y="222">引导键 (BOOT)</text><text x="805" y="252">长按 5 秒并轻触屏幕：重置</text>
+              <text class="h" x="805" y="392">USB-C 接口</text><text x="805" y="422">用于充电与首次刷机安装</text>
+              <text class="h" x="805" y="562">电源键 (PWR)</text><text x="805" y="592">休眠与唤醒</text>
+            </svg>
+          </div>
+          <figure class="fig back-photo"><img src="./assets/boards/amoled18-back.webp" alt="1.8 寸标准版背面照：左侧边缘的贴纸自上而下标明了 BOOT、USB-C 与 PWR" width="720" height="747" loading="lazy"><figcaption>1.8 寸标准版的背面。边缘贴纸清晰标出了各接口与按键位置：上方为 BOOT，中间为 USB-C，下方为 PWR。2.16 寸方屏版背面同样贴有三键标注贴纸。</figcaption></figure>
+          </div>
+          <dl class="plates">
+            <dt>PWR &middot; 短按</dt><dd><b>进入休眠。</b>鱼缸会先保存进度，随后熄屏。休眠期间时间依然会继续流逝。</dd>
+            <dt>PWR &middot; 再次按下</dt><dd><b>唤醒屏幕。</b>如果休眠时间不到 20 分钟（1.75 寸挂件版为 1 小时），轻按即可瞬间回到离开时的画面。超过该时间后设备会自动完全关机以省电，此时请稳稳按住电源键 (PWR) 约一秒钟。大约一秒后鱼缸便会重启，小鱼们已经度过了你离开的这段时光。</dd>
+            <dt>PWR &middot; 长按</dt><dd><b>强制关机。</b>无论当前处于何种状态，长按 10 秒即可立即关闭设备。之后长按 1 秒即可重新开机，最多只会损失几分钟的进度。</dd>
+            <dt>BOOT &middot; 连按两下</dt><dd><b>我的鱼缸。</b>打开「我的鱼缸」页面：可在此切换架上的多座鱼缸，或开启触控锁。详见<a href="#tanks">我的鱼缸</a>。</dd>
+            <dt>长按 BOOT 5 秒 + 轻触屏幕</dt><dd><b>重新开始。</b>按住引导键 (BOOT) 保持 5 秒，在保持按住的同时轻触屏幕，即可弹出「重新开始？」页面，内含两个选项。<b>「重置当前鱼缸」</b>会让当前屏幕上的鱼缸重新以两条新鱼苗开局，但你的沙币与其他鱼缸都会完整保留。<b>「清除全部数据」</b>会清空所有鱼缸与全部沙币，让开发板恢复出厂状态；该页面附带一个默认未勾选的「同时忘记 Wi-Fi」复选框，勾选后也会一并清除已保存的 Wi-Fi 信息。随后按住「长按以清除」按钮 3 秒即可执行，中途松手则不会清除任何数据。若想保留一切，轻点「返回」或「取消」，或静置页面 20 秒自动退出即可。</dd>
+          </dl>
+        </div>
+        <p class="nb warn"><b>插线时请留意别误触引导键 (BOOT)。</b>如果在插入 USB-C 线时按住了 BOOT 键，开发板会进入刷机模式，屏幕将保持黑屏。只需拔掉数据线，不碰任何按键重新插回，再按住电源键 (PWR) 一秒即可恢复正常。</p>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== touch ===== -->
+      <section class="pg" id="touch" aria-labelledby="h-touch">
+        <div class="hd">
+          <h2 id="h-touch">触控操作指南</h2>
+          <p>你的手指就是唯一的手柄。每个手势都直观好记、不易误触，哪怕是年纪小小的饲主也能轻松上手。</p>
+        </div>
+        <div class="bar blue">水面互动</div>
+        <dl class="plates gest">
+          <dt><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="5" fill="#fff"/><circle cx="16" cy="18" r="10" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M8 6 l16 0" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/></svg>轻触水面</dt>
+          <dd>轻点鱼缸顶部区域，或从屏幕顶边向下轻滑。鱼粮会从你点击的位置落入水中，小鱼们便会游上来抢食。吃饱一顿能让小鱼维持五到六分钟的饱腹感。沉到缸底的残饵会停留 30 秒后溶解，而螃蟹和樱花虾会负责打扫小鱼吃剩的食物。</dd>
+          <dt><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="11" cy="16" r="5" fill="#fff"/><circle cx="23" cy="16" r="5" fill="#fff"/></svg>快速双击</dt>
+          <dd>关闭鱼缸灯光。暗下来后，画面色调会变得柔和，小鱼们也会安静下来休息，慢慢恢复精力。在黑暗中不会发生任何怕你错过的精彩事件——不会有小鱼在水草间求偶起舞、不会诞生新鱼苗，性格也不会发生变化；不过水草和青苔仍会照常生长，徽章与其他通知也会等你开灯后再弹出。再次快速双击即可重新开灯，小鱼们会欢快地迎接光亮。首次关灯时，屏幕上会弹出一条简短的「关灯」提示说明情况。</dd>
+          <dt><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="6" fill="#fff"/><path d="M16 4 a12 12 0 1 1 -11 7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>静置手指</dt>
+          <dd>将手指安安静静地停在缸壁上保持 3 秒。信任你的小鱼会从鱼缸各个角落游过来，越信任你的鱼越先动身、游得越快。每一次温柔的静置都会进一步加深信任。记得先喂饱它们，肚子饿的小鱼可是不会理你的。</dd>
+          <dt><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8" cy="16" r="4" fill="#fff"/><circle cx="16" cy="16" r="4" fill="#fff"/><circle cx="24" cy="16" r="4" fill="#fff"/><path d="M6 6 l4 4 M26 6 l-4 4 M6 26 l4 -4 M26 26 l-4 -4" stroke="#fff" stroke-width="2"/></svg>快速三击</dt>
+          <dd>这相当于用力敲击缸壁。附近的小鱼会受惊四散，并在一段时间内保持警惕，同时还会降低它们对你的信任度。连樱花虾也会被吓一跳。</dd>
+        </dl>
+        <div class="bar green">日常打理</div>
+        <dl class="plates gest">
+          <dt class="green"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 20 q6 -14 22 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="27" cy="12" r="4" fill="#fff"/></svg>擦拭缸壁</dt>
+          <dd>每隔几小时，缸壁上就会长出一层薄薄的青苔。拿起海绵（见<a href="#tools">第 16 页</a>），像用玻璃刮一样在青苔上拖动即可擦净。每擦掉 100 处污渍可赚取 25 沙币。空手滑动是擦不掉青苔的。</dd>
+          <dt class="green"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14 h24" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M8 26 v-14 M14 26 v-16 M20 26 v-13 M26 26 v-15" stroke="#fff" stroke-width="2" opacity=".8"/><path d="M24 10 l4 4 l-4 4" fill="none" stroke="#fff" stroke-width="2"/></svg>修剪水草</dt>
+          <dd>拿起剪刀（见<a href="#tools">第 16 页</a>），横向划过水草。剪刀会在手指划过的高度精准剪断叶片；贴着缸底横扫一圈，就能把一片水草修成整齐的短茬。每修剪 250 厘米水草可赚取 25 沙币。空手滑动无法修剪水草。</dd>
+        </dl>
+        <div class="bar purple">近距离查看</div>
+        <dl class="plates gest">
+          <dt class="purple"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="5" fill="#fff"/><path d="M26 12 l-6 4 l6 4z" fill="#fff"/></svg>轻点小鱼</dt>
+          <dd>打开它的小鱼信息卡：可查看昵称、当前需求、性格特征以及对你的信任度（下一页将详细介绍）。轻点信息卡本身，即可进入「饲主主页」，访问设置与商店。</dd>
+          <dt class="purple"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="18" width="20" height="8" rx="2" fill="#fff"/><circle cx="16" cy="10" r="4" fill="#fff"/></svg>轻点小生物</dt>
+          <dd>小蜗牛、樱花虾群与海胆各自都有专属信息卡，记录着它们干过的家务活。螃蟹、海马与章鱼同样拥有信息卡。点击卡上的「改名」即可用字母滚轮为小蜗牛、海胆、螃蟹、海马或章鱼起名（樱花虾是一整个虾群，所以没有单独的名字）。点击「收纳」可暂时将小生物收到置物架上（详见<a href="#placing">摆放与出售回收</a>）。</dd>
+          <dt class="purple"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="5" width="18" height="22" rx="2" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="16" cy="14" r="4" fill="#fff"/><path d="M11 22 h10" stroke="#fff" stroke-width="2"/></svg>轻点访客</dt>
+          <dd>从朋友鱼缸来串门的小鱼会展示它的「鱼护照」，上面写着它是谁、来自哪座鱼缸。详见<a href="#visitors">访客</a>。</dd>
+          <dt class="purple"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="20" width="20" height="8" fill="#fff"/><circle cx="16" cy="11" r="6" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M8 16 h16" stroke="#fff" stroke-width="2"/></svg>长按装饰物</dt>
+          <dd>将手指稳稳按住你摆放的装饰或水草，它的管理页面会当场弹出。你可以在这里移动位置、调整景深层级，或将其出售回收。</dd>
+          <dt class="purple"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="10" width="20" height="12" rx="2" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="25" y="13" width="3" height="6" fill="#fff"/><rect x="8" y="13" width="9" height="6" fill="#fff"/></svg>轻点电池图标</dt>
+          <dd>打开任意信息卡时，右上角都会显示一个小巧的电池图标。轻点它即可打开电池状态页面。</dd>
+        </dl>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== the card ===== -->
+      <section class="pg" id="card" aria-labelledby="h-card">
+        <div class="hd">
+          <h2 id="h-card">小鱼卡片</h2>
+          <p>轻触一条小鱼，就会弹出以它自身颜色为边框的小鱼卡片。上半部分显示它此刻的需求，你可以随时帮它满足；下半部分则展示它的性格特点。点击卡片旁边的箭头，可以切换查看下一条小鱼。</p>
+        </div>
+        <div class="diagram card-d">
+          <img class="card-img" src="./assets/manual/card-2x.png" alt="" width="272" height="520">
+          <svg viewBox="0 0 760 540" role="img" aria-label="带有逐行标注的小鱼卡片示意图">
+            <image href="./assets/manual/card-2x.png" x="0" y="0" width="272" height="520" style="image-rendering: pixelated"/>
+            <g class="lead">
+              <path d="M110 22 h190 M236 22 h64" /><path d="M60 78 h240"/><path d="M60 130 h240"/><path d="M60 182 h240"/><path d="M60 236 h240"/>
+              <path d="M90 316 h210"/><path d="M90 368 h210"/><path d="M90 420 h210"/><path d="M136 470 h164"/>
+            </g>
+            <g class="dot"><circle cx="110" cy="22" r="4"/><circle cx="236" cy="22" r="4"/><circle cx="60" cy="78" r="4"/><circle cx="60" cy="130" r="4"/><circle cx="60" cy="182" r="4"/><circle cx="60" cy="236" r="4"/><circle cx="90" cy="316" r="4"/><circle cx="90" cy="368" r="4"/><circle cx="90" cy="420" r="4"/><circle cx="136" cy="470" r="4"/></g>
+            <text class="h" x="310" y="18">名字与笃定度圆点</text><text x="310" y="36">明亮：小鱼对上一次决定很笃定。暗淡：它有些犹豫。</text>
+            <text class="h" x="310" y="74">饱食度</text><text x="310" y="92">吃饱时进度条是满的，随着肚子变饿会慢慢下降。</text>
+            <text class="h" x="310" y="126">精力</text><text x="310" y="144">玩耍会消耗精力，休息和关灯能让它恢复。</text>
+            <text class="h" x="310" y="178">压力</text><text x="310" y="196">受到惊吓或水草疯长会增加压力，躲进水草能让它安心。</text>
+            <text class="h" x="310" y="232">信任度</text><text x="310" y="250">对你的信任。静止贴住手指能赢得信任，敲缸壁则会降低。</text>
+            <text class="h" x="310" y="312">胆小 — 胆大</text><text x="310" y="330">看到它冲刺游动一次后揭晓。</text>
+            <text class="h" x="310" y="364">独行 — 爱社交</text><text x="310" y="382">看到它跟随同伴一次后揭晓。</text>
+            <text class="h" x="310" y="416">谨慎 — 好奇</text><text x="310" y="434">看到它去端详某样东西后揭晓。</text>
+            <text class="h" x="310" y="466">更多</text><text x="310" y="484">打开饲主主页：查看徽章、鱼群家族、设置与商店。</text>
+          </svg>
+        </div>
+        <dl class="plates card-list">
+          <dt>名字</dt><dd>旁边还有一颗笃定度圆点。明亮表示小鱼对上一次决定非常笃定，暗淡则表示它有些犹豫。</dd>
+          <dt>饱食度</dt><dd>吃饱时进度条是满的，随着小鱼渐渐变饿而慢慢下降。</dd>
+          <dt>精力</dt><dd>玩耍会消耗精力，休息以及关灯后的黑暗能让精力恢复。</dd>
+          <dt>压力</dt><dd>受到惊吓或缸内水草过度疯长都会推高压力，水草能安抚它们的情绪。</dd>
+          <dt>信任度</dt><dd>小鱼对你的信任程度。把手指静止贴在缸壁上可以赢得信任，敲击缸壁则会折损信任。</dd>
+          <dt class="purple">胆小 — 胆大</dt><dd>看到它冲刺游动一次后才会揭晓。</dd>
+          <dt class="purple">独行 — 爱社交</dt><dd>看到它跟随同伴一次后才会揭晓。</dd>
+          <dt class="purple">谨慎 — 好奇</dt><dd>看到它主动去端详某样东西后才会揭晓。</dd>
+          <dt class="ink">更多</dt><dd>进入饲主主页：查看徽章、鱼群家族、设置以及商店。</dd>
+        </dl>
+        <p class="nb"><b>新小鱼的卡片起初几乎是空白的。</b>它的三条性格滑块会显示为问号，直到它亲眼向你展现出那一面。慢慢观察，你就会越来越了解它。</p>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== the fish ===== -->
+      <section class="pg" id="fish" aria-labelledby="h-fish">
+        <div class="hd">
+          <h2 id="h-fish">认识你的小鱼</h2>
+          <p>每条小鱼都有五项驱动力（代表它的需求与感受）、三项性格特质、对你的信任度，以及当前的生命阶段（成长程度）。在做出每一个决定前，它的“小脑袋”都会把这些全部考量进去。</p>
+        </div>
+        <div class="bar">成长阶段</div>
+        <div class="stages">
+          <div><img src="./assets/manual/stage-fry.png" alt="鱼苗：小巧纯色，尚未长出花纹" width="120" height="70"><b>鱼苗</b>小小一只，但已具雏形，还没有花纹。<i>刚出生</i></div>
+          <div><img src="./assets/manual/stage-juvenile.png" alt="幼鱼：花纹开始浮现" width="120" height="70"><b>幼鱼</b>迎来第一次猛长，身上的花纹开始显现。<i>清醒满 2 小时</i></div>
+          <div><img src="./assets/manual/stage-adult.png" alt="成鱼：长出完整的鱼鳍" width="120" height="70"><b>成鱼</b>鱼鳍完全舒展，已经长大到可以当爸妈了。<i>清醒满 12 小时</i></div>
+          <div><img src="./assets/manual/stage-elder.png" alt="长老鱼：体型最大、鱼鳍修长" width="120" height="70"><b>长老鱼</b>体型更大，鱼鳍更修长，性情也沉稳下来。<i>清醒满 96 小时<span>（4 天）</span></i></div>
+        </div>
+        <p>鱼缸每清醒一小时都会计入成长时间，无论开灯还是关灯都算数。在休眠模式下，时间以四分之一的速度流逝：休眠 8 小时相当于清醒 2 小时。每当小鱼迈入新阶段，都会弹出卡片向你报喜；如果它是在休眠期间长大的，会在鱼缸醒来时再展示这张卡片。饲主主页上会标明每条鱼的阶段。成为长老鱼一段时间后，它就能迎来进化（参见<a href="#paragons">至臻鱼</a>）。</p>
+        <div class="cols">
+          <div>
+            <div class="bar blue">驱动力</div>
+            <dl class="plates">
+              <dt>饥饿度</dt><dd>永远排在第一位。饿坏了的小鱼不管心情如何，都会直奔鱼粮而去。</dd>
+              <dt>精力</dt><dd>精力偏低时就会去休息。关灯变暗后，所有小鱼都会安静歇息。</dd>
+              <dt>压力</dt><dd>敲击缸壁和水草疯长都会推高压力，有藏身之处则能让它们放松下来。</dd>
+              <dt>好奇心</dt><dd>会驱使小鱼游去探索礁石或逗玩气泡。</dd>
+              <dt>无聊度</dt><dd>同一件事做了大约一分钟，小鱼就会觉得无聊并换个事做，通常会去探索一片好久没去过的水域。</dd>
+            </dl>
+          </div>
+          <div>
+            <div class="bar purple">它们是谁</div>
+            <dl class="plates">
+              <dt class="purple">胆大或胆小</dt><dd>胆大的鱼喜欢冲刺嬉戏，胆小的鱼则爱躲在水草附近。</dd>
+              <dt class="purple">爱社交或独行</dt><dd>爱社交的鱼喜欢跟着同伴一起游来游去。</dd>
+              <dt class="purple">好奇或谨慎</dt><dd>决定了新奇陌生的事物对它的吸引力有多大。</dd>
+              <dt class="purple">信任度</dt><dd>渗透在每一个决定里。信任你的小鱼在各种情境下都会表现出不同的举动，不只是你呼唤它的时候。</dd>
+            </dl>
+            <p class="greenbox"><b>性格也会悄悄改变。</b>在朝夕相伴、与你和同伴共同生活的过程中，小鱼的性格会发生细微变化。当鱼缸里第一次有小鱼性格发生转变时，你会获得一枚徽章。</p>
+          </div>
+        </div>
+        <div class="bar red">小脑袋如何做决定</div>
+        <p>小鱼可以在七种行动中做出选择：<b>觅食</b>、<b>跟随同伴</b>、<b>探索礁石</b>、<b>玩气泡</b>、<b>自由巡游</b>、<b>休息</b>，以及<b>冲刺嬉戏</b>。只有当某条鱼的处境真的发生变化时，大脑才会重新为它思考，因此五条鱼共用一颗“大脑”也无需久等。如果得分最高的两个念头难分伯仲，小鱼就会先停顿一下再做决定——这就是你常看到的“犹豫”瞬间。</p>
+        <p>留心看小鱼的眼睛：它会望向自己想去的地方——鱼粮、你的手指，或是正跟着游的同伴。关掉灯光后，小鱼会睁着眼睛静静休息。</p>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== bodies, fins and markings (0.4) ===== -->
+      <section class="pg" id="forms" aria-labelledby="h-forms">
+        <div class="hd">
+          <h2 id="h-forms">体型、鱼鳍与花纹</h2>
+          <p>每条小鱼都有自己的体型、鱼鳍与花纹。开局的两条创始鱼，以及你在<a href="#lab">鱼类实验室</a>亲手培育的小鱼，都可以由你自由挑选外观；往后的新成员，就要看鱼群家族的遗传了。</p>
+        </div>
+        <figure class="fig wide-pic"><img src="./assets/manual/forms.webp" alt="成年小鱼的所有体型、鱼鳍与花纹一览" width="1368" height="368" loading="lazy"><figcaption>三种体型、三套鱼鳍、四种花纹。体型还可以在三者之间任意拉伸变化。</figcaption></figure>
+        <div class="cols">
+          <div>
+            <div class="bar blue">体型</div>
+            <dl class="plates">
+              <dt>经典</dt><dd>你在演示视频里最熟悉的那款小鱼。</dd>
+              <dt>修长</dt><dd>身形细长扁平，有着尖尖的小嘴。</dd>
+              <dt>圆润</dt><dd>身子短而高挑，圆鼓鼓的很讨喜。</dd>
+            </dl>
+            <div class="bar purple">鱼鳍</div>
+            <dl class="plates">
+              <dt class="purple">经典鳍</dt><dd>小巧的尾巴，背上立着一道鱼冠。</dd>
+              <dt class="purple">飘逸纱鳍</dt><dd>长长的双叶飘逸尾鳍，腹下拖着柔美的鳍影。</dd>
+              <dt class="purple">高帆鳍</dt><dd>高耸向后掠起的背帆、对称的腹帆，搭配小巧的叉尾。</dd>
+            </dl>
+          </div>
+          <div>
+            <div class="bar green">花纹</div>
+            <dl class="plates">
+              <dt class="green">条纹</dt><dd>身侧纵向排列的三道条带。</dd>
+              <dt class="green">面罩纹</dt><dd>覆盖整张小脸，一直延伸到眼后。</dd>
+              <dt class="green">眼带纹</dt><dd>斜着穿过眼睛的一道色带。</dd>
+              <dt class="green">纯色无纹</dt><dd>一身干净纯粹的单色。</dd>
+            </dl>
+            <p>身体与花纹各自拥有九种可选配色。花纹颜色永远不会与体色相同，否则就会融在一起看不见了。</p>
+          </div>
+        </div>
+        <div class="bar">代代相传</div>
+        <div class="cols">
+          <div>
+            <p>鱼苗从出生那天起就能看出体型；长成幼鱼时会显现花纹；到了成鱼会长齐完整鱼鳍；成为长老鱼后，鱼鳍还会变得更修长。</p>
+            <p>每条小鱼既有展现出来的显性外观，体内也藏着另一套隐性特征。鱼苗会从父母双方各继承一点，所以很可能呈现出爸妈只是“藏在基因里”的模样——家族的特征甚至可以隔代重现。</p>
+          </div>
+          <div>
+            <p>大约每二十条鱼苗中，就有一条会冒出父母双方都没展现过的新特征。迎接它时卡片上会写着<b>全新特征（SOMETHING NEW）</b>，第一次出现时鱼缸还会解锁一枚徽章。</p>
+            <p>拉伸过的体型比例以及偏长或偏短的鱼鳍也会遗传下去，只会有少许细微浮动。</p>
+            <p class="nb"><b>仅限外观。</b>小鱼长什么样，绝不会影响它的胃口大小或思考方式。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== paragons (0.4.3) ===== -->
+      <section class="pg" id="paragons" aria-labelledby="h-paragons">
+        <div class="hd">
+          <h2 id="h-paragons">至臻鱼</h2>
+          <p>长老鱼只要陪伴得足够久，就能迎来进化。你可以从三种全新部位中任选其一，小鱼将终身佩戴它，它的卡片也会随之冠上“至臻（PARAGON）”之名。</p>
+        </div>
+        <div class="rw">
+          <figure class="fig"><img src="./assets/manual/paragon-ready.webp" alt="进化提示卡片：MIRA 准备好进化了" width="448" height="368" loading="lazy"><figcaption>开启进化的通知卡片。</figcaption></figure>
+          <div>
+            <h3 class="sub notop">何时触发</h3>
+            <p>小鱼在清醒满 120 小时（5 天）后——也就是成为长老鱼 24 小时后——便准备好进化。休眠时间同样按四分之一折算，与成长规则一致。触发进化需要鱼缸开着灯，且小鱼已经吃饱；如果它正饿着肚子，就会一直等到你喂饱它。</p>
+            <p>在进化前的最后一个小时里，只要灯开着，它游动时身后就会拖着闪亮星光，饲主主页上的卡片也会显示“正在发生奇妙变化（SOMETHING IS HAPPENING）”。如果它在等开灯或等吃饭，星光会一直持续下去。准备就绪后，卡片会提示“准备进化（READY TO EVOLVE）”，轻触卡片即可马上挑选。</p>
+            <p>也可以先不急着选。在你做出决定前，小鱼卡片上会出现一枚金色的“进化（EVOLVE）”按钮——既出现在点鱼弹出的卡片底部（原本“更多”的位置），也出现在饲主主页的卡片上。在选定之前，它依然是长老鱼。</p>
+          </div>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/paragon-spin.webp" alt="三只贝壳：发光钓饵与大眼睛已打开，第三只仍在旋转" width="448" height="368" loading="lazy"><figcaption>三只贝壳会依次打开。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/paragon-try.webp" alt="三选一界面：大鱼正在试戴旗帜背鳍" width="448" height="368" loading="lazy"><figcaption>正在试戴旗帜背鳍。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/paragon-keep.webp" alt="二次确认弹窗：确定保留旗帜背鳍吗？按钮为再看看与长按确认，进度条正蓄力中" width="448" height="368" loading="lazy"><figcaption>因为一经选定便无法更改，系统会再次确认。按住“长按确认”时底部进度条会随之填满。</figcaption></figure>
+          </div>
+          <div>
+            <h3 class="sub notop">挑选进化部位</h3>
+            <p>三只合拢的贝壳会逐一开启。每只贝壳里，你的小鱼都会以眼花缭乱的速度飞快试戴各种部位，直到最终定格并亮出名称。轻触屏幕任意位置，可以提前打开下一只贝壳，或让正在飞转的贝壳立刻停下。</p>
+            <p>接着轻触任意部位来试戴，上方的大鱼会立刻换上它。再点别的部位对比看看，此时还没有最终敲定。</p>
+            <p>选好后轻触“就选它（KEEP THIS）”，鱼缸会再次确认：“确定保留旗帜背鳍吗？”。若确定保留，请按住“长按确认（HOLD）”半秒钟。手指按住期间，按钮底部的细长进度条会逐渐填满，填满即正式锁定。只轻点一下不会生效；点“再看看（NOT YET）”则会退回继续挑选。</p>
+            <p>点“稍后再说（LATER）”可以暂时离开页面，下次回来时，这三只已经打开的贝壳依然在原地等你。</p>
+            <p>三个都不满意？轻触“都不要（NONE）”。鱼缸会再次询问“这些都不要吗？”，同样按住“长按确认”半秒。这三个选项随之作废，小鱼需要再等待 4 到 72 小时（仅计鱼缸清醒时间），之后才会重新奉上三个新部位。等待期间不会冒星光，直到最后一个小时才再次闪耀。</p>
+            <h3 class="sub">会出现哪三种？</h3>
+            <p>三个候选部位虽是随机抽取，但与小鱼自身体型、鱼鳍、花纹和性格相契合的部位更容易现身。如果小鱼出生时父母中已有至臻鱼，那位家长的进化部位也常常会出现在首批三选一里；只要那位家长还在缸中，对应贝壳上还会画出两条小鱼并标注家长的名字。</p>
+          </div>
+        </div>
+        <p class="nb"><b>进化部位终身相伴。</b>一旦“长按确认”的进度条填满，就无法更换或摘下。每条小鱼一生只能进化一次，慢慢挑，别着急。</p>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== paragons, page 2 ===== -->
+      <section class="pg" aria-label="至臻鱼（续）">
+        <div class="bar dark center">至臻鱼（续）</div>
+        <div class="bar">全部 19 种进化部位</div>
+        <ul class="parts">
+          <li><img src="./assets/manual/paragon/paragon-glow-lure.png" alt="佩戴发光钓饵的长老鱼" width="324" height="210" loading="lazy"><b>发光钓饵</b>宛如深海鮟鱇。<span class="glow">暗处会发光</span></li>
+          <li><img src="./assets/manual/paragon/paragon-big-eyes.png" alt="拥有大眼睛的长老鱼" width="324" height="210" loading="lazy"><b>大眼睛</b>宛如龙睛金鱼。</li>
+          <li><img src="./assets/manual/paragon/paragon-armor.png" alt="身披鳞甲的长老鱼" width="324" height="210" loading="lazy"><b>鳞甲</b>宛如古代鲟鱼。</li>
+          <li class="q"><span class="qbox" aria-hidden="true">?</span>还有 16 种神秘部位，等你亲自发掘。</li>
+        </ul>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/paragon-card.webp" alt="至臻鱼卡片：至臻 - 旗帜背鳍，价值 100 沙币" width="448" height="368" loading="lazy"><figcaption>至臻鱼的专属卡片。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/paragon-story.webp" alt="小鱼档案中新增的“已进化：旗帜背鳍”一行" width="448" height="368" loading="lazy"><figcaption>在“更多”里查看它的成长档案。</figcaption></figure>
+          </div>
+          <div>
+            <h3 class="sub notop">进化之后</h3>
+            <p>卡片会宣告它“现已成为至臻鱼（IS NOW A PARAGON）”。从此它在饲主主页的卡片会标明“至臻”及进化部位的名称，在“更多”里的成长档案也会多出一行“已进化（EVOLVED）”。</p>
+            <p>至臻鱼身价倍增：出售可得 100 沙币；如果它的父母之一来自朋友的鱼缸，更可卖到 200 沙币。</p>
+            <p>无论是赠送给朋友，还是转移到你的其他鱼缸，它的进化部位都会一直保留。不过它只能赠送给固件版本在 0.4.3 或更新的鱼缸（参见<a href="#give">赠送小鱼</a>）；如果对方版本过旧，赠送页面会提示“对方鱼缸需要更新（THEIR TANK NEEDS AN UPDATE）”，但串门拜访依然不受影响。</p>
+            <p>有些部位在关灯后会散发微光，比如“发光钓饵”。黑暗中鱼身会暗下来，它的光芒却依旧明亮。</p>
+            <p class="nb"><b>不会直接遗传。</b>至臻鱼生下的鱼苗出生时并不带这个部位，必须自己长大后再去进化。不过家长的进化部位常常已悄悄存进它的三选一候选池里——这也是为什么这类鱼苗同样只能赠送给 0.4.3 或更新版本的鱼缸。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== caring ===== -->
+      <section class="pg" id="care" aria-labelledby="h-care">
+        <div class="hd">
+          <h2 id="h-care">日常照料</h2>
+          <p>三件小事：喂食、擦缸、剪草。就算偶尔忘了，也不会有小鱼饿死——但它们心里都记着呢。</p>
+        </div>
+        <div class="rw">
+          <figure class="fig"><img src="./assets/manual/tank-shop-v2.webp" alt="缸内种着皇冠草，缸壁趴着小蜗牛，水面上方浮起刚赚到的 +5 沙币提示" width="448" height="368" loading="lazy"><figcaption>水面浮起的 +5：看鱼时顺手赚到的沙币。</figcaption></figure>
+          <div>
+            <h3 class="sub notop">喂食</h3>
+            <p>轻触靠近水面的位置即可投喂。每亲手喂饱一条小鱼，你就能赚到 1 沙币（每五分钟计一次）。如果你没顾上喂，鱼缸会在小鱼实在饿极时自动落下一颗鱼粮，所以无人照看的鱼缸也会维持在半饱到微饿之间。如果你想每一顿都亲自喂，可以在设置中关闭“自动喂食（AUTO FEED）”。开灯状态下，如果一直让小鱼挨饿，它对你的信任度会慢慢降低。</p>
+            <p>鱼缸休眠好几个小时再醒来时，小鱼们早就饿坏了。它们会聚在你平时投喂的水面附近，鱼粮一落水就一拥而上。在它们讨食的时候，鱼缸不会自动投喂，把这第一顿美餐留给你来喂。</p>
+          </div>
+        </div>
+        <div class="rw">
+          <figure class="fig"><img src="./assets/manual/tank-snail-v2.webp" alt="小蜗牛正沿着水草前的缸底慢慢爬行" width="448" height="368" loading="lazy"><figcaption>缸壁干干净净时，小蜗牛会在缸底悠闲散步。</figcaption></figure>
+          <div>
+            <h3 class="sub notop">擦拭缸壁</h3>
+            <p>随着时间推移，缸壁会慢慢长出一层青苔，开灯时生长得更快。拿起海绵就能把青苔擦干净。商店里买来的小蜗牛也会自己帮忙舔食青苔，哪怕鱼缸正在休眠也不偷懒。注意：当缸壁青苔覆盖超过 15% 时，是不会有新鱼苗出生的。</p>
+            <h3 class="sub">修剪水草</h3>
+            <p>缸底的水草每一片都会独立生长，一直长到水面。用剪刀就能修剪它们。小鱼喜欢有地方躲藏，所以水草能安抚它们的情绪；只有当水草严重疯长、有两丛几乎顶到水面时，才会让小鱼感到压力。休眠期间水草长得最快。</p>
+          </div>
+        </div>
+        <p class="nb"><b>海绵和剪刀</b>就藏在小鱼卡片旁边。轻触任意一条小鱼即可找到，下一页会详细介绍用法。</p>
+        <p class="nb"><b>音效。</b>投喂、小鱼进食、鱼苗诞生、解锁徽章时，鱼缸都会发出清脆的小音效；插上充电线时也会响起提示音。当你把手指静止贴在缸壁上、有小鱼一路游到你指尖时，会响起一声轻柔的提示音，音高还能告诉你来的是谁：鱼苗音最高，幼鱼与成鱼依次变低，长老鱼最低沉；进食音效也遵循同样的规律。音量可在设置中用滑块调节，从“关闭（OFF）”到 100，选“关闭”即完全静音。</p>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== tools and the light ===== -->
+      <section class="pg" id="tools" aria-labelledby="h-tools">
+        <div class="hd">
+          <h2 id="h-tools">海绵、剪刀与灯光</h2>
+          <p>空手轻触可以喂鱼、呼唤它们游过来、或者开关灯光；要擦缸或剪草，得先拿起对应的工具。</p>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/tools-v4.webp" alt="小鱼卡片下方排列的工具图标" width="448" height="368" loading="lazy"><figcaption>小鱼卡片下方的工具栏。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/tool-done-v2.webp" alt="手持剪刀状态：鱼缸左上角出现“完成”标签" width="448" height="368" loading="lazy"><figcaption>手持剪刀中。点“完成”即可放下工具。</figcaption></figure>
+          </div>
+          <div>
+            <ul class="items">
+              <li><div class="art sm"><img src="./assets/manual/icons/tool_sponge.png" alt="" width="24" height="24"></div><div><h4>海绵</h4><p>拿起海绵后，滑动手指即可擦净缸壁上的青苔，不会碰伤水草。</p></div></li>
+              <li><div class="art sm"><img src="./assets/manual/icons/tool_scissors.png" alt="" width="24" height="24"></div><div><h4>剪刀</h4><p>拿起剪刀后，横向滑动即可修剪水草，从哪里起笔都可以，不会影响缸壁。</p></div></li>
+            </ul>
+            <p>轻触任意一条小鱼就能看到工具。每件工具都是卡片旁的一块小图标：在 1.8 寸标准版、2.06 寸手表版和 2.16 寸方屏版上位于卡片下方，在 1.75 寸圆屏挂件版上则位于卡片左侧。轻触图标即可拿起工具。空手在屏幕上滑动既不会擦缸也不会剪草，不用担心误剪水草。</p>
+            <p>手持工具期间，你的滑动操作只对当前工具生效——放下工具前，无法喂鱼、打开卡片、开关灯光或移动装饰。屏幕左上角会出现一个“完成（DONE）”按钮；当你擦到按钮附近时，它会自动避让，方便你把按钮后面的缸壁也擦干净。轻触“完成”即可放下工具；如果忘了收，两分钟后工具也会自动归位。</p>
+            <p class="nb"><b>另外两个工具图标。</b>解锁“定向繁育（SELECTIVE BREEDING）”后，“繁育（BREEDING）”工具会和海绵、剪刀排在一起（参见<a href="#family">繁育鱼群家族</a>）。当两台鱼缸处于联机状态时，最末尾还会出现一个“赠送（GIVE）”图标（参见<a href="#give">赠送小鱼</a>）。</p>
+          </div>
+        </div>
+        <div class="bar dark">灯光</div>
+        <div class="cols">
+          <div>
+            <p>快速双击缸壁可以关闭或打开鱼缸灯光。关灯变暗后，小鱼会安静休息，画面色彩也会随之调暗。每台鱼缸第一次这样关灯时，会弹出一条简短的“关灯（LIGHTS OUT）”提示，说明当前状态及重新开灯的方法，之后不再重复打扰。</p>
+            <p>关灯后的鱼缸会把好消息先替你收好：新徽章、小鱼长大、或等着起名的新鱼苗，都会留到重新开灯后再通知你；就算中途进入休眠，这些消息也会妥善保存。不过低电量警告在暗处依然会及时弹出。</p>
+          </div>
+          <div>
+            <p>你也可以让鱼缸自己关灯。在设置里，把“关灯（LIGHTS OUT）”一项从“双击（DOUBLE-TAP）”改为定时（5 秒至 30 分钟可选）。鱼缸能感知你是否拿起或触碰了它，只要静置达到设定时间，就会自动熄灯。这样放在桌上的鱼缸就会在暗处安静歇息，等你拿起时再亮起。即使设了定时，亮屏时快速双击依然可以立刻关灯，放下鱼缸后它会一直保持熄灯，直到你再次触碰屏幕或拿起它。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== family ===== -->
+      <section class="pg" id="family" aria-labelledby="h-family">
+        <div class="hd">
+          <h2 id="h-family">繁育鱼群家族</h2>
+          <p>细心照料一对小鱼，鱼缸里就会陆续迎来新成员，一次一条，最多可养到五条。</p>
+        </div>
+        <div class="rw">
+          <figure class="fig"><img src="./assets/manual/milestones-fry-v3.webp" alt="饲主主页上的“新鱼苗”一行：展示各项条件徽章及填充进度条" width="448" height="368" loading="lazy"><figcaption>“新鱼苗”一行：迎来下一位新成员所需的条件。</figcaption></figure>
+          <div>
+            <h3 class="sub notop">新鱼苗的诞生条件</h3>
+            <p>只有满足特定条件，新鱼苗才会降临。饲主主页的“新鱼苗（NEW FRY）”一行把这些条件逐一列成徽章：达成即点亮，尚未达成则会在下方显示一条不断增长的进度条。这一行与鱼缸内部判定诞生的规则完全一致，绝不会有偏差。</p>
+            <p>缸里只有两条鱼时，需要它们信任你、喂够一定顿数，并且有小鱼曾主动游到你静止的手指旁。往后每添一条新鱼苗，都需要最年幼的小鱼先长大，而且所需喂食顿数也会逐次增加。此外，每次繁育都要求缸壁保持洁净，且至少有一丛水草长得足够高，能藏得住鱼苗。轻触任意徽章可查看具体含义与当前进度，点“怎么做？（HOW?）”还能看小贴士。</p>
+            <p class="nb"><b>快要喜添新丁时，鱼缸会给你暗号。</b>最信任你的两条成鱼会潜入水草间，贴着草丛低低盘旋。</p>
+          </div>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/birth-born.webp" alt="新鱼苗诞生！提示圆环圈出了刚出场的小家伙" width="448" height="368" loading="lazy"><figcaption>新鱼苗诞生啦！</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/birth-family-v3.webp" alt="0.4 版本的家族遗传页" width="448" height="368" loading="lazy"><figcaption>看看每个特征都遗传自谁。</figcaption></figure>
+          </div>
+          <div>
+            <h3 class="sub notop">新生命降临</h3>
+            <p>所有条件齐备后，不出半分钟，这对小鱼就会双双潜入水草间求偶共舞。翩跹几秒后，一条鱼苗便在它们之间悄然现身。如果在此之前你先让鱼缸休眠了，等下次唤醒时，鱼苗也已经在缸里等着你了。</p>
+            <p>鱼缸会暂停片刻向你隆重介绍它：一道圆环圈出新来的小家伙，并报出它父母的名字。如果鱼苗带有父母双方都没展现过的新特征，还会多出一行提示，比如“全新特征：飘逸纱鳍（SOMETHING NEW: VEIL FINS）”。随后弹出字母滚轮，由你为它取名。</p>
+            <p>家族遗传页会并排展示鱼苗现在的模样与它长大后的样子，并标出每个特征的出处：体型、鱼鳍、花纹和配色下方都会写明“来自（FROM）”哪位家长。带星号表示来自该家长的隐性特征；“全新！（NEW!）”表示父母双方都没展现过这一特征。最后一页“它的天性（ITS NATURE）”用两条刻度条展示它的胆量与社交性，并在条上同时标出父母的位置：第一位家长的标记在条上方、箭头朝下；另一位在条下方、箭头朝上。两位家长名字前也印着相同的方向箭头，无需分辨颜色就能一目了然。</p>
+            <p>在你不在时出生的鱼苗也会乖乖等你。欢迎仪式会随存档一起保留，直到你亲自完成迎接。</p>
+          </div>
+        </div>
+        <div class="bar purple">定向繁育</div>
+        <div class="cols">
+          <div>
+            <p>大多数时候，由鱼缸自己挑选父母；而“定向繁育（SELECTIVE BREEDING）”能让你亲自指定配对。它位于商店“小生物（CRITTERS）”分类的最后一行，售价 1000 沙币。一次解锁，同一块主板上的所有鱼缸通用。</p>
+            <p>解锁后，海绵和剪刀旁边会多出一个“繁育（BREEDING）”工具。拿起它并依次轻触缸里的两条自家小鱼，第一条鱼身上会出现白色双环标记，接着弹出配对卡片。轻触“配对（PAIR THEM）”支付 50 沙币，或点“取消（CANCEL）”。选定后，这一对就是下一条鱼苗的父母，其他诞生条件照旧不变。</p>
+          </div>
+          <div>
+            <p>你可以挑选缸里任意两条自家小鱼，但必须等双方都长成成鱼，鱼苗才会诞生。如果其中一条还在成长中，或者正去隔壁鱼缸串门，这对组合就会先等着，“新鱼苗”卡片上会显示“正在等待（WAITING FOR）”及那条鱼的名字。期间不会有别的小鱼顶替，你的小鱼也不会和串门访客求偶。</p>
+            <p>改变主意了？再次拿起繁育工具并轻触“取消配对（UNPAIR）”，即可全额退还 50 沙币。如果配对的其中一条被出售、赠送或移去了别的鱼缸，这 50 沙币同样会自动退回。等它们的鱼苗出生后，你就可以重新挑选下一对啦。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== the keeper page ===== -->
+      <section class="pg" id="keeper" aria-labelledby="h-keeper">
+        <div class="hd">
+          <h2 id="h-keeper">饲主主页</h2>
+          <p>轻触一条小鱼，再轻触它的卡片，即可打开饲主主页。这里汇聚了整个鱼群家族的全部信息，也是通往设置与商店的入口。</p>
+        </div>
+        <div class="rw wide">
+          <figure class="fig"><img src="./assets/manual/milestones-v4.webp" alt="0.4 版本的饲主主页" width="448" height="368" loading="lazy"><figcaption>每条鱼各占一行，下方是“鱼缸（TANK）”徽章行，底部排列着五个功能按钮。</figcaption></figure>
+          <div>
+            <dl class="plates">
+              <dt>小鱼行</dt><dd>显示按真实比例绘制的小鱼肖像、名字、表示成长进度的色带，以及它达成各项“第一次”赢得的徽章。尚未解锁的徽章呈素灰色轮廓；自你上次查看以来新获得的徽章，外圈会带有一道光环。</dd>
+              <dt>鱼缸行</dt><dd>这里的徽章记录着你和整个鱼缸共同达成的里程碑。如果一行排满了，轻触箭头或滑动屏幕即可翻看下一页。</dd>
+              <dt>轻触徽章</dt><dd>弹出小面板介绍该徽章的达成条件。点面板顶角的左右箭头可以依次浏览其他徽章，无需反复关闭。</dd>
+              <dt>轻触鱼数统计</dt><dd>点一下鱼缸的小鱼总数，就能看到每条小鱼按自身配色排成一列，还没住满的位置则显示为空白轮廓。</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/fish-card-v5.webp" alt="饲主主页中打开的小鱼卡片" width="448" height="368" loading="lazy"><figcaption>轻触名字即可打开该小鱼的卡片。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/tank-tally-v3.webp" alt="鱼群一览：每条小鱼各展本色" width="448" height="368" loading="lazy"><figcaption>鱼群全家福一览。</figcaption></figure>
+          </div>
+          <div>
+            <h3 class="sub notop">改名或出售小鱼</h3>
+            <p>在饲主主页轻触小鱼的名字即可打开它的卡片，底部排着一排图标按钮。铅笔图标是“改名（RENAME）”，可重新打开字母滚轮。沙币图标是“出售（SELL）”：第一次轻触会让按钮变成“确定？（OK?）”，卡片同时提示“再次轻触以出售（TAP AGAIN TO SELL）”；再点一次就能把小鱼换成沙币。鱼龄越大身价越高，如果鱼苗的父母之一来自朋友的鱼缸，售价还会翻倍。</p>
+            <dl class="st green"><dt>鱼苗</dt><dd>5</dd></dl>
+            <dl class="st green"><dt>幼鱼</dt><dd>15</dd></dl>
+            <dl class="st green"><dt>成鱼</dt><dd>30</dd></dl>
+            <dl class="st green"><dt>长老鱼</dt><dd>60</dd></dl>
+            <dl class="st green"><dt>至臻鱼</dt><dd>100</dd></dl>
+            <p>两台鱼缸联机时，卡片上还会多出一个“赠送（GIVE）”按钮（参见<a href="#give">赠送小鱼</a>）。拥有第二个鱼缸后，还会出现一个便携鱼碗图标，用于把小鱼移到别的鱼缸（参见<a href="#tanks">我的鱼缸</a>）。正在隔壁鱼缸串门的小鱼无法出售，它的卡片会显示“正在隔壁串门（VISITING NEXT DOOR）”。</p>
+            <h3 class="sub">了解更多关于它</h3>
+            <p>最后一个图标（下方带横线的小鱼）是“更多（MORE）”，可以翻看关于它的三页档案。第一页是成长故事：包括鱼龄（AGE）、来源（FROM）、父母（PARENTS）、进食总次数（MEALS）及你亲手喂了多少顿、体长（SIZE，单位英寸），以及用五颗心表示的信任度（TRUST）。后面两页则是家族遗传页与“它的天性”，和当初欢迎它诞生时看到的两页完全一样。开局的两条创始鱼会标明“创始鱼（STARTER FISH）”。点“下一步（NEXT）”翻页，点“完成（DONE）”返回卡片。</p>
+            <p class="nb"><b>每个鱼缸至少保留两条鱼，</b>所以最后两条无法出售。每出售一条鱼后，需再喂满十二顿，才会迎来下一条新鱼苗。第一次出售小鱼后，商店里也会开始上架鱼苗。</p>
+          </div>
+        </div>
+        <div class="bar blue">底部导航栏</div>
+        <ul class="items">
+          <li><div class="art sm"><img src="./assets/manual/icons/foot_sand_dollar.png" alt="" width="34" height="34"></div><div><h4>商店升级</h4><p>打开商店，顶部会显示你当前的沙币余额。</p></div></li>
+          <li><div class="art sm"><img src="./assets/manual/icons/foot_settings.png" alt="" width="36" height="36"></div><div><h4>设置</h4><p>调节亮度、音量、灯光、画质、联机（LINK）与系统更新。</p></div></li>
+          <li><div class="art sm"><img src="./assets/manual/icons/foot_my_tanks.png" alt="" width="36" height="36"></div><div><h4>我的鱼缸</h4><p>查看置物架上的所有鱼缸，效果等同于连按两次 <kbd>BOOT</kbd> 键。</p></div></li>
+          <li><div class="art sm"><img src="./assets/manual/icons/foot_passport.png" alt="" width="36" height="36"></div><div><h4>访客</h4><p>你的访客图鉴：收藏着所有来串过门的邻居小鱼。</p></div></li>
+          <li><div class="art sm"><img src="./assets/manual/icons/foot_close.png" alt="" width="36" height="36"></div><div><h4>关闭</h4><p>返回鱼缸画面。</p></div></li>
+        </ul>
+        <p>从这些按钮打开的页面，关闭后都会回到饲主主页，而不是直接退回鱼缸。</p>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== badges ===== -->
+      <section class="pg" id="badges" aria-labelledby="h-badges">
+        <div class="hd">
+          <h2 id="h-badges">徽章</h2>
+          <p>记录每一个“第一次”的小巧像素风徽章。每条小鱼都会赢得属于自己的徽章，而鱼缸则会珍藏大家共同达成的里程碑。</p>
+        </div>
+        <div class="bar blue">每条小鱼</div>
+        <ul class="badges">
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_meal.png" alt="" width="32" height="32"></div><div><b>第一口亲手投喂</b>吃下了你投喂的第一颗鱼粮。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_hold_approach.png" alt="" width="32" height="32"></div><div><b>初次贴近指尖</b>当你把手指轻贴在缸壁上时，它主动游了过来。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_bubbles.png" alt="" width="32" height="32"></div><div><b>初次玩气泡</b>游进了升腾的气泡柱里嬉戏。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_follow.png" alt="" width="32" height="32"></div><div><b>初次结伴跟随</b>跟在同伴身后一起游动。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_dart.png" alt="" width="32" height="32"></div><div><b>初次冲刺嬉戏</b>兴起时像箭一样冲刺掠过鱼缸。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_seagrass.png" alt="" width="32" height="32"></div><div><b>初次栖息水草</b>安稳地落进水草丛中休息。</div></li>
+        </ul>
+        <div class="bar">整个鱼缸</div>
+        <ul class="badges">
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_feeding.png" alt="" width="32" height="32"></div><div><b>初次喂食</b>为鱼群投下第一顿美餐。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_trimming.png" alt="" width="32" height="32"></div><div><b>初次修剪水草</b>第一次动手修剪过长的水草。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_glass_cleaning.png" alt="" width="32" height="32"></div><div><b>初次擦拭缸壁</b>擦掉了缸壁上的第一块青苔。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_quiet_night.png" alt="" width="32" height="32"></div><div><b>初次安睡整夜</b>鱼缸连续安稳休眠满六小时。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_play_session.png" alt="" width="32" height="32"></div><div><b>初次群游嬉戏</b>鱼群一起欢快地玩耍起来。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_tank_changed_someone.png" alt="" width="32" height="32"></div><div><b>水土养出新性格</b>某条小鱼的性格在缸中悄然发生了变化。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_reef.png" alt="" width="32" height="32"></div><div><b>初次造访礁石群</b>购入礁石群后，小鱼们游去一探究竟。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_full_school.png" alt="" width="32" height="32"></div><div><b>十只樱花虾满员</b>樱花虾群完全繁衍壮大至十只。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_mutation.png" alt="" width="32" height="32"></div><div><b>初次基因突变</b>诞生了一条带有双亲均未显现特征的鱼苗。当鱼缸成长到三条鱼时，这枚徽章便会显现。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_first_sale.png" alt="" width="32" height="32"></div><div><b>初次出售小鱼</b>完成你的第一笔小鱼交易，同时在商店解锁鱼苗货架。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_seahorse_fed.png" alt="" width="32" height="32"></div><div><b>初次喂食海马</b>海马在栖息处一口啄下了飘过的鱼粮。</div></li>
+          <li><div class="tile"><img src="./assets/manual/icons/ms_crab_find.png" alt="" width="32" height="32"></div><div><b>初次挖出沙币</b>轻触草莓蟹，收下了它挖出的第一枚沙币。此后每次挖出的收益都会翻倍。</div></li>
+        </ul>
+        <p class="nb" style="margin-top:18px"><b>还有鱼群大家庭的成长。</b>当你的鱼缸分别壮大到三条、四条、五条鱼时，还会弹出专属纪念卡片。</p>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== sand dollars ===== -->
+      <section class="pg" id="sand" aria-labelledby="h-sand">
+        <div class="hd">
+          <h2 id="h-sand">赚取沙币</h2>
+          <p>用心照料鱼缸即可赚取沙币，再去商店里尽情选购。</p>
+        </div>
+        <div class="rw">
+          <figure class="fig"><img src="./assets/manual/shop-v3.webp" alt="商店界面：顶部显示沙币余额，每行对应一件物品及其价格与解锁按钮" width="448" height="368" loading="lazy"><figcaption>商店界面。轻触 ? 可查看所有赚取沙币的途径。</figcaption></figure>
+          <div>
+            <p>沙币是鱼缸里的通用货币。只要日常照料好你的小鱼——投喂鱼粮、擦净缸壁、修剪水草、陪伴它们成长——就能不断收获沙币。每次入账时，水面上都会飘起一枚小小的 <b>+1</b>（或更高数值）提示。</p>
+            <p>你可以在商店里用沙币购买水草、小生物与装饰品。进入商店的方法是：轻触任意一条小鱼打开它的信息卡，再轻触卡片进入饲主主页，最后轻触底部的沙币图标即可。你的当前余额会显示在商店顶部。</p>
+            <p>你完全不必勉强消费，不花一分沙币鱼缸也能照常运转。沙币无法用真实货币购买，唯一的获取方式就是好好照顾这方鱼缸。</p>
+          </div>
+        </div>
+        <div class="bar">如何赚取</div>
+        <div class="cols">
+          <div>
+            <h4 class="tag">日常照料</h4>
+            <dl class="st"><dt>亲手喂食一条小鱼</dt><dd>+1</dd></dl>
+            <p class="small-print" style="margin-top:4px">每条小鱼每五分钟结算一次。满缸五条鱼吃一顿，比一对小鱼赚得更多。</p>
+            <dl class="st"><dt>海马啄食一颗鱼粮</dt><dd>+10</dd></dl>
+            <dl class="st"><dt>草莓蟹挖出一枚沙币</dt><dd>+10</dd></dl>
+            <p class="small-print" style="margin-top:4px">海马每十分钟触发一次。草莓蟹第一次挖出奖励 10 沙币，之后每次 20 沙币——记得趁它高举沙币时轻触它领取。</p>
+            <dl class="st"><dt>累计擦除 100 块青苔</dt><dd>+25</dd></dl>
+            <dl class="st"><dt>累计修剪 250 厘米水草</dt><dd>+25</dd></dl>
+            <p class="small-print" style="margin-top:8px">这些日常打理会持续累计，并反复发放奖励。</p>
+          </div>
+          <div>
+            <h4 class="tag">鱼群成长</h4>
+            <dl class="st"><dt>小鱼成长为幼鱼</dt><dd>+5</dd></dl>
+            <dl class="st"><dt>小鱼成长为成鱼</dt><dd>+10</dd></dl>
+            <dl class="st"><dt>小鱼成长为长老鱼</dt><dd>+25</dd></dl>
+            <dl class="st"><dt>诞生一条新鱼苗</dt><dd>+20</dd></dl>
+            <dl class="st"><dt>小鱼对你完全信任</dt><dd>+15</dd></dl>
+          </div>
+        </div>
+        <div class="bar purple">出售回血</div>
+        <p>出售小鱼可按生命阶段获得 5、15、30 或 60 沙币；若已进化为至臻鱼，则可卖出 100 沙币（详见<a href="#keeper">饲主主页</a>）；而两台鱼缸联机繁育出的鱼苗身价翻倍。赠送给朋友的小鱼不会产生收益。装饰品可以按原价的 20% 卖回商店，随后以原价重新上架。小蜗牛和樱花虾无法单独出售，但如果你在「我的鱼缸」中移除它们所在的整个鱼缸，系统会按买入价的五分之一返还沙币（详见「我的鱼缸」）。</p>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== the shop, page 1 ===== -->
+      <section class="pg" id="shop" aria-labelledby="h-shop">
+        <div class="hd">
+          <h2 id="h-shop">商店</h2>
+          <p>内含十二件常驻与限定商品，以及出售首条小鱼后解锁的鱼苗货架、「选育繁殖」（详见<a href="#family">繁育大家庭</a>）、「鱼类实验室」（详见<a href="#lab">鱼类实验室</a>）和十款鱼缸背景。底部的方块按钮可在「装饰」、「小生物」与「背景」分类间切换。轻触 ? 查看全部赚取沙币的途径，轻触 X 关闭商店。节日树在十二月期间上架；十月限定的南瓜灯现已下架，但如果你此前已经买过，它会永久归你所有。凡是可移动的装饰品都能收纳到置物架上，小生物也不例外（详见<a href="#placing">摆放与售回</a>）。缸内万物均由系统实时绘制，自带左上方打光与水体着色，看起来就像真的置身水底一样。</p>
+        </div>
+        <ul class="items">
+          <li><div class="art"><img src="./assets/manual/icons/shop_plant.png" alt="" width="32" height="32"></div><div><h4>皇冠草 <span class="tag-price">40</span></h4><p>第四片水草造景，宽大直立的叶片扎根在开阔的缸底，为小鱼和小生物提供更多藏身之处。和普通水草一样，它需要修剪、会自然生长，也能安抚小鱼的情绪。你可以把它放在水草的前景或后景（在它的设置页中选择），而小鱼会自己决定是从它前面、后面还是叶片间穿梭游过。</p></div></li>
+          <li><div class="art"><img src="./assets/manual/icons/shop_snail.png" alt="" width="32" height="32"></div><div><h4>小蜗牛 <span class="tag-price">80</span></h4><p>自动舔食缸壁上的青苔，即使鱼缸休眠时也会默默干活。它会贴着玻璃一路向前爬行，没有青苔可吃时就在缸底漫步。无需手动摆放，哪里有青苔它就会去哪里。轻触它即可查看它一共清理了多少青苔。</p></div></li>
+          <li><div class="art"><img src="./assets/manual/icons/shop_coral.png" alt="" width="32" height="32"></div><div><h4>珊瑚 <span class="tag-price">100</span></h4><p>分枝礁石珊瑚，提供八种色板供你挑选。刚买回时是一株幼小的扇形珊瑚，无论唤醒还是休眠，都会持续生长约十七天，直到舒展成完整的珊瑚扇。随后顶端会萌发出九根纤细的触手冠，随水流轻轻摇曳。可摆放在水草的「后景」或「前景」。</p></div></li>
+          <li><div class="art"><img src="./assets/manual/icons/shop_urchin.png" alt="" width="32" height="32"></div><div><h4>海胆 <span class="tag-price">120</span></h4><p>栖息在沙底，一点点啃食过长的水草，即使鱼缸休眠时也不停歇。它从不会把水草啃秃，也不会去碰皇冠草，因此依然留给你亲手修剪的乐趣。轻触它即可查看它吃掉了多少水草。</p></div></li>
+        </ul>
+        <div class="cols" style="margin-top:14px">
+          <figure class="fig"><img src="./assets/manual/coral-v2.webp" alt="完全长成、顶端生出触手冠的珊瑚" width="448" height="368" loading="lazy"><figcaption>完全长成并生出触手冠的珊瑚。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/urchin-v2.webp" alt="趴在水草旁沙地上的海胆" width="448" height="368" loading="lazy"><figcaption>水草旁沙地上的海胆。</figcaption></figure>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== the shop, page 2 ===== -->
+      <section class="pg" aria-label="商店（续）">
+        <div class="bar dark center">商店（续）</div>
+        <ul class="items">
+          <li><div class="art"><img src="./assets/manual/icons/shop_castle_1.png" alt="" width="32" height="32"></div><div><h4>城堡 <span class="tag-price">100</span></h4><p>一座可分三阶段扩建的城堡。初始形态（100 沙币）是一座石拱门，两侧各立一座小塔楼，门后藏着一处洞穴，青苔从碎石底座向上蔓延。在商店城堡栏轻触「升级」即可继续加建。第 2 阶段（150 沙币）会添上一座高耸的尖顶塔、后方一座更高的主塔以及灯光：关灯后窗棂会透出暖光，洞穴里也会亮起一盏小灯。第 3 阶段（300 沙币）则会再添两座外侧塔楼，并在石门两侧点起火把。名称后面的三个小方块会随升级进度逐一填满。</p><p>把它摆在水草的「前景」时，小鱼会穿过石拱门，经过门柱时身形若隐若现——它们全是偶然钻进去的，这正是乐趣所在。洞穴配有实心背墙，不会透出城堡后方的景物。选择「后景」则会把它退回水草丛中。如果在 0.4.3 版本前就买过城堡，你现在会自动拥有初始形态，两段升级都在商店里等着你。</p></div></li>
+          <li><div class="art"><img src="./assets/manual/icons/shop_shrimp.png" alt="" width="32" height="32"></div><div><h4>樱花虾 <span class="tag-price">180</span></h4><p>四只樱花虾结伴而来，组成鱼缸的清洁小队：凡是沉落到水草顶端以下的残饵都归它们享用，除非被草莓蟹赶走。每吃掉十颗鱼粮，就会繁衍出一只新虾，最多可达十只。如果缸壁超过一半布满青苔，它们就会罢工拒食，直到你把玻璃擦干净。轻触它们可查看信息卡。位于「小生物」第一页。</p></div></li>
+          <li><div class="art"><img src="./assets/manual/icons/ms_first_sale.png" alt="" width="32" height="32"></div><div><h4>鱼苗 <span class="tag-price">200</span></h4><p>完成首次小鱼出售后，「鱼苗」就会出现在「小生物」分类的第一行。每次上架三条鱼苗，三种体型各一条，各自拥有独特配色。货架上展示的是它们成年后的模样，下方标有体型名称，而具体的鱼鳍和花纹则留作惊喜。挑中后轻触「购买」，小鱼苗便会从水面游入，鱼缸会像迎接新生鱼一样为你弹出起名界面。买走一条后货架会留出空位；只要鱼缸还有空位且沙币足够，你可以一次买多条。无论唤醒还是休眠，每隔 24 小时都会刷新三批新鱼苗。</p></div></li>
+          <li><div class="art"><img src="./assets/manual/icons/shop_cluster.png" alt="" width="32" height="32"></div><div><h4>礁石群 <span class="tag-price">240</span></h4><p>筑在乱石堆上的整片成熟礁石造景：包含一株分枝珊瑚、四根管状海绵、一块脑珊瑚和绿藻，占地约是普通珊瑚的两倍。买回时就颇具规模，随后两周内会逐渐丰满，再过两周陆续绽放，最多长出四十八根随波摇曳的触手。提供三种外观风格：「礁岩」、「泻湖」与「暮色」。小鱼们会主动游过去探访。位于「装饰」第一页。</p></div></li>
+        </ul>
+        <div class="cols3" style="margin-top:14px">
+          <figure class="fig"><img src="./assets/manual/castle-v2.webp" alt="摆在水草前景的第 3 阶段城堡，小鱼正游过洞穴门前" width="448" height="368" loading="lazy"><figcaption>第 3 阶段的城堡。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/shrimp.webp" alt="顺着水草丛向上攀爬的樱花虾群" width="448" height="368" loading="lazy"><figcaption>顺着水草攀爬的樱花虾。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/cluster.webp" alt="完全绽放的礁石群" width="448" height="368" loading="lazy"><figcaption>完全绽放的礁石群。</figcaption></figure>
+        </div>
+        <figure class="fig wide-pic pix" style="margin-top:14px"><img src="./assets/manual/castle-stages.webp" alt="城堡三个阶段并排展示，每座洞穴里都趴着草莓蟹：初始形态、带两座高塔的第 2 阶段、再添两座塔楼与火把的第 3 阶段" width="1232" height="400" loading="lazy"><figcaption>初始形态、第 2 阶段与第 3 阶段。</figcaption></figure>
+        <div class="cols3" style="margin-top:14px">
+          <figure class="fig"><img src="./assets/manual/castle-shop-row.webp" alt="商店里的城堡栏：三个方块已填满一格，显示 150 与升级按钮" width="448" height="368" loading="lazy"><figcaption>拥有初始形态后，商店栏会提供下一阶段升级。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/castle-upgrade.webp" alt="升级弹窗：更高的塔楼，关灯后灯光会发光，价格 150，升级按钮" width="448" height="368" loading="lazy"><figcaption>轻触「升级」弹出此窗口，城堡会留在原位扩建。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/castle-night.webp" alt="关灯后的第 3 阶段城堡：亮起的窗户、洞穴小灯与两支门前火把" width="448" height="368" loading="lazy"><figcaption>关灯后的第 3 阶段城堡。</figcaption></figure>
+        </div>
+        <div class="cols" style="margin-top:14px">
+          <figure class="fig"><img src="./assets/manual/shop-fry-v3.webp" alt="鱼苗货架上陈列着三种体型的待售鱼苗" width="448" height="368" loading="lazy"><figcaption>三条待售鱼苗，三种体型各一条。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/fry-from-shop.webp" alt="从商店买回的新鱼苗带着光环从水面游入" width="448" height="368" loading="lazy"><figcaption>从商店购入的鱼苗正从水面游入。</figcaption></figure>
+        </div>
+        <p class="nb"><b>夜班小帮手。</b>鱼缸休眠时，小蜗牛和海胆依然坚守岗位；平时唤醒状态下，海胆也会帮着控制水草高度。养了小蜗牛的鱼缸，睡醒后缸壁青苔大概能少一半；养了海胆的鱼缸，水草几乎不会疯长。哪怕外出休眠一周，回来时缸壁依然清透可见。小帮手能让长时间休眠轻松不少，但它们绝不会替你包办所有家务。</p>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== the shop, page 3 ===== -->
+      <section class="pg" aria-label="商店（续）">
+        <div class="bar dark center">商店（续）</div>
+        <ul class="items">
+          <li><div class="art"><img src="./assets/manual/icons/shop_seahorse.png" alt="" width="32" height="32"></div><div><h4>海马 <span class="tag-price">220</span></h4><p>性情温顺的亲人小家伙。它会用尾巴卷住一片水草或节日树顶端栖息，每隔几分钟挪一次窝；水草剪得很短时，它就会改去攀附珊瑚枝或城堡塔尖。把手指静静贴在玻璃上，它会游过来轻靠在你的指尖边缘。只要它正勾着你的手指，附近小鱼对你的信任度提升速度就会翻倍。如果有鱼粮恰好飘到它嘴边，它会一口啄下（但从不主动追食），每十分钟的第一口就能为你赚取 10 沙币。轻触它打开信息卡，可以看到它陪伴了你多少天、「停靠次数」（来贴近你手指的次数）、传递出去的信任度，以及啄食的鱼粮数量。位于「小生物」第一页（出售过小鱼后移至第二页）。</p></div></li>
+          <li><div class="art"><img src="./assets/manual/icons/shop_crab.png" alt="" width="32" height="32"></div><div><h4>草莓蟹 <span class="tag-price">140</span></h4><p>一只背着白色斑点的红色小螃蟹，常年在沙底活动。它会溜达、刨沙、捡食落到缸底的鱼粮，喜欢钻进城堡洞穴或火山石洞里打盹，关灯后更是活跃。它会把樱花虾从自己看上的鱼粮旁赶走，吃满三颗就会饱上一阵子。遇到身旁或头顶游过的小鱼，它会高举双螯示威；面对小蜗牛也寸步不让。轻触它查看信息卡；快速连点它三下，它会吓得一溜烟躲起来，过一会儿再慢慢探出身子。</p><p>时不时地，它刨沙时会挖出一枚沙币——这只会在开灯且你正在操作鱼缸时发生。草莓蟹会用两只大螯高高举起沙币保持三分钟，并发出提示音招呼你。轻触草莓蟹即可收下。</p></div></li>
+          <li><div class="art"><img src="./assets/manual/icons/shop_volcano.png" alt="" width="32" height="32"></div><div><h4>气泡火山 <span class="tag-price">190</span></h4><p>一座宽度堪比城堡的岩石熔岩锥体，顶部有一池微微呼吸起伏的岩浆，火山口源源不断升起气泡柱，山脚下还藏着一处洞穴。关灯后，岩浆和气泡依然会在水体与沙地上投下柔和的微光。草莓蟹很喜欢躲进山脚的洞穴里。可摆放在水草的「后景」或「前景」。</p></div></li>
+          <li><div class="art"><img src="./assets/manual/icons/shop_pumpkin.png" alt="" width="32" height="32"></div><div><h4>南瓜灯 <span class="tag-price">75</span></h4><p>十月限定的雕花南瓜，肚子里点着一根蜡烛。白天它顶着一张透光的笑脸稳稳坐在沙地上；双击缸壁关灯后，烛光便会照亮周围的水体、沙地、水草以及游近的生物。摆在它前方的水草、皇冠草、珊瑚和城堡会在暖光映衬下化作剪影，并在沙地上投下阴影——如果城堡挡在它前面，还会遮住它的光线。它在十月期间限时上架，并于 0.4 版本发布时下架；如果你此前买过，它会永久留存。可摆放在水草的「后景」或「前景」。</p></div></li>
+          <li><div class="art"><img src="./assets/manual/icons/shop_tree.png" alt="" width="32" height="32"></div><div><h4>节日树 <span class="tag-price">75</span></h4><p>栽在陶盆里的一棵圆滚滚的小冷杉，树顶缀着金色星星，枝头挂着六颗圆灯。彩灯各自按舒缓的节奏闪烁，顶端的星星也时不时眨一下眼。关灯后彩灯绽放微光，像南瓜灯一样照亮四周的水体、沙地与邻近造景，游近的小鱼或小生物也会沾染上一抹光彩。海马还能卷在金星底座旁，宛如一尊活生生的树顶挂饰。节日树在十二月期间上架，买下后永久保留。可摆放在水草的「后景」或「前景」。</p></div></li>
+        </ul>
+        <div class="cols" style="margin-top:14px">
+          <figure class="fig"><img src="./assets/manual/seahorse-v2.webp" alt="栖息在城堡塔尖上的海马，尾巴紧紧卷住塔顶" width="480" height="384" loading="lazy" style="image-rendering:pixelated"><figcaption>城堡塔尖上的海马特写。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/pumpkin-night-v2.webp" alt="关灯后的南瓜灯：暖光洒满水体和沙地，前方的水草呈现深色剪影" width="448" height="368" loading="lazy"><figcaption>关灯后的南瓜灯。</figcaption></figure>
+        </div>
+        <div class="cols" style="margin-top:14px">
+          <figure class="fig"><img src="./assets/manual/castle-lantern-night.webp" alt="关灯后摆在城堡后方的南瓜灯：城堡在暖光前化作深色剪影" width="448" height="368" loading="lazy"><figcaption>放在城堡后方：石墙会遮挡它的光线。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/stack-v2.webp" alt="叠放在同一位置的南瓜灯、皇冠草与前景处的珊瑚" width="448" height="368" loading="lazy"><figcaption>错落叠放：南瓜灯、皇冠草与最前方的珊瑚。</figcaption></figure>
+        </div>
+        <div class="cols" style="margin-top:14px">
+          <figure class="fig"><img src="./assets/manual/crab-v2.webp" alt="在两支火把之间的城堡洞穴里歇息的草莓蟹特写" width="480" height="384" loading="lazy" style="image-rendering:pixelated"><figcaption>城堡洞穴里的草莓蟹特写。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/volcano-night-v2.webp" alt="关灯后的气泡火山：岩浆与气泡在水体和沙地上泛出微光" width="448" height="368" loading="lazy"><figcaption>关灯后的气泡火山。</figcaption></figure>
+        </div>
+        <div class="cols" style="margin-top:14px">
+          <figure class="fig"><img src="./assets/manual/tree-night.webp" alt="关灯后城堡旁的节日树：彩灯闪烁，城堡亮起窗户与门前火把，海马栖息在树顶金星旁" width="448" height="368" loading="lazy"><figcaption>关灯后城堡旁的节日树。</figcaption></figure>
+        </div>
+        <div class="bar">鱼缸背景</div>
+        <p>十款背景可随心切换水后的远景风光：「亚特兰蒂斯」、「海藻森林」、「暮色深海」、「浅海泻湖」、「岩石山脊」、「礁岩峭壁」、「海底石窟」，以及三款全新背景：「海底沉船」、「熔岩热泉」与「红树林」。每款售价 100 沙币。初始默认的「澄澈水域」永远免费。轻触某款背景，再点「解锁」即可购入并立即应用；已拥有的背景可轻触「使用」免费切换。关闭商店后，鱼缸便会换上新景。背景归属于购买它时的当前鱼缸；若你在「我的鱼缸」中移除该鱼缸，系统会返还其所有背景花费的五分之一。</p>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== the octopus (0.4.3) ===== -->
+      <section class="pg" id="octopus" aria-labelledby="h-octopus">
+        <div class="hd">
+          <h2 id="h-octopus">章鱼</h2>
+          <p>从小在你的鱼缸里慢慢长大的商店小生物。位于「小生物」分类中草莓蟹的下一行，售价 300 沙币。</p>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/octo-shop.webp" alt="商店中的章鱼卡片：从小长大、会找沙币、爱躲藏，售价 300，解锁按钮" width="448" height="368" loading="lazy"><figcaption>商店中的章鱼。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/octo-card.webp" alt="章鱼信息卡：名为 INKY，体型成体，已找到沙币 35，带有领取、改名与收纳按钮" width="448" height="368" loading="lazy"><figcaption>章鱼信息卡。轻触章鱼即可打开。</figcaption></figure>
+          </div>
+          <div>
+            <dl class="plates">
+              <dt>慢慢长大</dt><dd>刚来时还是个小小的「幼仔」，随日子一天天长大：先变成「少年」，约三周后长成完全体「成年」。鱼缸休眠时它也会照常成长，而且绝不会缩水。</dd>
+              <dt>安家落户</dt><dd>它会把城堡洞穴或火山石洞当成自己的窝，自在进出。草莓蟹则守着自己的地盘——要是章鱼在草莓蟹门口逗留，草莓蟹就会挥舞双螯把它撵回家。</dd>
+              <dt>拟态躲藏</dt><dd>静静不动时，它的皮肤会悄然变成身后沙地、石墙或岩石的颜色，隐匿到只剩一双眼睛露在外面。</dd>
+              <dt>寻宝找币</dt><dd>它时不时会挖出一枚沙币，用一只触手高高举起晃动。轻触沙币或章鱼即可收下，获得 5 沙币。它只会在开灯且你正在使用鱼缸时挖宝。</dd>
+              <dt>信息卡片</dt><dd>展示它的名字、当前「体型」以及累计找到的「沙币」数量。轻触「领取」可收下它正举着的沙币；轻触「命名」（起名后变为「改名」）打开字母滚轮；轻触「收纳」则会像其他小生物一样把它暂存到置物架上。</dd>
+            </dl>
+          </div>
+        </div>
+        <figure class="fig wide-pic pix" style="margin-top:14px"><img src="./assets/manual/octo-sizes.webp" alt="沙地上的三个章鱼阶段：小小的幼仔、少年期，以及长着修长触手的完全体成年章鱼" width="1476" height="240" loading="lazy"><figcaption>幼仔、少年与成年。</figcaption></figure>
+        <div class="cols" style="margin-top:14px">
+          <figure class="fig pix"><img src="./assets/manual/octo-camo.webp" alt="城堡前的两张章鱼对比：原本的橙色，以及拟态成石墙颜色、只露出眼睛的模样" width="978" height="264" loading="lazy"><figcaption>静卧不动时，它会悄然融入身后的背景色。</figcaption></figure>
+          <figure class="fig pix"><img src="./assets/manual/octo-find.webp" alt="用一只触手高举金色沙币的章鱼特写" width="480" height="360" loading="lazy"><figcaption>挖到宝了，轻触即可领取。</figcaption></figure>
+        </div>
+        <div class="cols" style="margin-top:14px">
+          <figure class="fig"><img src="./assets/manual/octo-den.webp" alt="躲在火山石洞里的章鱼，探出眼睛向外张望" width="448" height="368" loading="lazy"><figcaption>安居在火山石洞里。</figcaption></figure>
+          <div>
+            <p class="nb"><b>性情温和。</b>章鱼从不伤害任何伙伴，包括草莓蟹在内。</p>
+            <p>收纳到置物架上时，它会安安静静待在专属小罐子里，放回鱼缸时保持原样。</p>
+            <p>缸内最多同时容纳五只小生物；如果已经满了，需先收纳一只再放回或购买新的。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== placing and selling ===== -->
+      <section class="pg" id="placing" aria-labelledby="h-placing">
+        <div class="hd">
+          <h2 id="h-placing">摆放与售回</h2>
+          <p>水草和装饰品任由你随心布置，而小生物们会自动去往需要它们的地方。</p>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/place-plant-v3.webp" alt="将皇冠草摆放在另一件装饰品旁边" width="448" height="368" loading="lazy"><figcaption>把皇冠草摆在另一件装饰旁：可选在其「后景」或「前景」。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/place-order-v3.webp" alt="摆放南瓜灯界面：顶部依次为出售、收纳、锁定和完成，景深栏两端各有一个箭头，下方提示位于珊瑚前景" width="448" height="368" loading="lazy"><figcaption>两件装饰重叠时的前后顺序。现在景深栏两端直接配有调整箭头。</figcaption></figure>
+          </div>
+          <div>
+            <dl class="plates">
+              <dt>拖动定位</dt><dd>轻触「解锁」买下装饰后，商店会自动关闭，并在鱼缸上直接打开摆放界面。沿缸底左右拖动，装饰品就会跟着你的手指平滑移动。</dd>
+              <dt>景深层级</dt><dd>城堡、珊瑚、礁石群、气泡火山、南瓜灯与节日树都可放在水草的「后景」或「前景」，景深栏上的两张小图标会直观标出当前层次。皇冠草则配有水草前后两个方块选项；如果摆在另一件装饰旁，下方还会多出两个方块，用来决定它站在那件装饰的「后景」还是「前景」。至于小鱼和小生物，它们会自己决定从装饰前面还是后面游过。</dd>
+              <dt>前后顺序</dt><dd>两件装饰叠在同一位置？点击景深栏两端的箭头，就能将当前这件向后挪一层或向前挪一层。景深栏下方的文字会标明它的位置，例如「位于珊瑚后方」或「位于城堡前方」。新买回的装饰默认排在同景深其他装饰的最前面。</dd>
+              <dt>收纳装饰</dt><dd>想暂时收起某件装饰，只需在其摆放页或商店详情面板轻触「收纳」。它依然属于你，并且会记住原本的位置、景深与颜色。它会在商店对应栏目的迷你鱼缸里静静等候，珊瑚与皇冠草甚至在里面也会继续生长。轻触该行的「放回」，即可让它回到原位，并排在同景深装饰的最前方。</dd>
+              <dt>收纳小生物</dt><dd>小生物同样可以收纳到置物架。在它的信息卡或商店详情面板轻触「收纳」，再点一次「确定？」，它就会进到专属小罐子里歇息。收纳期间它不干活也不赚沙币，放回时保持离开前的全部状态，名字也会保留。在商店轻触「放回」即可请回鱼缸。缸内最多同时放五只小生物；满员时需先收纳一只，才能放回或购入新的。</dd>
+              <dt>位置锁定</dt><dd>在摆放页轻触「锁定」，再点「完成」。此后在缸内长按这件装饰就不会再误触打开摆放页。想再次移动时，打开商店找到它，轻触「移动」即可。</dd>
+              <dt>颜色 &middot; 外观</dt><dd>珊瑚提供一排八种色板，礁石群提供三种外观风格。点选时缸里的装饰会实时变化，方便你边看边挑。</dd>
+              <dt>完成摆放</dt><dd>确认当前位置。日后想调整时，可在商店对应行轻触「移动」，或在鱼缸中长按该装饰（未锁定时）。</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="bar red">售回商店</div>
+        <div class="rw">
+          <figure class="fig"><img src="./assets/manual/shop-sell-v3.webp" alt="已收纳城堡的商店面板中，点过一次出售按钮后显示返还 +110 沙币" width="448" height="368" loading="lazy"><figcaption>轻触一次「出售」：显示可返还的沙币金额。</figcaption></figure>
+          <div>
+            <p>在鱼缸中用手指稳稳长按任意装饰，即可直接打开它的摆放页，内含「移动」、「景深」、「收纳」、「锁定」，左上角还有「出售」。在商店里，已摆在缸内的装饰提供「移动」和「收纳」；收纳到置物架后，列表行变为「放回」，详情面板则提供「摆放」与「出售」。多设这一步是刻意为之——因为出售是唯一无法撤销的操作。</p>
+            <p>出售需要点击两次：第一下显示你能拿回多少沙币，第二下才会正式卖出。售回可获得原价 20% 的退款，装饰会离开鱼缸，并以原价重新回到商店。出售城堡会按你投入的总花费（含所有升级）返还 20%，整座城堡都会一并收回；若日后重新购买，需从初始形态重新建起。</p>
+            <p class="nb"><b>非卖品：</b>小蜗牛与樱花虾现在已经是这里的一员了，不能出售，但你随时可以把它们收纳到置物架上。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== the fish lab (0.4.3) ===== -->
+      <section class="pg" id="lab" aria-labelledby="h-lab">
+        <div class="hd">
+          <h2 id="h-lab">鱼类实验室</h2>
+          <p>亲手定制一条专属鱼苗，然后把它倒进鱼缸。「鱼类实验室」位于商店「小生物」分类的最后一行。</p>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/lab-card.webp" alt="鱼类实验室卡片：亲手设计一条专属鱼苗并倒入鱼缸，价格 1500，解锁按钮" width="448" height="368" loading="lazy"><figcaption>一次解锁，所有鱼缸通用。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/lab-tube.webp" alt="鱼类实验室：名为 PIP 的鱼苗浮在塞着木塞的试管里，右侧展示它长大后的模样、配方与标价 250 的倒入鱼缸按钮" width="448" height="368" loading="lazy"><figcaption>最后一页：试管中的鱼苗。</figcaption></figure>
+          </div>
+          <div>
+            <dl class="plates">
+              <dt>1 &middot; 解锁</dt><dd>轻触「鱼类实验室」行，再点「解锁」。一次性花费 1500 沙币，全设备所有鱼缸通用。解锁后该行变为「打开」，每次培育新鱼苗只需 250 沙币。</dd>
+              <dt>2 &middot; 体型</dt><dd>为鱼苗塑形。在画布任意位置按住拖动：左右拖动调整身长，上下拖动调整身宽，操控柄会指示拉伸方向。也可以直接点选「修长」、「经典」或「圆润」预设。</dd>
+              <dt>3 &middot; 鱼鳍</dt><dd>左右拖动调整尾鳍；从鱼身中线以上上下拖动调整背鳍，从中线以下拖动调整腹鳍。也可以直接点选「经典鳍」、「飘逸纱鳍」或「高帆鳍」。</dd>
+              <dt>4 &middot; 配色</dt><dd>挑选它的体色、花纹以及花纹颜色，和创建你的第一条小鱼一样。</dd>
+              <dt>5 &middot; 命名</dt><dd>转动字母滚轮，为它起个好听的名字。</dd>
+              <dt>6 &middot; 试管预览</dt><dd>鱼苗会浮在一支试管里，底座刻着它的名字；一旁展示它长大后的模样与基因配方。轻触「倒入鱼缸」即可支付 250 沙币投放；如果想微调，点「返回」即可修改。</dd>
+              <dt>7 &middot; 噗通入缸</dt><dd>鱼苗“噗通”一声从水面落入鱼缸，周身还会闪烁几秒星光，方便你一眼认出它。</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="cols3" style="margin-top:14px">
+          <figure class="fig"><img src="./assets/manual/lab-body.webp" alt="鱼类实验室塑形页：一条修长扁平的小鱼配有两枚操控柄，选中了修长预设" width="448" height="368" loading="lazy"><figcaption>体型。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/lab-fins.webp" alt="鱼类实验室鱼鳍页：一条长着飘逸纱尾的小鱼配有三个操控柄，选中了飘逸纱鳍" width="448" height="368" loading="lazy"><figcaption>鱼鳍。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/lab-colors.webp" alt="鱼类实验室配色页：粉色鱼身搭配深色面罩纹" width="448" height="368" loading="lazy"><figcaption>配色。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/lab-name.webp" alt="鱼类实验室命名页：字母滚轮上拼出 PIP" width="448" height="368" loading="lazy"><figcaption>命名。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/lab-drop.webp" alt="刚落入水面下的新鱼苗，周身环绕白色星光，水面泛起一圈水花" width="448" height="368" loading="lazy"><figcaption>噗通入缸。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/lab-full.webp" alt="鱼类实验室卡片上原本打开按钮的位置显示鱼缸已满" width="448" height="368" loading="lazy"><figcaption>没有空位时不会显示「打开」按钮。</figcaption></figure>
+        </div>
+        <div class="bar red">小贴士</div>
+        <div class="cols">
+          <div>
+            <p>每个鱼缸最多养五条鱼。满员时，列表行会显示「已满」，卡片也会提示「鱼缸已满」；若沙币不足 250，卡片则会提示你当前的余额。这两种情况下都不会显示「打开」按钮。</p>
+            <p>你决定的是鱼苗外在显现的特征，而它体内携带的隐性基因则是随机生成的——所以将来它生出的小鱼苗依然充满惊喜。</p>
+          </div>
+          <div>
+            <p>实验室培育的小鱼没有双亲，它信息卡里的「家族」与「身世」一栏都会标注「实验室」。</p>
+            <p class="nb"><b>怎么捏都不会坏。</b>操控柄滑到尽头就会自动停住，绝不会捏出“怪胎”。在点击「倒入鱼缸」之前，不会扣除任何沙币。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== linking two tanks (0.4) ===== -->
+      <section class="pg" id="link" aria-labelledby="h-link">
+        <div class="hd">
+          <h2 id="h-link">鱼缸互联</h2>
+          <p>把两台鱼缸并排放在一起并建立联机，它们之间就会开启一扇传送门。小鱼会游去隔壁串门，玩够了再自己游回家。</p>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/link-mode.webp" alt="鱼缸互联界面" width="448" height="368" loading="lazy"><figcaption>「联机」页面。顶部显示你鱼缸专属的几何徽标。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/link-door-v2.webp" alt="两台并排摆放的鱼缸，一条小鱼正穿过连接门游向隔壁" width="980" height="400" loading="lazy"><figcaption>大门开启，一位访客正启程串门。</figcaption></figure>
+          </div>
+          <div>
+            <dl class="plates">
+              <dt>1 &middot; 并排靠紧</dt><dd>将两台鱼缸边缘贴紧并排摆放，任意两块不同型号的板子都可以互通。</dd>
+              <dt>2 &middot; 打开联机</dt><dd>在两台鱼缸上分别打开「设置」，轻触「联机」。此时小鱼们依然照常游动。屏幕顶部会显示你这台鱼缸的徽标（例如圆形或三角形），左右两侧各有一个箭头。</dd>
+              <dt>3 &middot; 长按箭头</dt><dd>在其中一台鱼缸上，按住朝向另一台鱼缸那一侧的箭头；另一台鱼缸对应一侧的箭头随即亮起。五秒内也按住它即可配对，两位饲主可以各自按住一边。</dd>
+              <dt>4 &middot; 完成连通</dt><dd>两个箭头对接成功，那一侧就会开启一扇门，门上方标着对方鱼缸的徽标。轻触「完成」，就能欣赏小鱼自由串门了。</dd>
+            </dl>
+            <p class="nb"><b>三台连成一排？</b>把第三台鱼缸联机到任意一台的空闲侧即可。不过每位访客一次只会穿过自己进来的那扇门，到隔壁一缸串门。</p>
+          </div>
+        </div>
+        <div class="bar blue">联机期间</div>
+        <div class="cols">
+          <div>
+            <p>兴致来了想探险的小鱼会自动朝门游去。串门中的访客头顶会带着自己母缸的徽标；它会在新缸里四处逛逛，说不定还会交到新朋友，最后沿着来时的门游回自己家。</p>
+            <p>每台鱼缸都能同时接待两位访客——哪怕自己缸里已经养满了五条鱼。如果已有两位访客在场，下一位想来的小鱼就会先等一等。</p>
+          </div>
+          <div>
+            <p>每台鱼缸的徽标都是一种几何图形：圆形、三角形、正方形或菱形。虽然每种图形也配有专属颜色，但真正用来区分鱼缸的是图形本身。</p>
+            <p>两台鱼缸通过无线电直连通信，无需 Wi-Fi 网络，也无需联网。只要「联机」页面或传送门处于开启状态，无线电就会保持工作；一旦两边都关闭且所有小鱼都已归家，无线电便会自动关闭。让鱼缸进入休眠也会立刻关闭无线电。</p>
+          </div>
+        </div>
+        <div class="bar">移动、休眠与断开</div>
+        <dl class="plates">
+          <dt>轻微碰触</dt><dd>轻敲玻璃或稍微挪动一点，不会影响联机。</dd>
+          <dt>位置偏离</dt><dd>如果某台鱼缸被持续移动或拿了起来，两台鱼缸都会提示「鱼缸已错位」。把它们重新并排摆稳放静，门会自动重新打开；如果分开超过约三十秒，小鱼就会各自游回家，门随之关闭。</dd>
+          <dt>手动断开</dt><dd>再次打开「联机」页面并轻触「断开连接」，即可立刻关闭传送门，访客们会马上动身回家。</dd>
+          <dt>进入休眠</dt><dd>按下 <kbd>PWR</kbd> 电源键，鱼缸会在休眠前把所有访客安全送回家。</dd>
+          <dt>意外失联</dt><dd>万一某台鱼缸被直接拿走或电量耗尽，串门中的小鱼会化作一团气泡消失，几秒后又从母缸的气泡里安然现身。你的小鱼永远不会走丢。</dd>
+        </dl>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== visitors (0.4) ===== -->      <section class="pg" id="visitors" aria-labelledby="h-visitors">
+        <div class="hd">
+          <h2 id="h-visitors">访客</h2>
+          <p>每一条从别的鱼缸游过来的小鱼，都随身带着一本鱼护照。轻触它即可翻阅。</p>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/passport-v2.webp" alt="访客的鱼护照" width="448" height="368" loading="lazy"><figcaption>访客的鱼护照。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/collection-v2.webp" alt="访客图鉴" width="448" height="368" loading="lazy"><figcaption>访客图鉴。</figcaption></figure>
+          </div>
+          <div>
+            <dl class="plates">
+              <dt>名称、外观与阶段</dt><dd>它是谁，以及它如今的模样。</dd>
+              <dt>故乡</dt><dd>它来自哪里。每个鱼缸都有专属的故乡海域：由两个词组成的地名，例如「琥珀湾」。无论它游去哪个鱼缸，显示的都是同一个名字。如果它的饲主在「我的鱼缸」里给鱼缸改过名，那个名字也会一并显示。</dd>
+              <dt>到访时长</dt><dd>它已经在这里串门多久了，或是正在「准备回家」。</dd>
+              <dt>心仪对象</dt><dd>它一直陪伴同游的那条你的小鱼。两条鱼相处得越久，五颗爱心就会逐渐填满。</dd>
+              <dt class="purple">收藏</dt><dd>在鱼护照上盖下「已收藏」印章，并将这条小鱼收录到你的访客图鉴中。</dd>
+              <dt class="red">送回</dt><dd>轻柔地直接送它回家，不会吓到它。接下来的五分钟内，它不会再从你的门游回来。</dd>
+            </dl>
+            <h3 class="sub">访客图鉴</h3>
+            <p>轻触饲主主页底部的鱼护照按钮。你收藏过的每一条小鱼都会以最后一次见到时的模样留在里面。轻触其中一条即可查看它的鱼护照：初次相遇的时间、一共来串过几次门、在你的鱼缸里待了多久，以及它在这里诞下的鱼苗。</p>
+          </div>
+        </div>
+        <div class="bar purple">跨缸诞生的鱼苗</div>
+        <div class="cols">
+          <div>
+            <p>如果一条访客一直陪在你的某条小鱼身边同游，它们就会渐渐熟络起来。双方都必须达到幼鱼或更年长的阶段，鱼苗不算在内。相处五到十分钟后，五颗爱心就会填满，这对小鱼便会在当前所在鱼缸的水草丛中求偶。</p>
+            <p>这个鱼缸需要玻璃洁净，且水草足够茂密以藏匿鱼苗。另外，两个鱼缸中至少要有一个还能再容纳一条小鱼（鱼群数量少于五条）。</p>
+          </div>
+          <div>
+            <p>鱼苗会诞生在正在被拜访的鱼缸里。如果两个鱼缸都有空位，哪一边都可以留下它；如果只有一边有空位，就由那一边收留它——要是空位在另一个鱼缸，这条鱼苗就会穿过联机之门游过去。如果两边都满了，这对小鱼便会耐心等待。</p>
+            <p>它的家族页面会记下来自另一个鱼缸的亲鱼名字。跨缸诞生的鱼苗出售时可获得双倍沙币。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== giving a fish (0.4) ===== -->
+      <section class="pg" id="give" aria-labelledby="h-give">
+        <div class="hd">
+          <h2 id="h-give">赠送小鱼</h2>
+          <p>小鱼可以永久搬进朋友的鱼缸里生活。这需要两位饲主各自在自己的鱼缸上点头同意。</p>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/give-modal-v2.webp" alt="赠送确认页面" width="448" height="368" loading="lazy"><figcaption>在你的鱼缸上：选择「赠送」或「返回」。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/gift-card-v2.webp" alt="对方鱼缸上显示的赠鱼卡片" width="448" height="368" loading="lazy"><figcaption>在对方的鱼缸上：选择「接受」或「婉拒」。</figcaption></figure>
+          </div>
+          <div>
+            <dl class="plates">
+              <dt>1 &middot; 赠送</dt><dd>两台鱼缸联机期间，饲主主页的小鱼卡片上会在「改名」后面出现「赠送」按钮；在鱼缸里轻触小鱼时，卡片旁的最后一个方块也会显示「赠送」。</dd>
+              <dt>2 &middot; 确认</dt><dd>赠送页面会展示这条小鱼、它将前往的鱼缸，以及提示语「它将永久住在那里」。再次轻触「赠送」向对方饲主发出询问，或点「返回」取消。如果你的鱼缸左右两侧各连着一台鱼缸，请先选定要送往哪一台。</dd>
+              <dt>3 &middot; 询问对方</dt><dd>你的鱼缸会显示「正在询问对方饲主」。在对方答复前，随时轻触「取消」都能撤回，小鱼会留在你身边。</dd>
+              <dt>4 &middot; 对方答复</dt><dd>对方鱼缸会弹出「送给你的鱼缸的礼物」，显示小鱼的模样、名字、故乡、外观与阶段。对方饲主可轻触「接受」或「婉拒」。按钮会自动忽略卡片出现前就按下的触控，避免原本想点鱼缸的操作造成误触。</dd>
+              <dt>5 &middot; 游向新家</dt><dd>一旦对方接受，小鱼便会穿过你的门游进对方的鱼缸。它会保留自己的名字、模样和所有徽章，从此属于它的新鱼缸。</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="bar red">当赠送未能成功时</div>
+        <p>小鱼会留在原处，你的鱼缸也会说明原因：「对方婉拒了」「对方鱼缸已满」、等待一分钟后「未收到回复」、「当前无法赠送」，或「对方鱼缸需要系统更新」。提示文字会一直停留，直到你轻触「好」。当已满的鱼缸运行 0.4.3 或更新版本时，卡片会改为提议交换小鱼（参见<a href="#swap">交换小鱼</a>）。</p>
+        <p>部分特殊小鱼只能赠送给运行 0.4.3 或更新版本的鱼缸：至臻鱼、已准备好进化的鱼、在选过「无」之后正等待三项新部件的鱼（常见于至臻鱼的后代）、来自<a href="#lab">鱼类实验室</a>的小鱼，以及拥有拉长体型或长/短鱼鳍（无论显性还是隐性携带）的小鱼。面对旧版本鱼缸时，赠送页面会提示「对方鱼缸需要系统更新」，轻触「好」即可。这类小鱼依然可以去那个鱼缸串门。</p>
+        <div class="cols">
+          <p class="nb"><b>每个鱼缸至少保留两条小鱼。</b>只剩最后两条鱼时，「赠送」按钮会变暗，轻触它会说明原因。赠送小鱼不会获得沙币。</p>
+          <p class="greenbox"><b>赠出的鱼绝不丢失，也不会变成两条。</b>即便赠送中途有一台鱼缸断电关机，小鱼最终也只会落在其中一台鱼缸里，绝不会两边都有或两边都空。两台鱼缸下次联机时会自动完成交接。</p>
+        </div>
+        <div class="bar">赠送沙币</div>
+        <p>你也可以把沙币送给隔壁鱼缸。联机之门开启时，门徽下方会出现一枚硬币按钮。轻触它，用三个数字滚轮设定数量（最高 999）。轻触「下一步」，核对数额后点「发送」。页面会提示「对方将保留这些沙币」，送出后便无法撤回。对方鱼缸会显示「收到」及对应数量。如果对方鱼缸无法接收，或一天内无人领取，沙币会自动退回给你。两台鱼缸均需 0.4.2 或更新版本，否则不会显示硬币按钮。</p>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== swapping fish (0.4.3) ===== -->
+      <section class="pg" id="swap" aria-labelledby="h-swap">
+        <div class="hd">
+          <h2 id="h-swap">交换小鱼</h2>
+          <p>当隔壁鱼缸已满（五条鱼）时，无法直接向它赠送小鱼，但可以通过「交换」各换一条鱼。你自己的鱼缸至少需要有三条鱼才能发起交换，因为每个鱼缸始终要保留两条鱼。交换同样需要两位饲主各自在自己的鱼缸上同意。</p>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/swap-offer.webp" alt="发给对方鱼缸的交换提议：展示提议交换的小鱼，提示挑选一条自己的鱼回赠，以及选择和婉拒按钮" width="448" height="368" loading="lazy"><figcaption>在对方的鱼缸上：收到交换提议。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/swap-pick.webp" alt="要送出哪条鱼？列出对方的五条鱼供点选，并附带返回按钮" width="448" height="368" loading="lazy"><figcaption>在对方的鱼缸上：挑选要回赠的小鱼。</figcaption></figure>
+          </div>
+          <div>
+            <dl class="plates">
+              <dt>1 &middot; 交换</dt><dd>发起方式与赠送相同：轻触小鱼卡片上的「赠送」。如果对方鱼缸已满，卡片会提示「对方鱼缸已满，与对方交换一条鱼」。轻触「交换」发起询问，或点「返回」取消。</dd>
+              <dt>2 &middot; 询问对方</dt><dd>你的鱼缸会显示「正在询问对方饲主」。轻触「取消」可随时中止。</dd>
+              <dt>3 &middot; 对方挑选</dt><dd>对方鱼缸会显示「鱼缸交换提议」以及你派出的小鱼。对方饲主轻触「选择」，挑出一条自己的鱼作为交换。随后屏幕会并排展示两条鱼，对方可点「交换」确认，或点「返回」重新挑选；点「婉拒」则结束本次提议。</dd>
+              <dt>4 &middot; 最终确认</dt><dd>你的鱼缸会显示「对方挑选了」及对方选中的那条鱼。轻触「交换」完成互换，或点「婉拒」取消。</dd>
+              <dt>5 &middot; 擦肩游过</dt><dd>两条小鱼同时穿过联机之门，在途中擦肩而过。你的卡片会显示「已完成交换」。每条小鱼都会保留自己的名字、模样和徽章，正式属于它的新鱼缸。</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="cols">
+          <figure class="fig"><img src="./assets/manual/swap-last-yes.webp" alt="对方挑选了朱诺：闪电与朱诺并排展示，提示闪电离开、朱诺永久入住，附带交换和婉拒按钮" width="448" height="368" loading="lazy"><figcaption>在你的鱼缸上：由你做最后决定。</figcaption></figure>
+          <figure class="fig"><img src="./assets/manual/swap-done.webp" alt="交换完成：闪电现在属于对方，朱诺属于你，已完成交换" width="448" height="368" loading="lazy"><figcaption>大功告成。</figcaption></figure>
+        </div>
+        <div class="bar red">贴心提示</div>
+        <div class="cols">
+          <div>
+            <p>如果小鱼此刻正好在对面鱼缸串门，可以直接就地完成交换。如果它正在别的鱼缸串门，则必须先等它回家：此时「交换」按钮会变暗，卡片会提示它「正在串门中，等它回家后再交换」。</p>
+            <p>如果对方拒绝或未能及时回复，你的鱼缸会显示「对方婉拒了」或「未收到回复」。如果在你做最终确认前两台鱼缸断开了联机，卡片会显示「交换未完成」，你的小鱼依然属于你。</p>
+            <p>交换无法撤销。如果想换回来，只需再发起一次交换，并由两位饲主再次同意即可。</p>
+          </div>
+          <div>
+            <p class="nb"><b>绝不超过五条。</b>交换始终是一对一互换，因此任何一方的鱼缸都不会超过五条鱼。</p>
+            <p>已被选入「定向培育」的小鱼也可以参与交换：配对会自动结束，原先花费的 50 沙币会全额退还。交换小鱼本身不收取也不支付沙币。</p>
+            <p>来自<a href="#lab">鱼类实验室</a>的小鱼在交换后会保留原有体型，至臻鱼也会保留它的至臻部件。</p>
+            <p>两台鱼缸均需 0.4.3 或更新版本。如果隔壁是旧版本鱼缸，卡片只会提示「对方鱼缸已满」。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== sleep and the battery ===== -->
+      <section class="pg" id="sleep" aria-labelledby="h-sleep">
+        <div class="hd">
+          <h2 id="h-sleep">休眠与电池</h2>
+          <p>鱼缸休眠时，时间依然在流动——这正是它的妙处所在。</p>
+        </div>
+        <div class="bar blue">休眠模式</div>
+        <div class="cols">
+          <div>
+            <p>按下 PWR 键，鱼缸就会保存进度并熄屏。在最初的二十分钟内（1.75 寸圆屏挂件版为一小时），它只是浅浅小憩，再按一次就能立刻从刚才的画面继续。超过这段时间后，它会自动彻底关机，进入极深度的休眠状态——充满电的鱼缸放在架子上几周都没问题。</p>
+            <p>睡得多深由鱼缸自己决定，你完全不用操心。</p>
+          </div>
+          <div>
+            <p>在它熟睡时，小鱼们依然照常生活。饥饿度会上升，精力会恢复；水草会不断生长，而且休眠时长得最快；青苔也会悄悄爬上玻璃。小鱼以四分之一的速度成长，如果某条鱼在夜间迈入了新阶段，醒来时就会弹出它的成长卡片；本该在夜里出生的鱼苗，也会在醒来时乖乖等着你。</p>
+            <p>单次连续休眠满六小时，鱼缸便会记下它的第一个「安稳好眠之夜」。</p>
+            <p>没有内置电池的鱼缸同样会计算夜间流逝的时间，哪怕拔掉了电源线也不例外。重新插电启动时，它会先通过 Wi-Fi 核对时间，屏幕会显示几秒钟的「正在检查时间」。</p>
+            <p>如果你保存过 Wi-Fi 网络，每当鱼缸关机或休眠超过三小时后再开机时，都会联网校准一次时间，屏幕会显示几秒钟的「正在检查时间」，所以大多数早晨你都会见到它。如果鱼缸搜到了该网络却连不上，这项检查最多可能会持续半分钟。</p>
+          </div>
+        </div>
+        <p class="nb"><b>1.75 寸圆屏挂件版是个特例。</b>它没有独立的时钟芯片。如果你保存过 Wi-Fi 网络，它会在夜间像其他版本一样彻底关机；醒来时再去联网询问当前时间，你会看到几秒钟的「正在唤醒 / 正在检查时间」，随后小鱼们就会补齐你离开这段时间的进度。如果没保存过 Wi-Fi，它则会进入较浅的休眠来维持内部计时。这样耗电会多一些：充满电大约可休眠两天半，而其他版本能撑上数周。此外，它进入深度休眠前的浅憩时长是一小时，而非二十分钟。</p><p class="nb">长按 PWR 键会彻底关闭圆屏挂件版并停止计时。下次开机时，如果能联网它就会校准时间；如果连不上，则不会计算离开期间流逝的时间。</p>
+        <p class="nb warn"><b>从深度休眠中唤醒需要按实按键。</b>鱼缸彻底关机后，只有极小一部分电路仍在待命，需要你按住按键片刻才能将它点亮。轻轻一碰是没反应的，请干脆利落地按住它。</p>
+        <div class="bar">电池</div>
+        <div class="rw">
+          <figure class="fig"><img src="./assets/manual/battery-page.webp" alt="电池页面：显示当前电量、充电中状态、充满剩余时间以及学习估算出的续航时间" width="448" height="372" loading="lazy"><figcaption>充电中的电池页面。</figcaption></figure>
+          <div>
+            <dl class="plates">
+              <dt>小电池图标</dt><dd>每当打开小鱼卡片时，它都会出现在右上角。当电量偏低时，它会独自常驻在屏幕上提醒你。</dd>
+              <dt>闪电标记</dt><dd>插上电源线后，电池旁会出现一个闪电图标。充电过程中会有一道亮纹不断扫过电池格，这样无需分辨颜色也能一眼看出正在充电。插线瞬间，电池图标也会弹出几秒，表示它已经收到供电。</dd>
+              <dt>电池详情页</dt><dd>轻触电池图标即可查看当前电量、是否在充电、大约还能续航多久（或距充满还剩多久）、上次拔线时间、拔线后的亮屏时长，以及满电续航表现。鱼缸会在日常使用中自行学习并校准这块电池的真实续航。</dd>
+              <dt>充电</dt><dd>无论哪种硬件版本，从空电到完全充满大约需要两到三小时，且会一直充到真正饱和。插上电源线时，鱼缸还会发出清脆的提示音。</dd>
+            </dl>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== settings and updates ===== -->
+      <section class="pg" id="settings" aria-labelledby="h-settings">
+        <div class="hd">
+          <h2 id="h-settings">设置与系统更新</h2>
+          <p>轻触一条小鱼，再轻触它的卡片即可打开饲主主页。「设置」是底部的齿轮按钮。你的鱼缸当前版本号就显示在设置页面的最下方。</p>
+        </div>
+        <dl class="segs">
+          <dt>亮度</dt><dd><span>5</span><span class="on">50</span><span>100</span><em>滑动条，范围从 5 到 100。</em></dd>
+          <dt>音量</dt><dd><span>关</span><span class="on">50</span><span>100</span><em>滑动条，从「关」到 100。「关」即完全静音。</em></dd>
+          <dt>自动关灯</dt><dd><span class="on">双击</span><span>5 秒</span><span>&hellip;</span><span>30 分钟</span><em>选择「双击」时由你手动关灯；选择具体时长后，鱼缸无人操作满该时长便会自动关灯，而快速双击玻璃依然可以随时立刻关灯。</em></dd>
+          <dt>自动喂食</dt><dd><span class="on">开</span><span>关</span><em>关闭后，小鱼的每一顿饭都由你亲手投喂。</em></dd>
+          <dt>屏幕方向</dt><dd><span class="on">正常</span><span>翻转</span><em>仅限 2.06 寸手表版：适合习惯将按键朝向手肘方向佩戴时使用。</em></dd>
+          <dt>屏幕旋转</dt><dd><span class="on">未锁定</span><span>已锁定</span><em>1.8 寸标准版、1.75 寸圆屏挂件版与 2.16 寸方屏版在倒置鱼缸时会自动翻转画面。轻触「屏幕旋转」方块即可将画面锁定在当前方向；再点一次即可恢复自动旋转。</em></dd>
+          <dt>画质</dt><dd><span class="on">高</span><span>中</span><span>低</span><em>轻触「画质」方块会进入独立页面。「品质」中：「高」为完整画面；「中」会简化水草摇曳动画；「低」则让水草保持静止。中、低两档都仅保留气泡柱的气泡。如果觉得画面不够流畅，不妨试试调低。「暗角」（开或关）控制玻璃四角的微暗晕影。更改设置后，屏幕会短暂提示「请稍候」，以便重新绘制水草。</em></dd>
+          <dt>系统更新 &middot; 联机</dt><dd><em>页面底部排着三个图标按钮：系统更新（见下文）、联机（参见<a href="#link">鱼缸互联</a>）以及关闭。</em></dd>
+        </dl>
+        <div class="bar blue">通过 Wi-Fi 进行系统更新</div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/updates-v4.webp" alt="系统更新页面：检查更新按钮" width="448" height="368" loading="lazy"><figcaption>系统更新页面。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/update-networks.webp" alt="从鱼缸扫描到的列表中选择一个 Wi-Fi 网络" width="448" height="368" loading="lazy"><figcaption>首次更新时选择 Wi-Fi 网络。</figcaption></figure>
+          </div>
+          <div>
+            <p>轻触「系统更新」，再点「检查更新」。鱼缸会暂停画面、开启 Wi-Fi 并寻找更新的固件版本。第一次使用时，它会列出附近搜到的 Wi-Fi 网络，选中你的网络并在屏幕上输入密码即可。</p>
+            <p>如果检测到新版本，请按住「长按以更新」按钮一秒钟。轻点一下不会触发，请一直按住直到按钮进度条填满（在圆屏版上，文字会分两行显示）。随后鱼缸会自动下载新版本、校验完整性并重启进入新系统。你的小鱼们都会安然无恙地待在原地。若电量低于约 20%，系统会先提醒你插上电源。</p>
+            <p><b>Wi-Fi 管理。</b>鱼缸最多可记住三个网络，并自动连接当前搜到的那一个，所以带着鱼缸在两地往返也无需反复输密码。系统更新页的「Wi-Fi」一行会显示已保存的网络数量，轻触可查看详情。带勾选标记和「上次使用」字样的是最近连过的网络；轻触「忘记」，再点「确定？」即可删除。点「添加网络」可保存新网络。若已存满三个，添加第四个时会替换掉最久未使用的那一个，鱼缸会提前告诉你被替换的网络名称。</p>
+            <p>万一更新过程出现意外，鱼缸会自动回退到原来的版本。Wi-Fi 仅在核对时间或检查更新时才会开启；负责两台鱼缸互通的无线电也只在联机期间工作。日常养鱼完全不需要联网。</p>
+            <p class="nb"><b>我们的承诺：</b>每一个新版本都能兼容读取所有旧版存档。无论经历多少次更新，你的小鱼、名字、徽章和沙币都会完好如初。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== my tanks (0.3.9.3) ===== -->
+      <section class="pg" id="tanks" aria-labelledby="h-tanks">
+        <div class="hd">
+          <h2 id="h-tanks">我的鱼缸</h2>
+          <p>不止养一个缸！连按两下 <kbd>BOOT</kbd> 键，或轻触饲主主页底部的「我的鱼缸」，即可在两层木质置物架上查看你的所有鱼缸。</p>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/my-tanks-v2.webp" alt="我的鱼缸界面：上层木架摆放着四个鱼缸，当前显示在屏幕上的鱼缸标有「当前」字样" width="448" height="368" loading="lazy"><figcaption>置物架。标有「当前」的是正在屏幕上的鱼缸。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/my-tanks-card-v2.webp" alt="鱼缸卡片：显示时间处于休眠或暂停状态，以及切入、改名和更多按钮" width="448" height="368" loading="lazy"><figcaption>轻触某个鱼缸即可打开它的卡片。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/xt-thanks.webp" alt="实验缸弹出感谢卡片：带有一颗爱心，写着感谢你的支持，连按两次 BOOT 键可返回鱼缸列表" width="448" height="368" loading="lazy"><figcaption>初次进入实验缸时的提示。</figcaption></figure>
+          </div>
+          <div>
+            <p>想开启一个新鱼缸，轻触空位上的 <b>+</b> 号或底部的鱼缸库按钮即可。你的第一个鱼缸免费赠送，此后每新增一个需要 300 沙币。</p>
+            <p>「我的鱼缸」底部排着四个图标按钮：鱼缸库（鱼缸加号图标）、触控锁（小锁图标）、设置与关闭。</p>
+            <p>鱼缸库中部分鱼缸标有「实验性」标签。第一次打开这类实验缸时，会弹出一张带着爱心的卡片写着「感谢你的支持」，轻触即可关闭。连按两下 <kbd>BOOT</kbd> 键就能回到你的鱼缸列表。</p>
+            <p>轻触任意鱼缸即可打开它的卡片。点击<b>切入</b>即可将它换到主屏幕上，原先在屏幕上的鱼缸则会自动放回置物架。你的沙币与系统设置会一并带过去。</p>
+            <p>放在置物架上的鱼缸默认处于<b>休眠</b>状态（标有 zZ）：它的时间会像关屏休眠一样继续流逝，所以小鱼醒来后会觉得饿。你也可以将它设为<b>暂停</b>状态（标有双竖线）：时间就此定格，它会原封不动地停留在你离开的那一刻。</p>
+            <p>点击<b>改名</b>可以在铭牌上输入新名字（分为两行短字）。点击<b>更多</b>，再<em>长按出售</em>即可永久移除该鱼缸，并按其装饰、小生物与背景原价的五分之一返还沙币。</p>
+            <p>如果想调整鱼缸在置物架上的位置，按住那个鱼缸，再轻触目标空位即可；如果目标位置已有鱼缸，两者会互换位置。</p>
+            <p>每个鱼缸都各自保留专属的访客图鉴，以及置物架上各自的礼物。</p>
+          </div>
+        </div>
+        <div class="bar green">便携鱼碗</div>
+        <p>便携鱼碗可以把一条小鱼从你的一个鱼缸转移到另一个鱼缸。当你拥有第二个鱼缸后，饲主主页的小鱼卡片上就会出现一个鱼碗按钮。轻触它，卡片会显示小鱼的名字并询问「要将它放入便携鱼碗吗？」。轻触「移动」，小鱼就会离开鱼缸进入鱼碗静候，碗里的时间对它而言是静止的。接着「切入」你想让它入住的鱼缸，那里会弹出卡片提示你的小鱼「正在等候」。轻触「放进缸里」即可让它入住，或点「暂不」让它先待在碗里；之后随时可以轻触饲主主页上的「点此放进缸里」重新调出卡片。便携鱼碗一次只能盛放一条鱼。每个鱼缸依然遵循最少保留两条、最多容纳五条的规则，若无法转移，卡片也会明确告知原因。</p>
+        <div class="bar blue">触控锁</div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/my-tanks-locked-v2.webp" alt="我的鱼缸界面，底部的小锁图标处于锁定状态" width="448" height="368" loading="lazy"><figcaption>已锁定：小锁图标呈闭合状态。</figcaption></figure>
+          </div>
+          <div>
+            <p>适合只想静静观赏、不想误触屏幕的鱼缸。轻触「我的鱼缸」底部的小锁图标，鱼缸就会忽略屏幕上的所有触碰，并提示「你的鱼缸现已开启触控锁」。想要解锁时，连按两下 <kbd>BOOT</kbd> 键回到这里，再点一次小锁即可。将鱼缸彻底关机重启也会解除锁定：长按 <kbd>PWR</kbd> 键 10 秒关机，再按住 1 秒重新开机。</p>
+            <p class="nb"><a href="https://pocketank.com/backup/">备份页面</a>也会一并备份你置物架上的所有鱼缸。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== trouble ===== -->
+      <section class="pg" id="trouble" aria-labelledby="h-trouble">
+        <div class="hd">
+          <h2 id="h-trouble">遇到问题怎么办</h2>
+          <p>绝大多数时候，鱼缸只是睡着了。你的小鱼都已经妥善保存。</p>
+        </div>
+        <dl class="plates">
+          <dt class="ink">屏幕一片漆黑</dt><dd>按住 <kbd>PWR</kbd> 键整整一秒后再松开。处于深度休眠的鱼缸需要按实才能唤醒。如果还是没反应，请拔掉电源线再重新插上——插电本身就会自动唤醒休眠中的鱼缸。如果之前没插电，可能是电池耗尽了，先给它充上几分钟电吧。</dd>
+          <dt class="ink">画面卡死不动</dt><dd>按住 <kbd>PWR</kbd> 键整整十秒强制关机，松开后再按住一秒重新开机。鱼缸平时会自动保存进度，最多只会损失几分钟的数据。正常情况下鱼缸绝不应该卡死，请运行下方的「鱼缸体检」并将报告发送给 Strato。</dd>
+          <dt class="ink">屏幕发暗但不是纯黑</dt><dd>这是鱼缸关灯了，小鱼们正在休息。快速双击玻璃就能把灯重新打开。</dd>
+          <dt class="ink">刚开机又立刻黑屏</dt><dd>电池电量耗尽或电池排线未接好。请插上电源线充电一小时。如果它只能在插电时运行，请检查电池的小插头是否已经完全插紧在主板上。</dd>
+          <dt class="ink">小鱼们饿坏了</dt><dd>这说明鱼缸运行得非常正常！休眠期间时间照常流逝，放了一整天的鱼缸醒来自然会饿。轻触水面喂点鱼粮吧。</dd>
+          <dt class="ink">系统更新出了问题</dt><dd>前往<a href="https://pocketank.com/install/">安装页面</a>，点击醒目的 <em>Install Pocket Tank</em> 按钮重新刷入即可。这绝不会抹掉你的鱼缸存档。</dd>
+          <dt class="ink">来串门的访客突然不见了</dt><dd>这是因为两台鱼缸被挪开了，或者其中一台进入了休眠。小鱼很安全：几秒钟后它就会伴着一团气泡回到自己的鱼缸里。</dd>
+          <dt class="ink">想退回旧版本</dt><dd>无法降级。鱼缸一旦更新到 0.4，便只能停留在 0.4 或更新版本。</dd>
+          <dt class="ink">点屏幕毫无反应</dt><dd>触控锁开启了，触碰屏幕时会出现一个小锁提示。连按两下 <kbd>BOOT</kbd> 键，再轻触小锁图标即可解锁。</dd>
+          <dt class="ink">手指擦不掉青苔，也剪不了水草</dt><dd>从 0.4.2 版本起，直接用手指划动不再执行擦拭或修剪。请先轻触一条小鱼，再拿起海绵或剪刀（参见<a href="#tools">第 16 页</a>）。</dd>
+          <dt class="ink">想一切从头开始</dt><dd>长按 <kbd>BOOT</kbd> 键五秒，保持按住的同时轻触玻璃。「重置当前鱼缸」只会重新开始屏幕上这个鱼缸，同时保留你的沙币和其他鱼缸；「清除全部数据」则会清空所有鱼缸与全部沙币（参见<a href="#keys">按键说明</a>）。你也可以在安装页面勾选 <em>Erase the board and install fresh</em> 来彻底清空并全新安装。</dd>
+        </dl>
+        <div class="bar green">鱼缸体检</div>
+        <p>用数据线将鱼缸连接到电脑，并在 Chrome 或 Edge 浏览器中打开 <a href="https://pocketank.com/help/#check">pocketank.com/help</a>。网页会监听鱼缸几秒钟，并生成一份检测报告供你发给 Strato。此过程不会安装或修改任何内容。</p>
+        <div class="bar blue">寻求帮助</div>
+        <p>卡关了，还是单纯好奇？欢迎到 <a href="https://pocketank.com/discord">Pocket Tank Discord</a> 的求助版块，或者 <a href="https://github.com/mediacutlet/pocket-tank/discussions/categories/q-a">GitHub 上的 Pocket Tank 问答区</a> 提问。其他饲主和 Strato 本人都会经常浏览这两个地方。发帖时请附上鱼缸体检报告、当时鱼缸正在做什么，以及你使用的硬件版本。</p>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== the back ===== -->
+      <section class="pg dark" aria-label="封底">
+        <div class="back">
+          <img src="./assets/img/wordmark.webp" alt="赛博鱼缸 Pocket Tank" width="260" height="66">
+          <p class="mark">StratoBuilds</p>
+          <p><a href="https://pocketank.com">pocketank.com</a> &middot; <a href="https://pocketank.com/discord">Discord</a> &middot; <a href="https://www.youtube.com/@StratoBuilds">YouTube</a> &middot; <a href="https://github.com/mediacutlet/pocket-tank">GitHub</a></p>
+          <p>面向所有人免费开放。原作：Strato Doumanis (StratoBuilds) · 本页为简体中文汉化版手册。饲主支持：<a href="https://pocketank.com/help/">pocketank.com/help</a></p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-cols">
+    <div class="foot-brand">
+      <a href="https://pocketank.com/" aria-label="赛博鱼缸首页"><img src="./assets/img/wordmark.webp" alt="赛博鱼缸 Pocket Tank" width="130" height="33"></a>
+      <p>一座小鱼会独立思考的迷你鱼缸。面向所有人免费开放。</p>
+    </div>
+    <nav aria-labelledby="foot-tank">
+      <h2 id="foot-tank">你的鱼缸</h2>
+      <a href="https://pocketank.com/install/">安装固件</a>
+      <a href="https://pocketank.com/hardware/">硬件清单</a>
+      <a href="https://pocketank.com/updates/">更新日志</a>
+      <a href="https://pocketank.com/backup/">存档备份</a>
+    </nav>
+    <nav aria-labelledby="foot-learn">
+      <h2 id="foot-learn">了解与帮助</h2>
+      <a href="https://pocketank.com/manual/">用户手册</a>
+      <a href="https://pocketank.com/help/">帮助中心</a>
+      <a href="https://pocketank.com/chatter/">开发日志</a>
+    </nav>
+    <nav aria-labelledby="foot-community">
+      <h2 id="foot-community">社区</h2>
+      <a href="https://pocketank.com/discord">Discord</a>
+      <a href="https://www.patreon.com/stratobuilds">Patreon</a>
+      <a href="https://www.youtube.com/@StratoBuilds">YouTube</a>
+      <a href="https://pocketank.com/#list">邮件订阅</a>
+      <a href="https://github.com/mediacutlet/pocket-tank">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap foot-fine">
+    <div>&copy; 2026 <a href="https://stratobuilds.com">StratoBuilds</a> (Strato Doumanis) &middot; 简体中文汉化版</div>
+    <a href="https://pocketank.com/privacy/">隐私政策</a>
+    <button type="button" class="linkish" data-consent-open>统计偏好设置</button>
+  </div>
+</footer>
+<!-- the consent card: shown once, until the visitor chooses (site.js) -->
+<div class="consent" hidden data-consent role="region" aria-label="统计偏好选择">
+  <p><b>可以统计你的访问吗？</b>我们使用 Google Analytics 了解访客如何浏览本站。无广告，绝不出售数据。<a href="https://pocketank.com/privacy/#analytics">隐私政策</a></p>
+  <div class="consent-actions">
+    <button type="button" class="btn small" data-consent-choice="granted">允许</button>
+    <button type="button" class="btn small ghost" data-consent-choice="denied">不必了</button>
+  </div>
+</div>
+
+</body>
+</html>

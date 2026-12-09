@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f8f8">
+<title>安装赛博鱼缸中文版（Pocket Tank）</title>
+<meta name="description" content="在浏览器中一键为微雪 ESP32-S3 AMOLED 开发板刷入赛博鱼缸（Pocket Tank）中文版固件与端侧大模型，无需下载工具链。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="赛博鱼缸 Pocket Tank 中文版">
+<meta property="og:title" content="浏览器一键安装赛博鱼缸中文版">
+<meta property="og:description" content="端侧 1430 万参数 AI 驱动的赛博电子鱼缸，插上数据线、点击安装即可开机使用。">
+<style>
+  :root {
+    --page: #f8f8f8; --card: #ffffff; --dark: #222222; --ink: #0a0a0a; --text: #3f3f3f;
+    --muted: #666666; --lavender: #d7e0f2; --red: #e52521; --pill: rgba(10, 10, 10, .06);
+    --pill-dark: rgba(255, 255, 255, .2); --rule: #efefef;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--page); }
+  body { margin: 0; background: var(--page); color: var(--text);
+         font: 400 16.5px/1.68 var(--sans); -webkit-font-smoothing: antialiased; }
+  main { max-width: 780px; margin: 0 auto; padding: 14px 12px 44px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--card); border: 1.5px solid var(--page); border-radius: 12px; padding: 22px 24px 20px; }
+  .card.dark { background: var(--dark); color: #fff; }
+  .card.lavender { background: var(--lavender); }
+  .card.header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px 22px; }
+  .brand-title { font-size: 20px; font-weight: 700; color: var(--ink); letter-spacing: .02em; }
+  .header-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  h1, h2 { font-family: var(--sans); color: var(--ink); margin: 0 0 12px; }
+  h1 { font-size: 36px; font-weight: 700; line-height: 1.2; }
+  h2 { font-size: 24px; font-weight: 700; line-height: 1.25; }
+  .dark h1, .dark h2, .dark p { color: #fff; }
+  .lede { font-size: 17px; line-height: 1.65; margin: 0; color: rgba(255,255,255,.9); }
+  p { margin: 0 0 16px; }
+  p:last-child { margin-bottom: 0; }
+  .pill { display: inline-block; font: 600 12px/1 var(--sans); letter-spacing: .03em;
+          color: var(--ink); background: var(--pill); border-radius: 10px; padding: 8px 12px; white-space: nowrap; text-decoration: none; }
+  .pill.accent { background: #0a58ca; color: #fff; }
+  .pill.accent:hover { filter: brightness(.92); }
+  .dark .pill { color: #fff; background: var(--pill-dark); }
+  ol { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: step; }
+  ol > li { position: relative; padding: 4px 0 4px 44px; counter-increment: step; margin-bottom: 10px; }
+  ol > li::before { content: counter(step); position: absolute; left: 0; top: 5px; width: 30px; height: 30px;
+                  border-radius: 10px; background: var(--ink); color: #fff; font: 600 13px/30px var(--mono); text-align: center; }
+  li b, p b { color: var(--ink); font-weight: 600; }
+  ol ul { margin: 8px 0 0; padding-left: 18px; }
+  ol ul li { margin-bottom: 4px; }
+  ul.how { margin: 0; padding-left: 18px; }
+  ul.how li { margin-bottom: 6px; }
+  a { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(10, 10, 10, .3); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--ink); }
+  .dark a { color: #fff; text-decoration-color: rgba(255, 255, 255, .4); }
+  code { font: 500 .85em/1 var(--mono); background: var(--pill); border-radius: 6px; padding: 3px 7px; white-space: nowrap; }
+  kbd { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: #fff; background: var(--dark);
+        border-radius: 6px; padding: 4px 7px; white-space: nowrap; }
+  .install { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; margin: 8px 0 18px; }
+  esp-web-install-button button {
+    font: 600 15px/1.2 var(--sans); color: #fff; background: var(--red);
+    border: 0; border-radius: 10px; padding: 18px 28px; cursor: pointer; transition: filter .15s;
+  }
+  esp-web-install-button button:hover { filter: brightness(.9); }
+  esp-web-install-button.fresh button { background: var(--dark); padding: 14px 22px; }
+  esp-web-install-button [slot="unsupported"], esp-web-install-button [slot="not-allowed"] {
+    display: inline-block; font-size: 14px; font-weight: 500; color: var(--ink); background: rgba(229, 37, 33, .1);
+    border-radius: 10px; padding: 14px 16px; max-width: 460px;
+  }
+  .meta { color: var(--muted); font-size: 14px; }
+  .boards { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 18px; }
+  .boards button { font: 600 15px/1.3 var(--sans); color: var(--ink); text-align: left;
+                   background: var(--card); border: 1.5px solid var(--rule); border-radius: 10px; padding: 14px 16px;
+                   cursor: pointer; min-width: 170px; flex: 1 1 170px; transition: border-color .15s; }
+  .boards button small { display: block; margin-top: 4px; font: 500 11px/1.4 var(--mono);
+                         color: var(--muted); }
+  .boards button[aria-checked="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); background: #fafafa; }
+  .boards button[aria-checked="true"]::before { content: "\2713  "; color: var(--red); }
+  .fine { color: var(--muted); font-size: 14.5px; }
+  details { border-top: 1.5px solid var(--rule); padding: 12px 0; }
+  details:last-of-type { padding-bottom: 0; }
+  summary { cursor: pointer; color: var(--ink); font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font: 500 18px/1 var(--mono); color: var(--muted); flex: none; }
+  details[open] summary::after { content: "\2013"; }
+  details p { margin: 10px 0 4px; font-size: 15px; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; padding: 16px 20px;
+          font: 500 12px/1.6 var(--sans); color: var(--muted); }
+  .foot a { color: var(--muted); text-decoration: none; }
+  .foot a:hover { color: var(--ink); }
+  .foot span + span { margin-left: 14px; }
+  @media (max-width: 560px) {
+    h1 { font-size: 28px; } h2 { font-size: 21px; } .lede { font-size: 15.5px; }
+    .card { padding: 18px 16px 16px; }
+  }
+</style>
+<script type="module" src="{{VENDOR}}/install-button.js"></script>
+</head>
+<body>
+<main>
+  <header class="card header">
+    <span class="brand-title">🐟 赛博鱼缸 · 网页刷机站</span>
+    <div class="header-links">
+      <a class="pill accent" href="./manual/">📖 中文用户手册</a>
+      <span class="pill">简体中文汉化版</span>
+    </div>
+  </header>
+
+  <section class="card dark">
+    <h1>一键安装赛博鱼缸中文版</h1>
+    <p class="lede">在 ESP32-S3 单片机上完全离线运行的 1430 万参数端侧 AI 电子鱼缸。无需安装任何开发环境，插上 USB-C 数据线即可在浏览器直接安装与升级。</p>
+  </section>
+
+  <section class="card">
+    <h2>安装与升级</h2>
+    <div data-pick hidden>
+      <p><b>第一步：选择你的微雪开发板型号</b></p>
+      <div class="boards" role="radiogroup" aria-label="选择你的开发板"></div>
+    </div>
+    <ol>
+      <li><b>用数据线连接开发板与电脑。</b>请务必使用支持数据传输的 USB-C 数据线（部分充电线无法识别串口）。</li>
+      <li><b>点击下方红色安装按钮。</b>在弹出的串口列表中选择 <code>USB JTAG/serial debug unit</code>（Linux 下通常为 <code>ttyACM0</code>）。</li>
+      <li><b>耐心等待 1～2 分钟。</b>烧录包含中文固件与 7.56 MB 端侧大模型；提示安装完成后点击 <em>Next</em>。</li>
+      <li><b>配置 Wi-Fi（可选）。</b>连接家庭 Wi-Fi 后即可支持免插线 OTA 在线更新；也可跳过，稍后在鱼缸「设置 → 系统更新」中再配置。
+        <ul>
+          <li><b>全新板子：</b>开机直接进入中文开缸引导，自带两条小鱼苗与 2 字中文昵称滚轮。</li>
+          <li><b>已有鱼缸升级：</b>不会擦除存档，你的小鱼、名字、徽章、沙币与造景全部保留。</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="install">
+      <span class="meta" data-pickfirst hidden>请先在上方选择你的开发板型号。</span>
+      <esp-web-install-button manifest="{{MANIFEST}}">
+        <button slot="activate">一键安装赛博鱼缸中文版</button>
+        <span slot="unsupported">当前浏览器不支持 Web Serial USB 刷机，请使用电脑版 Chrome 或 Edge 浏览器打开本页面。</span>
+        <span slot="not-allowed">请通过 HTTPS 网址打开本页面以启用浏览器刷机功能。</span>
+      </esp-web-install-button>
+      <span class="meta">支持电脑版 Chrome / Edge &middot; 当前版本 <code data-version>{{VERSION}}</code></span>
+    </div>
+    <p><b>升级固件？</b>直接点同一个红色按钮即可。默认启用防擦除保护，绝不会清空你的鱼缸存档。</p>
+    <p class="fine">弹窗提示 <em>Install</em> 属于正常现象。如果板子处于黑屏休眠状态，请先按一下 <kbd>PWR</kbd> 键唤醒，否则电脑无法识别串口。</p>
+  </section>
+
+  <section class="card">
+    <h2>清空重装（恢复出厂）</h2>
+    <p>如果只是想重新开缸，不需要用网页刷机：直接在鱼缸上长按 <kbd>BOOT</kbd> 键 5 秒并轻触屏幕，选择「重置当前鱼缸」即可。</p>
+    <p>如果板子无法开机或需要彻底清空 Flash 全新安装，请使用下方按钮。<b>注意：勾选擦除会永久删除鱼缸存档！</b></p>
+    <div class="install">
+      <span class="meta" data-pickfirst hidden>请先在上方选择你的开发板型号。</span>
+      <esp-web-install-button class="fresh" manifest="{{MANIFEST_ERASE}}">
+        <button slot="activate">清空芯片并全新安装</button>
+        <span slot="unsupported">当前浏览器不支持 Web Serial USB 刷机，请使用电脑版 Chrome 或 Edge 浏览器。</span>
+        <span slot="not-allowed">请通过 HTTPS 网址打开本页面。</span>
+      </esp-web-install-button>
+    </div>
+    <p class="fine">在弹窗中勾选 <em>Erase device</em> 才会执行清空；如果不勾选，效果与上方红色安装按钮相同。</p>
+  </section>
+
+  <section class="card">
+    <h2>支持的开发板</h2>
+    <p><span class="pill">官方兼容</span></p>
+    <div data-supported>
+      <p><b>微雪 Waveshare ESP32-S3-Touch-AMOLED-2.16（2.16 寸方屏）</b>，480×480 方屏白色外壳。</p>
+    </div>
+    <p class="fine">其他未列出的开发板暂不兼容，强行刷入可能导致黑屏。</p>
+  </section>
+
+  <section class="card">
+    <h2>常见问题排查</h2>
+    <details>
+      <summary>串口列表里找不到我的开发板</summary>
+      <p>如果屏幕是黑的，鱼缸可能正处于休眠状态。请按一下 <kbd>PWR</kbd> 键唤醒后再试（2.16 寸方屏的 PWR 是三个侧面按键的中间键）。</p>
+      <p>仍然找不到？先按住 <kbd>BOOT</kbd> 键不放，再插上 USB-C 数据线进入下载模式，一定能识别到串口。</p>
+      <p>另外请更换一根确认能传数据的 USB-C 线，并直接插在电脑主板 USB 口上（避免经过扩展坞）。</p>
+    </details>
+    <details>
+      <summary>刷机中途报错或卡住</summary>
+      <p>请关闭其他占用串口的软件（如串口调试助手、ESP-IDF 终端或其他打开本页面的浏览器标签页），重新插拔数据线后再点安装。</p>
+      <p>仍失败时可按住 <kbd>BOOT</kbd> 键插线重试；只要没勾选擦除，你的存档依然安全。</p>
+    </details>
+    <details>
+      <summary>Windows 能看到设备但无法连接</summary>
+      <p>Windows 10 / 11 自带 ESP32-S3 USB JTAG 驱动。若设备管理器出现黄色感叹号，可尝试更换 USB 接口或安装乐鑫官方 USB 驱动。</p>
+    </details>
+    <details>
+      <summary>刷机前如何手动备份鱼缸存档（可选）</summary>
+      <p>升级默认不擦除存档，如需手动备份可安装 <code>pip install esptool</code>，唤醒板子后执行：</p>
+      <p>备份：<code>esptool --chip esp32s3 read_flash 0x9000 0x6000 my-tank.bin</code></p>
+      <p>恢复：<code>esptool --chip esp32s3 write_flash 0x9000 my-tank.bin</code></p>
+    </details>
+    <details>
+      <summary>刷机包里包含什么？</summary>
+      <p>包含引导程序、分区表、中文版赛博鱼缸主程序以及 7.56 MB 的 4-bit 量化端侧大模型。鱼缸存档位于独立的 NVS 分区（<code>0x9000</code>），升级不会触碰它。所有 AI 决策均在板载芯片离线完成，不会上传任何数据。</p>
+    </details>
+  </section>
+
+  <section class="card lavender">
+    <h2>开机上手速览</h2>
+    <p>首次开机将引导你捏鱼、选色并旋转中文 2 字昵称滚轮取名，随后即可开始日常照料（完整图文玩法请看 <a href="./manual/">中文用户手册</a>）：</p>
+    <ul class="how">
+      <li><b>喂食：</b>轻触水面投放鱼粮。</li>
+      <li><b>互动建立信任：</b>把手指按在玻璃上保持静止，小鱼会游过来贴贴。</li>
+      <li><b>擦藻：</b>点小鱼卡片里的海绵，在缸壁上来回擦拭青苔。</li>
+      <li><b>剪草：</b>点小鱼卡片里的剪刀，横向划过过长的水草。</li>
+      <li><b>开关灯：</b>双击屏幕玻璃。</li>
+      <li><b>休眠 / 唤醒：</b>按一下 <kbd>PWR</kbd> 键（方屏版为中间键）。</li>
+      <li><b>重置：</b>长按 <kbd>BOOT</kbd> 键 5 秒并轻触屏幕。</li>
+    </ul>
+  </section>
+
+  <footer class="card foot">
+    <div>
+      <span>原项目 &copy; 2026 Strato Doumanis / StratoBuilds（PolyForm Noncommercial 1.0.0，仅供非商业使用）</span>
+      <span>固件版本 <span data-version>{{VERSION}}</span></span>
+      <span>构建日期 <span data-built>{{DATE}}</span></span>
+    </div>
+    <div>
+      <span><a href="./manual/">中文用户手册</a></span>
+      <span><a href="https://github.com/mediacutlet/pocket-tank">原版仓库</a></span>
+      <span><a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a></span>
+    </div>
+  </footer>
+</main>
+<script>
+  const BOARDS = {{BOARDS}};
+  const ORDER = ['square216', 'amoled18', 'round175c', 'watch206'];
+  BOARDS.sort((a, b) => {
+    const ia = ORDER.indexOf(a.id), ib = ORDER.indexOf(b.id);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  const LABEL = {
+    square216: '2.16 寸方屏版（推荐）',
+    amoled18: '1.8 寸标准版',
+    round175c: '1.75 寸圆屏挂件版',
+    watch206: '2.06 寸手表版'
+  };
+  const NOTE = {
+    square216: '480×480 方屏白色外壳，显示面积大、适合桌面摆件',
+    amoled18: 'V1/V2 自动识别，368×448 横屏经典款',
+    round175c: '466×466 圆形满屏鱼缸挂件',
+    watch206: '410×502 竖屏可佩戴手表款'
+  };
+  const installBtn = document.querySelector('esp-web-install-button:not(.fresh)');
+  const freshBtn = document.querySelector('esp-web-install-button.fresh');
+  async function stamp() {
+    try {
+      const m = await fetch(installBtn.getAttribute('manifest'), { cache: 'no-store' }).then(r => r.json());
+      if (m.version) document.querySelectorAll('[data-version]').forEach(e => e.textContent = m.version);
+      if (m.built) document.querySelectorAll('[data-built]').forEach(e => e.textContent = m.built);
+    } catch (e) {}
+  }
+  let picked = null;
+  function choose(id) {
+    const b = BOARDS.find(x => x.id === id) || BOARDS[0];
+    picked = b.id;
+    installBtn.setAttribute('manifest', b.manifest);
+    freshBtn.setAttribute('manifest', b.erase);
+    document.querySelectorAll('.boards button').forEach(e => e.setAttribute('aria-checked', e.dataset.id === b.id));
+    document.querySelectorAll('esp-web-install-button').forEach(e => e.hidden = false);
+    document.querySelectorAll('[data-pickfirst]').forEach(e => e.hidden = true);
+    stamp();
+  }
+  const WORDS = {
+    square216: '2.16 寸方屏版',
+    amoled18: '1.8 寸标准版',
+    round175c: '1.75 寸圆屏挂件版',
+    watch206: '2.06 寸手表版'
+  };
+  const boardsOf = info => { const p = String(info && info.name || '').split('|'); return { hw: p[1] || null, fw: p[2] || null }; };
+  const overrides = {
+    checkSameFirmware(manifest, info) {
+      const { fw } = boardsOf(info);
+      return info.firmware === manifest.name && (!fw || !manifest.board || fw === manifest.board);
+    },
+    wrongBoard(manifest, info) {
+      const { hw } = boardsOf(info), want = manifest.board;
+      if (!hw || !want || hw === want) return null;
+      if (!BOARDS.some(b => b.id === hw))
+        return [`检测到当前设备为 ${WORDS[hw] || '其他开发板'}`, `当前固件暂不支持该型号，已自动中止刷机以防变砖。`];
+      if (picked !== hw) choose(hw);
+      return [`检测到当前设备为 ${WORDS[hw]}`, `你刚才选择了 ${WORDS[want] || '其他型号'}，为防止刷错已中止。页面已自动为你切换为「${WORDS[hw]}」，关闭本弹窗后再次点击安装即可。`];
+    },
+  };
+  installBtn.overrides = overrides;
+  freshBtn.overrides = overrides;
+  if (BOARDS.length > 1) {
+    const list = document.querySelector('.boards');
+    for (const b of BOARDS) {
+      const e = document.createElement('button');
+      e.type = 'button'; e.setAttribute('role', 'radio'); e.dataset.id = b.id;
+      e.innerHTML = `${LABEL[b.id] || b.name}<small>${b.name.replace(/^Waveshare /, '')}</small>`;
+      e.addEventListener('click', () => choose(b.id));
+      list.appendChild(e);
+    }
+    document.querySelector('[data-pick]').hidden = false;
+    document.querySelector('[data-supported]').innerHTML = BOARDS.map(b =>
+      `<p><b>微雪 Waveshare ${b.name.replace(/^Waveshare /, '')}</b>：${NOTE[b.id] || ''}。</p>`).join('');
+    document.querySelectorAll('esp-web-install-button').forEach(e => e.hidden = true);
+    document.querySelectorAll('[data-pickfirst]').forEach(e => e.hidden = false);
+    stamp();
+  } else stamp();
+</script>
+</body>
+</html>
