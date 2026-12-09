@@ -15282,7 +15282,7 @@ void render_milestones(const tank_t *t, uint16_t *fb, int stride) {
         const int H = 56 + n * 20 + 16;
         rect_fill(&c, X, Y, W, H, 0x04141a);
         rect_edge(&c, X, Y, W, H, MSP_TEAL); rect_edge(&c, X + 1, Y + 1, W - 2, H - 2, 0x1c2f36);
-        char title[24]; snprintf(title, sizeof title, "%s: 如何达成", g_ms_title);
+        char title[48]; snprintf(title, sizeof title, "%s: 如何达成", g_ms_title);
         draw_text(&c, X + (W - text_w(title, 3)) / 2, Y + 16, 3, 0xffffff, title);
         for (int i = 0; i < n; i++) draw_text(&c, X + (W - text_w(tip[i], 2)) / 2, Y + 56 + i * 20, 2, MSP_TEAL, tip[i]);
     } else if (g_ms_caption[0]) {
@@ -15849,9 +15849,9 @@ static void entry_card_draw(ctx_t *c, uint16_t *fb, int stride, const coll_entry
 #define COLL_PIP_OFF   0x8a96b0
 /* the page's words and pips in the foot, left of CLOSE (the bowl: two lines in UPGRADES' place, the pips under the grid) */
 static void coll_pager(ctx_t *c, int pg, int np) {
-    char line[32];
+    char line[48];
 #if defined(TANK_ROUND)
-    char l2[24]; snprintf(line, sizeof line, "第 %d 页", pg + 1); snprintf(l2, sizeof l2, "共 %d 页", np);
+    char l2[32]; snprintf(line, sizeof line, "第 %d 页", pg + 1); snprintf(l2, sizeof l2, "共 %d 页", np);
     draw_text(c, 114 + (116 - text_w(line, 2)) / 2, MSP_CLOSE_Y, 2, 0xffffff, line);
     draw_text(c, 114 + (116 - text_w(l2, 2)) / 2, MSP_CLOSE_Y + 16, 2, 0xffffff, l2);
     int bx0 = (PAGE_W - (np * COLL_PIP - 4)) / 2, by = COLL_Y0 + 3 * COLL_CH + 3;
@@ -15859,7 +15859,7 @@ static void coll_pager(ctx_t *c, int pg, int np) {
     snprintf(line, sizeof line, "第 %d / %d 页", pg + 1, np);
     int ty = MSP_CLOSE_Y + (MSP_CLOSE_H - 14) / 2, tx = 32;   /* (as far in as CLOSE stands from the right) */
     draw_text(c, tx, ty, 2, 0xffffff, line);
-    char widest[32]; snprintf(widest, sizeof widest, "第 %d / %d 页", np, np);   /* (the pips stand still page to page) */
+    char widest[48]; snprintf(widest, sizeof widest, "第 %d / %d 页", np, np);   /* (the pips stand still page to page) */
     int bx0 = tx + text_w(widest, 2) + 12, by = ty + 4;
 #endif
     for (int p = 0; p < np; p++) {
