@@ -4506,7 +4506,7 @@ static target_t target_for_goal(tank_t *t, int idx, goal_id_t goal, bool glance)
     }
     case GOAL_REST:
         /* Clownfish naturally host & hover gently in Bubble-tip Anemone tentacles; other fish tuck inside reef caves! */
-        if ((f->species == FISH_SP_CLOWN || f->species == FISH_SP_BLACKCLOWN) && reef_slot(REEF_ANEMONE)->owned && reef_slot(REEF_ANEMONE)->placed) {
+        if ((f->species == FISH_SP_CLOWN || f->species == FISH_SP_BLACKCLOWN) && reef_allows_corals() && reef_slot(REEF_ANEMONE)->owned && reef_slot(REEF_ANEMONE)->placed) {
             float ax, ay; reef_coral_pos(REEF_ANEMONE, &ax, &ay);
             tg.x = ax + sinf(tm * 0.9f + f->wander) * 10.0f;
             tg.y = ay - 22.0f + cosf(tm * 1.1f + f->wander) * 5.0f;
@@ -4766,7 +4766,7 @@ static void update_fish(tank_t *t, int idx, float dt) {
             if (tank_dist(f->x, f->y, cx, cy) < 42.0f) { stress_drop *= 2.0f; break; }
         }
     }
-    if ((f->species == FISH_SP_CLOWN || f->species == FISH_SP_BLACKCLOWN) && reef_slot(REEF_ANEMONE)->owned && reef_slot(REEF_ANEMONE)->placed) {
+    if ((f->species == FISH_SP_CLOWN || f->species == FISH_SP_BLACKCLOWN) && reef_allows_corals() && reef_slot(REEF_ANEMONE)->owned && reef_slot(REEF_ANEMONE)->placed) {
         float ax, ay; reef_coral_pos(REEF_ANEMONE, &ax, &ay);
         if (tank_dist(f->x, f->y, ax, ay - 20.0f) < 38.0f) {
             stress_drop *= 2.2f;

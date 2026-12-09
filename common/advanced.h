@@ -147,7 +147,8 @@ enum { ADV_ACT_NONE = 0,
        ADV_ACT_BACK,                      /* BACK: the settings page again */
        ADV_ACT_CELL,                      /* a size was SET (adv_cell()): save it, tell the charger */
        ADV_ACT_FIT,                       /* the touch map changed for good (adv_touch_fit()): save it */
-       ADV_ACT_TICK };                    /* a step or a cross taken: the platform's little click, nothing to save */
+       ADV_ACT_TICK,                      /* a step or a cross taken: the platform's little click, nothing to save */
+       ADV_ACT_SWITCH_AB };               /* switch A/B dual-firmware OTA slot and reboot */
 int  adv_touch(float x, float y, bool down, int q);
 void adv_render(uint16_t *fb, int stride);
 /* for tests and the director */

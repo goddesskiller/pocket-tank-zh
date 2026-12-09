@@ -1073,7 +1073,11 @@ int setup_hit(float x, float y) {
         for (int i = 0; i < cnt; i++) {
             int col = i % 4, row = i / 4;
             int cx = MR_GX + col * (MR_CW + MR_GAP), cy = MR_GY + row * (MR_CH + MR_GAP);
-            if (in_box(x, y, cx, cy, MR_CW, MR_CH, 4)) return SETUP_HIT_MARINE_PICK0 + base + i;
+            if (in_box(x, y, cx, cy, MR_CW, MR_CH, 4)) {
+                int sp = base + i;
+                if (reef_allows_species(sp)) return SETUP_HIT_MARINE_PICK0 + sp;
+                return 0;
+            }
         }
         if (in_box(x, y, MR_X + 12, MR_Y + MR_H - 36, 174, 28, 6)) {
             reef_set_tank_type((reef_tank_type() + 1) % TANK_TYPE_N);
@@ -2403,13 +2407,15 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
                 int sp = base + i;
                 int col = i % 4, row = i / 4;
                 int cx = MR_GX + col * (MR_CW + MR_GAP), cy = MR_GY + row * (MR_CH + MR_GAP);
-                bool on = cf->species == sp;
-                render_rect(fb, stride, cx, cy, MR_CW, MR_CH, on ? 0x143540 : C_KEY);
-                render_rect_edge(fb, stride, cx, cy, MR_CW, MR_CH, on ? C_TEXT : C_DIM);
+                bool ok = reef_allows_species(sp);
+                bool on = ok && cf->species == sp;
+                render_rect(fb, stride, cx, cy, MR_CW, MR_CH, on ? 0x143540 : ok ? C_KEY : 0x091318);
+                render_rect_edge(fb, stride, cx, cy, MR_CW, MR_CH, on ? C_TEXT : ok ? C_DIM : 0x1c2b30);
                 if (on) render_rect_edge(fb, stride, cx + 1, cy + 1, MR_CW - 2, MR_CH - 2, C_TEXT);
                 fish_t pf; memset(&pf, 0, sizeof pf); tank_apply_species(&pf, sp);
                 render_fish_preview(fb, stride, cx + MR_CW / 2.0f, cy + 28.0f, 0.92f, pf.color, pf.fin, pf.accent, &pf, FISH_ROOM_ROW, clock + i * 0.5f);
-                text_c(fb, stride, cx + MR_CW / 2, cy + MR_CH - 17, 2, on ? C_TEXT : C_CAPT, SPECIES_NAMES[sp]);
+                text_c(fb, stride, cx + MR_CW / 2, cy + MR_CH - 17, 2, !ok ? C_DIM : on ? C_TEXT : C_CAPT, SPECIES_NAMES[sp]);
+                if (!ok) render_text(fb, stride, cx + MR_CW - 26, cy + 3, 1, 0xff9f43, "禁");
             }
             char ttbuf[40]; snprintf(ttbuf, sizeof ttbuf, "缸型:%s", TANK_TYPE_NAMES[reef_tank_type()]);
             render_button(fb, stride, MR_X + 12, MR_Y + MR_H - 36, 174, 28, 0x0e2a34, C_EDGE, ttbuf, 2);

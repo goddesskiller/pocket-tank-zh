@@ -26678,6 +26678,17 @@ static int selftest_marine(const char *shot_dir) {
     if (reef_water()->no3 >= no3_high) MFAIL("reef_water_change did not reduce NO3");
     reef_water_add_bio();
     if (reef_water()->bio_boost <= 0.0f) MFAIL("reef_water_add_bio did not activate bio boost");
+    /* Test Biotope Linkage rules: FOT blocks corals & jelly; Reef allows corals; Freshwater blocks marine critters */
+    reef_set_tank_type(TANK_TYPE_FOT);
+    if (reef_allows_corals()) MFAIL("FOT tank must disallow corals");
+    if (reef_allows_critter(MCRIT_MINI_JELLY)) MFAIL("FOT tank must disallow delicate mini jelly");
+    if (!reef_allows_critter(MCRIT_CLEANER_SHRIMP)) MFAIL("FOT tank should allow cleaner shrimp");
+    if (!reef_allows_species(FISH_SP_EMPEROR)) MFAIL("FOT tank should allow Emperor Angelfish");
+    reef_set_tank_type(TANK_TYPE_BLACKWATER);
+    if (reef_allows_corals() || reef_allows_critter(MCRIT_CLEANER_SHRIMP)) MFAIL("Blackwater must disallow marine corals/critters");
+    if (!reef_allows_species(FISH_SP_DISCUS) || reef_allows_species(FISH_SP_CLOWN)) MFAIL("Blackwater species filter mismatch");
+    reef_set_tank_type(TANK_TYPE_REEF);
+    if (!reef_allows_corals() || reef_allows_species(FISH_SP_EMPEROR)) MFAIL("Reef tank linkage mismatch");
     /* Save & reload: verify all 5 marine species, all 10 corals, all 3 critters, and water quality survive intact */
     progression_save(&tank);
     reef_reset_defaults();

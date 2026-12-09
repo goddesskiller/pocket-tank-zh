@@ -2444,6 +2444,22 @@ static void tank_task(void *arg) {
           else if (w == SET_TAP_ROTATE) ESP_LOGI(TAG, "settings: rotation %s", v ? (tank.orient_q == 2 ? "LOCKED (turned over)" : tank.orient_q ? "LOCKED (on a side)" : "LOCKED (upright)") : "unlocked (the picture follows the tank)"); }
         { int a = touch_port_take_adv();                                /* the ADVANCED page: a size SET, a touch map kept or dropped */
           if (a == ADV_ACT_CELL) { adv_save(a); battery_port_set_cell(adv_cell()); audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE); }
+          else if (a == ADV_ACT_SWITCH_AB) {
+              const esp_partition_t *other = esp_ota_get_next_update_partition(NULL);
+              esp_app_desc_t desc;
+              if (other && esp_ota_get_partition_description(other, &desc) == ESP_OK) {
+                  ESP_LOGI(TAG, "advanced: switching A/B boot partition to %s (%s)", other->label, desc.version);
+                  audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE);
+                  progression_save(&tank);
+                  if (esp_ota_set_boot_partition(other) == ESP_OK) {
+                      vTaskDelay(pdMS_TO_TICKS(180));
+                      esp_restart();
+                  }
+              } else {
+                  ESP_LOGW(TAG, "advanced: no valid firmware in other OTA slot");
+                  audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE);
+              }
+          }
           else if (a == ADV_ACT_FIT) { adv_save(a); audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE);
               const touch_fit_t *f = adv_touch_fit(), *g = adv_touch_fit_at(tank.orient_q); const touch_cal_t *k = adv_touch_cal();
               ESP_LOGI(TAG, "advanced: touch %s (upright x %.3f %+.1f, y %.3f %+.1f; this way up (%d) x %.3f %+.1f, y %.3f %+.1f; %d sitting%s)",
