@@ -117,6 +117,14 @@
       <p><b>第一步：选择你的微雪开发板型号</b></p>
       <div class="boards" role="radiogroup" aria-label="选择你的开发板"></div>
     </div>
+    <div data-pick-ch>
+      <p><b>第二步：选择要刷入的固件版本（三分支存档 100% 互通，互刷不丢鱼）</b></p>
+      <div class="boards channels" role="radiogroup" aria-label="选择固件版本">
+        <button type="button" role="radio" data-ch="main" aria-checked="true">正式稳定版（推荐）<small>main · 全中文 + 防沉迷 + 完整原版玩法</small></button>
+        <button type="button" role="radio" data-ch="exp" aria-checked="false">多缸型实验版（尝鲜）<small>exp/multi-tank · 6种缸型 + 活石礁石 + 8种海鱼 + 手摆珊瑚 + 造浪蓝灯</small></button>
+        <button type="button" role="radio" data-ch="vanilla" aria-checked="false">纯净原版汉化<small>zh-vanilla · 100% 原版玩法 + 全中文 + 防沉迷</small></button>
+      </div>
+    </div>
     <ol>
       <li><b>用数据线连接开发板与电脑。</b>请务必使用支持数据传输的 USB-C 数据线（部分充电线无法识别串口）。</li>
       <li><b>点击下方红色安装按钮。</b>在弹出的串口列表中选择 <code>USB JTAG/serial debug unit</code>（Linux 下通常为 <code>ttyACM0</code>）。</li>
@@ -250,15 +258,31 @@
     } catch (e) {}
   }
   let picked = null;
+  let pickedCh = 'main';
+  const CH_PREFIX = { main: '', exp: 'exp/', vanilla: 'vanilla/' };
+  function applyManifest() {
+    const b = BOARDS.find(x => x.id === picked) || BOARDS[0];
+    if (!b) return;
+    const pre = CH_PREFIX[pickedCh] || '';
+    installBtn.setAttribute('manifest', pre + b.manifest);
+    freshBtn.setAttribute('manifest', pre + b.erase);
+    stamp();
+  }
+  function chooseChannel(ch) {
+    pickedCh = CH_PREFIX.hasOwnProperty(ch) ? ch : 'main';
+    document.querySelectorAll('.channels button').forEach(e => e.setAttribute('aria-checked', e.dataset.ch === pickedCh));
+    if (picked || BOARDS.length === 1) applyManifest();
+  }
+  document.querySelectorAll('.channels button').forEach(btn => {
+    btn.addEventListener('click', () => chooseChannel(btn.dataset.ch));
+  });
   function choose(id) {
     const b = BOARDS.find(x => x.id === id) || BOARDS[0];
     picked = b.id;
-    installBtn.setAttribute('manifest', b.manifest);
-    freshBtn.setAttribute('manifest', b.erase);
-    document.querySelectorAll('.boards button').forEach(e => e.setAttribute('aria-checked', e.dataset.id === b.id));
+    document.querySelectorAll('.boards:not(.channels) button').forEach(e => e.setAttribute('aria-checked', e.dataset.id === b.id));
     document.querySelectorAll('esp-web-install-button').forEach(e => e.hidden = false);
     document.querySelectorAll('[data-pickfirst]').forEach(e => e.hidden = true);
-    stamp();
+    applyManifest();
   }
   const WORDS = {
     square216: '2.16 寸方屏版',
