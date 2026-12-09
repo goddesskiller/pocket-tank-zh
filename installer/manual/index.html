@@ -606,31 +606,43 @@
       <!-- ===== the buttons ===== -->
       <section class="pg" id="keys" aria-labelledby="h-keys">
         <div class="hd">
-          <h2 id="h-keys">实体按键说明</h2>
-          <p>机身侧面配有两枚按键，其中一枚几乎包揽了日常所有操作。</p>
+          <h2 id="h-keys">实体按键说明（2.16 寸方屏版）</h2>
+          <p>微雪 2.16 寸方屏版顶部边缘共有三枚实体按键（底部居中为 USB-C 接口），其中正中的电源键与右侧的引导键几乎包揽了日常所有操作。</p>
         </div>
         <div class="panel">
-          <h3>按键位置<small>图示为 1.8 寸标准版正面视角，其他型号的按键同样位于机身边缘。2.16 寸方屏版共有三枚按键，电源键 (PWR) 位于正中。1.8 寸标准版与 2.16 寸方屏版的背面均贴有标注各按键名称的贴纸。</small></h3>
+          <h3>按键位置<small>图示为微雪 2.16 寸方屏版（Waveshare ESP32-S3-Touch-AMOLED-2.16）正面视角（USB-C 接口朝下）：顶部自左向右依次为预留键 (KEY)、电源键 (PWR) 与引导键 (BOOT)。翻转至背面查看时，顶部贴纸自左向右依次标注为 BOOT · PWR · KEY。</small></h3>
           <p class="panel-note"><b>缸壁（触摸屏）</b>就是你的主控制器，详见下一页。</p>
-          <div class="keys-pair">
-          <div class="diagram photo">
-            <svg viewBox="0 0 1180 748" role="img" aria-label="开发板右前方实拍图：右侧边缘顶部为引导键 (BOOT)，中部为 USB-C 接口，底部为电源键 (PWR)">
-              <image href="./assets/boards/amoled18-angle.webp" x="0" y="0" width="720" height="748"/>
-              <g class="lead"><path d="M548 275 L790 230"/><path d="M640 400 L790 400"/><path d="M486 485 L790 570"/></g>
-              <circle class="dot" cx="548" cy="275" r="7"/><circle class="dot" cx="640" cy="400" r="7"/><circle class="dot" cx="486" cy="485" r="7"/>
-              <text class="h" x="805" y="222">引导键 (BOOT)</text><text x="805" y="252">长按 5 秒并轻触屏幕：重置</text>
-              <text class="h" x="805" y="392">USB-C 接口</text><text x="805" y="422">用于充电与首次刷机安装</text>
-              <text class="h" x="805" y="562">电源键 (PWR)</text><text x="805" y="592">休眠与唤醒</text>
+          <div class="diagram photo" style="max-width:100%">
+            <svg viewBox="0 0 1180 748" role="img" aria-label="微雪 2.16 寸方屏版正面实拍图与真实键位标注：顶部左为预留键 KEY，顶部中为电源键 PWR，顶部右为引导键 BOOT，底部居中为 USB-C 接口">
+              <image href="./assets/boards/amoled216-front.webp" x="0" y="0" width="720" height="748"/>
+              <g class="lead">
+                <path d="M456 119 L740 165 L790 165"/>
+                <path d="M349 119 L349 62 L740 62 L790 315"/>
+                <path d="M242 119 L242 36 L760 36 L790 465"/>
+                <path d="M349 622 L740 622 L790 622"/>
+              </g>
+              <circle class="dot" cx="456" cy="119" r="8"/>
+              <circle class="dot" cx="349" cy="119" r="8"/>
+              <circle class="dot" cx="242" cy="119" r="8"/>
+              <circle class="dot" cx="349" cy="622" r="8"/>
+              <text class="h" x="805" y="158">引导键 (BOOT · 顶右)</text>
+              <text x="805" y="188">连按两下：我的鱼缸；长按 5 秒+轻触：重置/高级设置</text>
+              <text class="h" x="805" y="308">电源键 (PWR · 顶中)</text>
+              <text x="805" y="338">短按休眠与唤醒；长按 10 秒强制关机</text>
+              <text class="h" x="805" y="458">预留键 (KEY · 顶左)</text>
+              <text x="805" y="488">GPIO 18 扩展按键（当前固件未使用）</text>
+              <text class="h" x="805" y="615">USB-C 接口（底部居中）</text>
+              <text x="805" y="645">用于 5V 充电与浏览器首次一键刷机</text>
             </svg>
           </div>
-          <figure class="fig back-photo"><img src="./assets/boards/amoled18-back.webp" alt="1.8 寸标准版背面照：左侧边缘的贴纸自上而下标明了 BOOT、USB-C 与 PWR" width="720" height="747" loading="lazy"><figcaption>1.8 寸标准版的背面。边缘贴纸清晰标出了各接口与按键位置：上方为 BOOT，中间为 USB-C，下方为 PWR。2.16 寸方屏版背面同样贴有三键标注贴纸。</figcaption></figure>
-          </div>
           <dl class="plates">
-            <dt>PWR &middot; 短按</dt><dd><b>进入休眠。</b>鱼缸会先保存进度，随后熄屏。休眠期间时间依然会继续流逝。</dd>
-            <dt>PWR &middot; 再次按下</dt><dd><b>唤醒屏幕。</b>如果休眠时间不到 20 分钟（1.75 寸挂件版为 1 小时），轻按即可瞬间回到离开时的画面。超过该时间后设备会自动完全关机以省电，此时请稳稳按住电源键 (PWR) 约一秒钟。大约一秒后鱼缸便会重启，小鱼们已经度过了你离开的这段时光。</dd>
-            <dt>PWR &middot; 长按</dt><dd><b>强制关机。</b>无论当前处于何种状态，长按 10 秒即可立即关闭设备。之后长按 1 秒即可重新开机，最多只会损失几分钟的进度。</dd>
-            <dt>BOOT &middot; 连按两下</dt><dd><b>我的鱼缸。</b>打开「我的鱼缸」页面：可在此切换架上的多座鱼缸，或开启触控锁。详见<a href="#tanks">我的鱼缸</a>。</dd>
-            <dt>长按 BOOT 5 秒 + 轻触屏幕</dt><dd><b>重新开始。</b>按住引导键 (BOOT) 保持 5 秒，在保持按住的同时轻触屏幕，即可弹出「重新开始？」页面，内含两个选项。<b>「重置当前鱼缸」</b>会让当前屏幕上的鱼缸重新以两条新鱼苗开局，但你的沙币与其他鱼缸都会完整保留。<b>「清除全部数据」</b>会清空所有鱼缸与全部沙币，让开发板恢复出厂状态；该页面附带一个默认未勾选的「同时忘记 Wi-Fi」复选框，勾选后也会一并清除已保存的 Wi-Fi 信息。随后按住「长按以清除」按钮 3 秒即可执行，中途松手则不会清除任何数据。若想保留一切，轻点「返回」或「取消」，或静置页面 20 秒自动退出即可。</dd>
+            <dt>PWR（顶中） &middot; 短按</dt><dd><b>进入休眠。</b>鱼缸会先保存进度，随后熄屏。休眠期间时间依然会继续流逝。</dd>
+            <dt>PWR（顶中） &middot; 再次按下</dt><dd><b>唤醒屏幕。</b>如果休眠时间不到 20 分钟，轻按即可瞬间回到离开时的画面。超过该时间后设备会自动完全关机以省电，此时请稳稳按住电源键 (PWR) 约一秒钟。大约一秒后鱼缸便会重启，小鱼们已经度过了你离开的这段时光。</dd>
+            <dt>PWR（顶中） &middot; 长按</dt><dd><b>强制关机。</b>无论当前处于何种状态，长按 10 秒即可立即关闭设备。之后长按 1 秒即可重新开机，最多只会损失几分钟的进度。</dd>
+            <dt>BOOT（顶右） &middot; 连按两下</dt><dd><b>我的鱼缸。</b>打开「我的鱼缸」页面：可在此切换架上的多座鱼缸，或开启触控锁。详见<a href="#tanks">我的鱼缸</a>。</dd>
+            <dt>设置页长按 BOOT 5 秒 + 轻触</dt><dd><b>高级设置（家长入口）。</b>在「设置」页面按住引导键 (BOOT) 5 秒并轻触屏幕，可打开隐藏的「高级设置」，点击底部左侧的<b>「防沉迷」</b>管理 10 分钟限制、夜间护眼与家长密码，或校准触控与电池容量。</dd>
+            <dt>主界面长按 BOOT 5 秒 + 轻触</dt><dd><b>重新开始。</b>在主界面按住引导键 (BOOT) 5 秒并轻触屏幕，弹出「重新开始？」页面：<b>「重置当前鱼缸」</b>会让当前鱼缸重新以两条新鱼苗开局（保留沙币与其他鱼缸）；<b>「清除全部数据」</b>会清空所有鱼缸与全部沙币恢复出厂（可勾选「同时忘记 Wi-Fi」）。按住「长按以清除」3 秒即可执行，松手取消。</dd>
+            <dt>KEY（顶左）</dt><dd><b>硬件预留键（GPIO 18）。</b>2.16 寸方屏板载的第三枚自定义按键，当前固件暂未分配功能，误触无影响。</dd>
           </dl>
         </div>
         <p class="nb warn"><b>插线时请留意别误触引导键 (BOOT)。</b>如果在插入 USB-C 线时按住了 BOOT 键，开发板会进入刷机模式，屏幕将保持黑屏。只需拔掉数据线，不碰任何按键重新插回，再按住电源键 (PWR) 一秒即可恢复正常。</p>
