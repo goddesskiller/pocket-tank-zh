@@ -132,10 +132,10 @@ enum { HN_END_GOT, HN_END_NOT_FOUND, HN_END_NO_JOIN, HN_END_NO_TIME, HN_END_RADI
 #define HOME_NET_END_MS 2000
 static inline const char *home_net_end_line(int end) {
     switch (end) {
-    case HN_END_NOT_FOUND: return "NO NETWORK FOUND";
-    case HN_END_NO_JOIN:   return "COULD NOT JOIN THE NETWORK";
-    case HN_END_NO_TIME:   return "NO TIME FROM THE INTERNET";
-    case HN_END_RADIO:     return "THE RADIO DID NOT ANSWER";
+    case HN_END_NOT_FOUND: return "未搜索到网络";
+    case HN_END_NO_JOIN:   return "无法连接该网络";
+    case HN_END_NO_TIME:   return "无法获取网络时间";
+    case HN_END_RADIO:     return "无线模块无响应";
     default:               return NULL;
     }
 }
@@ -157,9 +157,9 @@ static inline bool home_net_name_shows(const char *s, size_t max) {
 #define HOME_NET_NAME_MAX 24
 /* the line while it looks: out gets LOOKING FOR <NAME> (capitals) or CHECKING THE TIME */
 static inline void home_net_look_line(char *out, size_t cap, int nsaved, const char *name, bool joined) {
-    if (joined || nsaved != 1 || !home_net_name_shows(name, HOME_NET_NAME_MAX) || cap < 13 + HOME_NET_NAME_MAX) {
-        snprintf(out, cap, "CHECKING THE TIME"); return; }
-    size_t k = 0; const char *p = "LOOKING FOR ";
+    if (joined || nsaved != 1 || !home_net_name_shows(name, HOME_NET_NAME_MAX) || cap < 14 + HOME_NET_NAME_MAX) {
+        snprintf(out, cap, "正在校准时间"); return; }
+    size_t k = 0; const char *p = "正在搜索 ";
     while (*p) out[k++] = *p++;
     for (; *name; name++) out[k++] = (*name >= 'a' && *name <= 'z') ? (char)(*name - 32) : *name;
     out[k] = 0;

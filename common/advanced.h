@@ -125,9 +125,9 @@ void adv_set_reach(float x0, float x1, float y0, float y1);
    first joined one kept from before); the turned sitting kept - DONE, both (DONE is a page of its own: a check mark, DONE,
    TOUCH CALIBRATION SAVED., OK; adv_touch_msg() still tells the two apart, for tests). The turned sitting cut short, missed or not joining the first - the TOUCH
    page with the line: the first is still saved, alone */
-#define ADV_MSG_SAVED_ONE  "SAVED FOR ONE WAY UP"
-#define ADV_MSG_SAVED_BOTH "SAVED FOR BOTH WAYS UP"
-#define ADV_MSG_TURN_FAIL  "SAVED FOR ONE WAY UP ONLY"
+#define ADV_MSG_SAVED_ONE  "已保存单方向校准"
+#define ADV_MSG_SAVED_BOTH "已保存双方向校准"
+#define ADV_MSG_TURN_FAIL  "仅保存了单方向校准"
 /* EVERY FRAME, before the picture and the touch port take their way up: shown = the way up the platform would show (the
    live one, ROTATION's lock, the watch's SCREEN), live = the IMU's reading now (-1: none to go by - the watch). Returns the
    way up to show and to read the touch in: shown, except during the turned sitting (TURN IT OVER, its crosses, its check):

@@ -752,7 +752,7 @@ void update_tick(float dt) {
                 message("机型不符", "此更新适用于其他机型，", false, "未更改任何数据", NULL, 0, NULL, 0);
             else if (!crossgrade() && !newer(m)) { message("已是最新", "你的鱼缸已是最新版本", false, "", NULL, 0, NULL, 0); s.step = STEP_UP_TO_DATE; }
             else if (m->needs_cable || (min_from_num(m) && min_from_num(m) > (uint32_t)PT_RELEASE_NUM))
-                message("需有线更新", "请通过数据线访问以下地址", false, "POCKETANK.COM/INSTALL", NULL, 0, NULL, 0);
+                message("需有线更新", "请用电脑打开中文网页刷机站", false, "连线一键无损更新", NULL, 0, NULL, 0);
             else go(STEP_OFFER, UPD_PG_OFFER);
         } else if (st == NET_FAILED) fail(net_port_fail_reason());
         break; }

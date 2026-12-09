@@ -219,15 +219,15 @@ const uint32_t CORAL_PAL[CORAL_N] = { 0xff7a1e, 0xf2698f, 0xd24bb4, 0x8a5be0, 0x
  * orange coral, purple tubes, a cyan brain; LAGOON pink / blue / lime;
  * DUSK magenta / teal / gold */
 const cluster_scheme_t CLUSTER_SCHEMES[CLUSTER_SCHEME_N] = {
-    { "REEF",   0xff6a2a, 0x9b4fe0, 0x5fd8e8 },
-    { "LAGOON", 0xf25c8a, 0x3f8ff0, 0xb9f04a },
-    { "DUSK",   0xd24bb4, 0x2ec9b4, 0xf2c23a },
+    { "珊瑚礁", 0xff6a2a, 0x9b4fe0, 0x5fd8e8 },
+    { "泻湖",   0xf25c8a, 0x3f8ff0, 0xb9f04a },
+    { "暮色",   0xd24bb4, 0x2ec9b4, 0xf2c23a },
 };
 
-const char *const SHAPE_NAMES[SHAPE_N]     = { "CLASSIC", "SLENDER", "BULBOUS" };
-const char *const FINS_NAMES[FINS_N]       = { "CLASSIC", "VEIL", "SAIL" };
-const char *const PATTERN_NAMES[PATTERN_N] = { "BARS", "MASK", "EYE BAND", "SOLID" };
-const char *const GENE_NAMES[GENE_N]       = { "SHAPE", "FINS", "PATTERN", "BODY", "MARKINGS" };
+const char *const SHAPE_NAMES[SHAPE_N]     = { "经典", "修长", "圆润" };
+const char *const FINS_NAMES[FINS_N]       = { "经典鳍", "纱尾鳍", "高帆鳍" };
+const char *const PATTERN_NAMES[PATTERN_N] = { "条纹", "面罩纹", "眼带纹", "纯色" };
+const char *const GENE_NAMES[GENE_N]       = { "体型", "鱼鳍", "花纹", "体色", "纹色" };
 int tank_gene_values(int g) { return g == GENE_SHAPE ? SHAPE_N : g == GENE_FINS ? FINS_N : g == GENE_PATTERN ? PATTERN_N : LOOK_N; }
 
 /* heredity's stream: xorshift like rng, its own state (tank_t.gene_rng) */
@@ -3100,9 +3100,9 @@ bool tank_seahorse_post(tank_t *t, int item, int n) {
     return true;
 }
 const char *tank_seahorse_holding(const tank_t *t) {
-    if (t->sh_akind == SH_ANCHOR_BLADE) return t->sh_bed >= 0 && tank_veg_kind(t, t->sh_bed) == VEG_KIND_SWORD ? "A LEAF" : "A BLADE";
-    if (t->sh_akind == SH_ANCHOR_POST) return t->sh_aitem == 2 ? "THE CASTLE" : t->sh_aitem == 3 ? "THE CORAL" : t->sh_aitem == 9 ? "THE VOLCANO" : t->sh_aitem == 12 ? "THE TREE" : "THE REEF";
-    return "THE SAND";
+    if (t->sh_akind == SH_ANCHOR_BLADE) return t->sh_bed >= 0 && tank_veg_kind(t, t->sh_bed) == VEG_KIND_SWORD ? "宽叶水草" : "细叶水草";
+    if (t->sh_akind == SH_ANCHOR_POST) return t->sh_aitem == 2 ? "城堡" : t->sh_aitem == 3 ? "珊瑚" : t->sh_aitem == 9 ? "火山" : t->sh_aitem == 12 ? "节日树" : "珊瑚礁";
+    return "沙底";
 }
 bool tank_seahorse_hit(const tank_t *t, float x, float y) {
     if (!tank_crit_in(t, SD_ITEM_SEAHORSE) || t->sh_x < 0) return false;

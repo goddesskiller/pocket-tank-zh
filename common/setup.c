@@ -2212,16 +2212,16 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
             int x = KG_X + kg_col(k) * KG_PX, y = KG_Y + kg_row(k) * KG_PY, w = kg_w(k);
             render_rect(fb, stride, x, y, w, KG_H, C_KEY);
             render_rect_edge(fb, stride, x, y, w, KG_H, C_DIM);
-            char lab[4] = { (char)('A' + k), 0 };
-            if (k == SETUP_KEY_DEL) strcpy(lab, "DEL");
+            char lab[8] = { (char)('A' + k), 0 };
+            if (k == SETUP_KEY_DEL) strcpy(lab, "退格");
             render_text(fb, stride, x + (w - render_text_w(lab, 2)) / 2, y + (KG_H - 14) / 2, 2, C_TEXT, lab);
         } else for (int cell = 0; cell < KP_COLS * KP_ROWS; cell++) {
             int k = kp_key(cell), x = KP_X + (cell % KP_COLS) * KP_PX, y = KP_Y + (cell / KP_COLS) * KP_PY;
             bool special = k >= 26;
             render_rect(fb, stride, x, y, KP_W, KP_H, special ? C_INNER : C_KEY);
             render_rect_edge(fb, stride, x, y, KP_W, KP_H, special ? C_EDGE : C_DIM);
-            char lab[4] = { (char)('A' + k), 0 };
-            if (k == SETUP_KEY_DEL) strcpy(lab, "DEL");
+            char lab[8] = { (char)('A' + k), 0 };
+            if (k == SETUP_KEY_DEL) strcpy(lab, "退格");
             if (k == SETUP_KEY_PAGE) strcpy(lab, s_kb_page ? "A-M" : "N-Z");
             render_text(fb, stride, x + (KP_W - render_text_w(lab, 3)) / 2, y + (KP_H - 21) / 2, 3, C_TEXT, lab);
         }
