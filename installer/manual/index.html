@@ -367,11 +367,10 @@
     <nav class="nav" aria-label="主导航">
       <a class="hide-md" href="https://pocketank.com/#what">项目介绍</a>
       <a class="hide-md" href="https://pocketank.com/hardware/">硬件支持</a>
-      <a class="hide-md" href="https://pocketank.com/#get">获取设备</a>
-      <a class="hide-md" href="https://pocketank.com/#new">系统更新</a>
-      <a class="hide-md" href="https://pocketank.com/#community">玩家社区</a>
-      <a class="hide-md" href="https://pocketank.com/#list">关注动态</a>
-      <a class="btn small" href="https://pocketank.com/install/">安装</a>
+      <a class="hide-md" href="#boards">硬件支持</a>
+      <a class="hide-md" href="#guard">防沉迷护眼</a>
+      <a class="hide-md" href="https://github.com/goddesskiller/pocket-tank-zh">中文版源码</a>
+      <a class="btn small" href="../">一键安装</a>
       <button class="burger" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
         <span class="sr-only" data-menu-label>打开菜单</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
@@ -381,15 +380,12 @@
   <div class="menu" id="site-menu" hidden data-menu>
     <div class="wrap">
       <nav class="menu-links" aria-label="菜单">
-        <a href="https://pocketank.com/#what">项目介绍</a>
-        <a href="https://pocketank.com/hardware/">硬件支持</a>
-        <a href="https://pocketank.com/#get">获取设备</a>
-        <a href="https://pocketank.com/#new">系统更新</a>
-        <a href="https://pocketank.com/#community">玩家社区</a>
-        <a href="https://pocketank.com/help/">帮助中心</a>
-        <a href="https://pocketank.com/manual/" aria-current="page">使用手册</a>
-        <a href="https://pocketank.com/chatter/">开发随笔</a>
-        <a class="btn" href="https://pocketank.com/install/">安装赛博鱼缸</a>
+        <a href="#boards">硬件支持</a>
+        <a href="#start">开缸引导</a>
+        <a href="#guard">家长防沉迷</a>
+        <a href="./" aria-current="page">中文用户手册</a>
+        <a href="https://github.com/goddesskiller/pocket-tank-zh">中文版 GitHub</a>
+        <a class="btn" href="../">浏览器一键安装</a>
       </nav>
       <div class="menu-list">
         <span class="eyebrow">邮件通讯</span>
@@ -476,8 +472,9 @@
           <li class="sec">设备与管理</li>
           <li><a href="#sleep"><span>休眠与电池</span><span class="dots"></span><span class="n">31</span></a></li>
           <li><a href="#settings"><span>设置与系统更新</span><span class="dots"></span><span class="n">32</span></a></li>
-          <li><a href="#tanks"><span>我的鱼缸</span><span class="dots"></span><span class="n">33</span></a></li>
-          <li><a href="#trouble"><span>常见问题排查</span><span class="dots"></span><span class="n">34</span></a></li>
+          <li><a href="#guard"><span>家长防沉迷与夜间护眼</span><span class="dots"></span><span class="n">33</span></a></li>
+          <li><a href="#tanks"><span>我的鱼缸</span><span class="dots"></span><span class="n">34</span></a></li>
+          <li><a href="#trouble"><span>常见问题排查</span><span class="dots"></span><span class="n">35</span></a></li>
         </ol>
         <span class="pno"></span>
       </section>
@@ -584,19 +581,19 @@
             <figure class="fig"><img src="./assets/manual/setup-body.webp" alt="为第一条小鱼挑选体型：展示台上的成鱼带有两个拖拽控制柄，下方是修长、经典、圆润三个预设按钮" width="448" height="368" loading="lazy"><figcaption>「体型」页面。在展示台上滑动手指即可自由拉伸鱼身。</figcaption></figure>
             <figure class="fig"><img src="./assets/manual/setup-fins.webp" alt="为第一条小鱼挑选鱼鳍：长飘逸纱尾带有三个控制柄，下方是经典鳍、飘逸纱鳍、高帆鳍预设按钮" width="448" height="368" loading="lazy"><figcaption>「鱼鳍」页面。</figcaption></figure>
             <figure class="fig"><img src="./assets/manual/setup-colors-v2.webp" alt="为第一条小鱼挑选配色：体色与花纹色块排布整齐，下方有三种花纹图案选项" width="448" height="368" loading="lazy"><figcaption>「配色」页面。</figcaption></figure>
-            <figure class="fig"><img src="./assets/manual/setup-name-v2.webp" alt="在字母滚轮上为小鱼命名" width="448" height="368" loading="lazy"><figcaption>字母滚轮。按住字母上下滑动即可转动滚轮，也可以轻点小箭头切换。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/setup-name-v2.webp" alt="在中文 2 字预设昵称滚轮上为小鱼命名" width="448" height="368" loading="lazy"><figcaption>中文 2 字预设昵称滚轮。上下滑动或点上下箭头切换 36 个中文昵称，也可点击底部按钮切换字母拼写。</figcaption></figure>
           </div>
           <div>
             <h4 class="tag">欢迎界面</h4>
-            <p>全新鱼缸会在流动的水景之上展开一段简短的引导。轻点「下一步」即可开始。</p>
+            <p>全新鱼缸会在流动的水景之上展开一段简短的引导（若首次开机启用了家长防沉迷，会先完成防沉迷引导）。轻点「下一步」即可开始。</p>
             <h4 class="tag">体型</h4>
             <p>亲手设计你的第一条小鱼。大鱼预览的是它「长大后」的模样，圈出来的小鱼苗则是它「现在」的样子。将手指放在展示台任意位置拖动：左右拖动可调长短，上下拖动可调高矮胖瘦。鱼身会跟随你的手指实时变化，控制柄会指示当前的拉伸方向。你也可以直接点选「修长」、「经典」或「圆润」预设。点击「随机」让系统帮你搭配，不满意可点「撤销」退回。</p>
             <h4 class="tag">鱼鳍</h4>
             <p>左右拖动可调整尾鳍长短；在鱼身中线上方上下拖动可调整背鳍，在下方上下拖动可调整腹鳍。也可以直接点选「经典鳍」、「飘逸纱鳍」或「高帆鳍」。</p>
             <h4 class="tag">配色</h4>
             <p>挑选鱼的底色、花纹（条纹、面罩纹或眼带纹）以及花纹颜色。如果想保留纯色无纹，只需再次点击已选中的花纹即可取消。点击双向箭头可以互换底色与花纹色。</p>
-            <h4 class="tag">起名</h4>
-            <p>在字母滚轮上为它起个名字，旁边还会展示它成年后的模样。接着用同样的四个步骤设计第二条小鱼。点按「返回」和「下一步」都会保留你之前的所有选择。</p>
+            <h4 class="tag">起名（中文 2 字昵称滚轮）</h4>
+            <p>中文版专属提供 <b>36 个精选 2 字中文预设昵称</b>（泡泡、团子、糯米、锦鲤、星河等）：在屏幕中央上下滑动或轻点上下箭头即可快速选名，同时兼容原版 8 字节存档格式。如需输入英文或拼音，轻点底部「上下滑动 · 切换字母」即可切回 7 格 A–Z 字母滚轮。接着用同样步骤设计第二条小鱼。</p>
             <h4 class="tag">摆放气泡</h4>
             <p>沿着缸底左右拖动气泡柱，气泡会跟着你的手指移动。选好位置后轻点「完成」。</p>
             <h4 class="tag">照料贴士</h4>
@@ -1514,7 +1511,36 @@
             <p>如果检测到新版本，请按住「长按以更新」按钮一秒钟。轻点一下不会触发，请一直按住直到按钮进度条填满（在圆屏版上，文字会分两行显示）。随后鱼缸会自动下载新版本、校验完整性并重启进入新系统。你的小鱼们都会安然无恙地待在原地。若电量低于约 20%，系统会先提醒你插上电源。</p>
             <p><b>Wi-Fi 管理。</b>鱼缸最多可记住三个网络，并自动连接当前搜到的那一个，所以带着鱼缸在两地往返也无需反复输密码。系统更新页的「Wi-Fi」一行会显示已保存的网络数量，轻触可查看详情。带勾选标记和「上次使用」字样的是最近连过的网络；轻触「忘记」，再点「确定？」即可删除。点「添加网络」可保存新网络。若已存满三个，添加第四个时会替换掉最久未使用的那一个，鱼缸会提前告诉你被替换的网络名称。</p>
             <p>万一更新过程出现意外，鱼缸会自动回退到原来的版本。Wi-Fi 仅在核对时间或检查更新时才会开启；负责两台鱼缸互通的无线电也只在联机期间工作。日常养鱼完全不需要联网。</p>
-            <p class="nb"><b>我们的承诺：</b>每一个新版本都能兼容读取所有旧版存档。无论经历多少次更新，你的小鱼、名字、徽章和沙币都会完好如初。</p>
+            <p class="nb"><b>浏览器一键刷机与升级：</b>无需安装任何编程环境，用电脑版 Chrome 或 Edge 打开本项目的<a href="../">中文网页刷机站</a>，插上 USB-C 数据线并选择 <b>2.16 寸方屏版（或其他微雪支持型号）</b>，点一下即可完成安装或无损升级，绝不擦除你的小鱼、名字、徽章和沙币。</p>
+          </div>
+        </div>
+        <span class="pno"></span>
+      </section>
+
+      <!-- ===== parent anti-addiction & eye-care (CN edition) ===== -->
+      <section class="pg" id="guard" aria-labelledby="h-guard">
+        <div class="hd">
+          <h2 id="h-guard">家长防沉迷与夜间护眼</h2>
+          <p>中文版内置护眼防沉迷系统：连续游玩 10 分钟自动关灯休眠，支持 1 小时定时冷却、家长 4 位数字密码解锁与 22:00–07:00 夜间护眼。</p>
+        </div>
+        <div class="rw">
+          <div>
+            <figure class="fig"><img src="./assets/manual/guard-setup.webp" alt="首次开机家长防沉迷设置页面" width="448" height="368" loading="lazy"><figcaption>初次开机引导：设置 4 位家长密码或选择跳过。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/guard-lock.webp" alt="护眼休息中全屏锁屏与剩余休息倒计时" width="448" height="368" loading="lazy"><figcaption>连续游玩满 10 分钟后自动关灯休眠，唤醒显示剩余休息时间。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/guard-pin.webp" alt="3x4 大号数字密码键盘与输错冷却提示" width="448" height="368" loading="lazy"><figcaption>3×4 大号密码键盘，输错触发 3 秒 / 10 秒防乱按冷却。</figcaption></figure>
+            <figure class="fig"><img src="./assets/manual/guard-settings.webp" alt="隐藏高级设置内的防沉迷护眼设置页" width="448" height="368" loading="lazy"><figcaption>通过隐藏「高级设置」验证旧密码后可随时调整。</figcaption></figure>
+          </div>
+          <div>
+            <h4 class="tag">初次开机引导</h4>
+            <p>全新设备首次开机时会自动弹出「家长防沉迷设置」页：家长可用 3×4 大号数字键盘输入并二次确认 4 位数字密码，立即开启 10 分钟护眼保护；若暂不需要，轻点「暂不设置（跳过）」即可关闭并进入正常开缸流程，后续不再弹窗打扰。</p>
+            <h4 class="tag">连续玩 10 分钟自动关灯休眠</h4>
+            <p>亮屏累计使用满 <b>10 分钟</b> 后，鱼缸会自动熄灯并进入硬件休眠。休眠期间唤醒屏幕会显示「休息一下」全屏遮罩并拦截全部鱼缸触控：必须休息满 <b>1 小时</b> 自动解锁，或点击「输入家长密码解锁」立刻继续游玩。</p>
+            <h4 class="tag">防息屏与重启绕过</h4>
+            <p>已用时长会定期自动写入闪存，并在进入休眠前保存。只有连续息屏/休眠满 <b>60 分钟</b> 才会清零计时——短按 <kbd>PWR</kbd> 息屏再亮屏或重启板子都不会重置 10 分钟。输入密码时若输错会冷却 <b>3 秒</b>，连续输错 3 次冷却 <b>10 秒</b>，防止孩子乱按试密码。</p>
+            <h4 class="tag">夜间护眼时段（22:00–07:00）</h4>
+            <p>开启后，每晚 22:00 至次日 07:00 鱼缸会自动关灯进入「小鱼睡觉啦」休眠模式（次日 7 点自动唤醒），期间家长也可输入密码临时解锁 10 分钟。</p>
+            <h4 class="tag">隐藏家长管理入口</h4>
+            <p>在「设置」页面中 <b>长按 <kbd>BOOT</kbd> 键 5 秒再轻触屏幕</b> 可进入隐藏的「高级设置」，点击底部左侧的 <b>「防沉迷」</b> 按钮并验证旧密码后，即可自由开启/关闭防沉迷、切换夜间护眼或修改 4 位家长密码。</p>
           </div>
         </div>
         <span class="pno"></span>
@@ -1605,40 +1631,27 @@
     </div>
     <nav aria-labelledby="foot-tank">
       <h2 id="foot-tank">你的鱼缸</h2>
-      <a href="https://pocketank.com/install/">安装固件</a>
-      <a href="https://pocketank.com/hardware/">硬件清单</a>
-      <a href="https://pocketank.com/updates/">更新日志</a>
-      <a href="https://pocketank.com/backup/">存档备份</a>
+      <a href="../">中文网页一键刷机</a>
+      <a href="#boards">硬件清单</a>
+      <a href="#guard">家长防沉迷</a>
+      <a href="#trouble">常见问题排查</a>
     </nav>
     <nav aria-labelledby="foot-learn">
       <h2 id="foot-learn">了解与帮助</h2>
-      <a href="https://pocketank.com/manual/">用户手册</a>
-      <a href="https://pocketank.com/help/">帮助中心</a>
-      <a href="https://pocketank.com/chatter/">开发日志</a>
+      <a href="./">中文用户手册</a>
+      <a href="https://github.com/goddesskiller/pocket-tank-zh">中文版源码 (GitHub)</a>
+      <a href="https://github.com/mediacutlet/pocket-tank">原版上游仓库</a>
     </nav>
     <nav aria-labelledby="foot-community">
-      <h2 id="foot-community">社区</h2>
+      <h2 id="foot-community">原项目社区</h2>
       <a href="https://pocketank.com/discord">Discord</a>
-      <a href="https://www.patreon.com/stratobuilds">Patreon</a>
       <a href="https://www.youtube.com/@StratoBuilds">YouTube</a>
-      <a href="https://pocketank.com/#list">邮件订阅</a>
-      <a href="https://github.com/mediacutlet/pocket-tank">GitHub</a>
+      <a href="https://pocketank.com/">原版官网</a>
     </nav>
   </div>
   <div class="wrap foot-fine">
-    <div>&copy; 2026 <a href="https://stratobuilds.com">StratoBuilds</a> (Strato Doumanis) &middot; 简体中文汉化版</div>
-    <a href="https://pocketank.com/privacy/">隐私政策</a>
-    <button type="button" class="linkish" data-consent-open>统计偏好设置</button>
+    <div>原项目 &copy; 2026 <a href="https://stratobuilds.com">StratoBuilds</a> (Strato Doumanis) &middot; PolyForm Noncommercial 1.0.0 &middot; 简体中文汉化版</div>
   </div>
 </footer>
-<!-- the consent card: shown once, until the visitor chooses (site.js) -->
-<div class="consent" hidden data-consent role="region" aria-label="统计偏好选择">
-  <p><b>可以统计你的访问吗？</b>我们使用 Google Analytics 了解访客如何浏览本站。无广告，绝不出售数据。<a href="https://pocketank.com/privacy/#analytics">隐私政策</a></p>
-  <div class="consent-actions">
-    <button type="button" class="btn small" data-consent-choice="granted">允许</button>
-    <button type="button" class="btn small ghost" data-consent-choice="denied">不必了</button>
-  </div>
-</div>
-
 </body>
 </html>

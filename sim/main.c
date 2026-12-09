@@ -26518,6 +26518,168 @@ static int selftest_guard(const char *shot_dir) {
     #undef GFAIL
 }
 
+static int manual_shots(const char *dir) {
+    static uint16_t fb[TANK_W * TANK_H];
+    char path[512], sav[256];
+    snprintf(sav, sizeof sav, "%s/manual_shots.sav", dir);
+    setenv("POCKET_TANK_SAVE", sav, 1);
+    remove(sav);
+    persist_port_blob_forget("guard");
+
+    #define MSHOT(name) do { snprintf(path, sizeof path, "%s/%s.ppm", dir, (name)); write_ppm(path, fb); } while (0)
+
+    /* 1. First-run setup screens: body, fins, colors, Chinese 2-char naming wheel */
+    tank_init(&tank, 2026);
+    tank_new_population(&tank);
+    tank_ensure_ids(&tank);
+    setup_begin(&tank);
+    for (int i = 0; i < 15; i++) tank_tick(&tank, 1.0f / 30.0f, advisor_rules);
+    setup_activate(&tank, SETUP_HIT_NEXT); /* BODY */
+    render_tank(&tank, fb, TANK_W); render_setup(&tank, fb, TANK_W, tank.clock); MSHOT("setup-body");
+    setup_activate(&tank, SETUP_HIT_NEXT); /* FINS */
+    render_tank(&tank, fb, TANK_W); render_setup(&tank, fb, TANK_W, tank.clock); MSHOT("setup-fins");
+    setup_activate(&tank, SETUP_HIT_NEXT); /* COLORS */
+    render_tank(&tank, fb, TANK_W); render_setup(&tank, fb, TANK_W, tank.clock); MSHOT("setup-colors-v2");
+    setup_activate(&tank, SETUP_HIT_NEXT); /* NAME (Chinese 2-char wheel) */
+    setup_activate(&tank, SETUP_HIT_UP);   /* 泡泡 */
+    render_tank(&tank, fb, TANK_W); render_setup(&tank, fb, TANK_W, tank.clock); MSHOT("setup-name-v2");
+    setup_cancel(&tank);
+
+    /* 2. Populate rich Chinese tank for cards, tools, keeper, shop, lab, paragon */
+    tank_set_name(&tank, 0, "泡泡");
+    tank_set_name(&tank, 1, "锦鲤");
+    tank_make_fish(&tank, 2, 2, 0.7f, 0.7f, STAGE_ELDER);
+    tank.n_fish = 3;
+    tank_set_name(&tank, 2, "团子");
+    tank.fish[0].stage = STAGE_ADULT; tank.fish[0].size = 1.15f; tank.fish[0].trust = 8.5f; tank.fish[0].eaten = 42;
+    tank.fish[1].stage = STAGE_ADULT; tank.fish[1].size = 1.12f; tank.fish[1].trust = 9.2f; tank.fish[1].eaten = 55;
+    tank.fish[2].stage = STAGE_ELDER; tank.fish[2].size = 1.32f; tank.fish[2].trust = 10.0f; tank.fish[2].eaten = 95;
+    tank.sd_balance = 680;
+    tank.sd_unlocks |= SD_ITEM_PLANT | SD_ITEM_SNAIL | SD_ITEM_CASTLE | SD_ITEM_CRAB | SD_ITEM_OCTOPUS;
+    tank.castle_stage = 1;
+    tank_plant_place(&tank); tank_snail_place(&tank); tank_castle_place(&tank); tank_crab_place(&tank);
+    tank_set_crit_name(&tank, CRIT_NAME_SNAIL, "糯米");
+    tank_set_crit_name(&tank, CRIT_NAME_OCTOPUS, "墨玉");
+    tank_ensure_ids(&tank);
+    for (int i = 0; i < 40; i++) tank_tick(&tank, 1.0f / 30.0f, advisor_rules);
+
+    /* Fish card & tools */
+    tank_set_tool(&tank, TOOL_HAND);
+    render_tank(&tank, fb, TANK_W); render_stats_card(&tank, 0, fb, TANK_W); MSHOT("fish-card-v5");
+    MSHOT("tools-v4");
+    tank_set_tool(&tank, TOOL_SPONGE);
+    render_tank(&tank, fb, TANK_W); render_tool_chip(&tank, -1, fb, TANK_W); MSHOT("tool-done-v2");
+    tank_set_tool(&tank, TOOL_HAND);
+
+    /* Octopus critter card */
+    render_tank(&tank, fb, TANK_W); render_stats_card(&tank, RENDER_CARD_OCTOPUS, fb, TANK_W); MSHOT("octo-card");
+
+    /* Place sword plant */
+    setup_begin_place(&tank, 0);
+    render_tank(&tank, fb, TANK_W); render_setup(&tank, fb, TANK_W, tank.clock); MSHOT("place-plant-v3");
+    setup_cancel(&tank);
+
+    /* Keeper page + New Fry checklist */
+    render_milestones_leave();
+    render_milestones(&tank, fb, TANK_W); MSHOT("milestones-v4");
+    { int nx, ny; render_milestones_row(tank.n_fish, &nx, &ny);
+      render_milestones_tap(&tank, (float)nx, (float)ny);
+      render_milestones(&tank, fb, TANK_W); MSHOT("milestones-fry-v3"); }
+    render_milestones_leave();
+
+    /* Shop: Decor tab (with castle upgrade) & Critters tab */
+    render_shop_leave();
+    render_shop(&tank, fb, TANK_W); MSHOT("shop-v3");
+    MSHOT("castle-shop-row");
+    { int sx, sy; render_shop_foot_box(2, &sx, &sy);
+      render_shop_tap(&tank, (float)(sx + 20), (float)(sy + 20));
+      render_shop(&tank, fb, TANK_W); MSHOT("shop-fry-v3"); }
+    render_shop_leave();
+
+    /* Fish Lab */
+    setup_begin_lab(&tank);
+    render_lab_page(&tank, fb, TANK_W, tank.clock); MSHOT("lab-body");
+    setup_lab_goto(&tank, SETUP_PG_LAB_FINS);
+    render_lab_page(&tank, fb, TANK_W, tank.clock); MSHOT("lab-fins");
+    setup_lab_goto(&tank, SETUP_PG_LAB_COLORS);
+    render_lab_page(&tank, fb, TANK_W, tank.clock); MSHOT("lab-colors");
+    setup_lab_goto(&tank, SETUP_PG_LAB_NAME);
+    setup_activate(&tank, SETUP_HIT_UP);
+    render_lab_page(&tank, fb, TANK_W, tank.clock); MSHOT("lab-name");
+    setup_lab_goto(&tank, SETUP_PG_LAB_TUBE);
+    render_lab_page(&tank, fb, TANK_W, tank.clock); MSHOT("lab-tube");
+    setup_cancel(&tank);
+
+    /* Birth & Family */
+    tank_make_fish(&tank, 3, 3, 0.5f, 0.5f, STAGE_FRY);
+    tank.n_fish = 4; tank_set_name(&tank, 3, "布丁");
+    tank.fish[3].parent_a = 0; tank.fish[3].parent_b = 1;
+    tank.fish[3].parent_uid[0] = tank.fish[0].uid; tank.fish[3].parent_uid[1] = tank.fish[1].uid;
+    setup_begin_birth(&tank, 3);
+    render_tank(&tank, fb, TANK_W); render_setup(&tank, fb, TANK_W, tank.clock); MSHOT("birth-born");
+    setup_activate(&tank, SETUP_HIT_NEXT); /* name */
+    setup_activate(&tank, SETUP_HIT_NEXT); /* family */
+    render_tank(&tank, fb, TANK_W); render_setup(&tank, fb, TANK_W, tank.clock); MSHOT("birth-family-v3");
+    setup_cancel(&tank);
+
+    /* Paragon evolution */
+    tank_evo_roll(&tank, &tank.fish[2]);
+    render_tank(&tank, fb, TANK_W); render_stats_card(&tank, 2, fb, TANK_W); MSHOT("paragon-ready");
+    setup_begin_evolve(&tank, 2);
+    setup_debug_evo(&tank, "pick", 0);
+    render_evo_held(&tank, fb, TANK_W, tank.clock); MSHOT("paragon-try");
+    setup_debug_evo(&tank, "keep", 0);
+    render_evo_held(&tank, fb, TANK_W, tank.clock); MSHOT("paragon-keep");
+    setup_cancel(&tank);
+    tank.fish[2].evo = EVO_LURE; tank.fish[2].evo_offer = 0;
+    render_milestones_show_fish(&tank, 2);
+    render_milestones(&tank, fb, TANK_W); MSHOT("paragon-card");
+    render_milestones_leave();
+    setup_begin_about(&tank, 2);
+    render_keeper_about(&tank, fb, TANK_W, tank.clock); MSHOT("paragon-story");
+    setup_cancel(&tank);
+
+    /* Battery, Updates, Networks, Collection, Experimental Thank-You */
+    { bat_info_t bi;
+      battery_info(&sim_bat, clock_port_now_unix(), 86, 4080, BAT_ON_BATTERY, &bi);
+      render_tank(&tank, fb, TANK_W); render_battery_info(fb, TANK_W, &bi, tank.clock); MSHOT("battery-page"); }
+    updates_page_open();
+    render_updates_page(fb, TANK_W); MSHOT("updates-v4");
+    updates_page_show_nets(true);
+    render_updates_page(fb, TANK_W); MSHOT("update-networks");
+    render_collection(&tank, fb, TANK_W); MSHOT("collection-v2");
+    render_tank(&tank, fb, TANK_W); render_xt_notice(fb, TANK_W); MSHOT("xt-thanks");
+
+    /* Anti-addiction Guard 4 screens (448x368) */
+    { struct tm tm_day; memset(&tm_day, 0, sizeof tm_day);
+      tm_day.tm_year = 2026 - 1900; tm_day.tm_mon = 5; tm_day.tm_mday = 15; tm_day.tm_hour = 14; tm_day.tm_isdst = -1;
+      int64_t t_day = (int64_t)mktime(&tm_day);
+      persist_port_blob_forget("guard");
+      guard_boot(t_day);
+      render_guard(fb, TANK_W); MSHOT("guard-setup");
+      guard_set_pin("2580"); guard_set_enabled(true); guard_set_night(true);
+      for (int i = 0; i < 605; i++) guard_tick(&tank, 1.0f, t_day + i, true);
+      render_guard(fb, TANK_W); MSHOT("guard-lock");
+      guard_tap_pg(&tank, PAGE_W / 2, 214 + 20, t_day + 605);
+      guard_tap_key(&tank, '9', t_day + 605); guard_tap_key(&tank, '9', t_day + 605);
+      guard_tap_key(&tank, '9', t_day + 605); guard_tap_key(&tank, '9', t_day + 605);
+      render_guard(fb, TANK_W); MSHOT("guard-pin");
+      for (int s = 0; s < 5; s++) guard_tick(&tank, 1.0f, t_day + 606 + s, true);
+      guard_tap_key(&tank, '2', t_day + 612); guard_tap_key(&tank, '5', t_day + 612);
+      guard_tap_key(&tank, '8', t_day + 612); guard_tap_key(&tank, '0', t_day + 612);
+      guard_open_settings();
+      guard_tap_key(&tank, '2', t_day + 612); guard_tap_key(&tank, '5', t_day + 612);
+      guard_tap_key(&tank, '8', t_day + 612); guard_tap_key(&tank, '0', t_day + 612);
+      render_guard(fb, TANK_W); MSHOT("guard-settings");
+      guard_close_ui();
+      persist_port_blob_forget("guard"); }
+
+    remove(sav);
+    printf("manual-shots: generated Chinese manual screenshots in %s\n", dir);
+    return 0;
+    #undef MSHOT
+}
+
 int main(int argc, char **argv) {
     { extern void render_debug_octo_cache(bool); render_debug_octo_cache(getenv("PT_OCTO_NOCACHE") == NULL); }
     { extern void render_debug_octo_async(bool); render_debug_octo_async(getenv("PT_OCTO_ASYNC") != NULL); }
@@ -26783,6 +26945,7 @@ int main(int argc, char **argv) {
         if (strcmp(argv[a], "--save-shot") == 0 && a + 1 < argc) return save_shot(argv[a + 1]);
         if (strcmp(argv[a], "--selftest-cn") == 0) return selftest_cn(a + 1 < argc ? argv[a + 1] : NULL);
         if (strcmp(argv[a], "--selftest-guard") == 0) return selftest_guard(a + 1 < argc ? argv[a + 1] : NULL);
+        if (strcmp(argv[a], "--manual-shots") == 0 && a + 1 < argc) return manual_shots(argv[a + 1]);
         if (strcmp(argv[a], "--selftest-grassloop") == 0) return selftest_grassloop();
         if (strcmp(argv[a], "--selftest-grassloop-through") == 0) return selftest_grassloop_through();
         if (strcmp(argv[a], "--selftest-grassloop-nomask") == 0) return selftest_grassloop_nomask();
