@@ -17773,11 +17773,13 @@ void render_advanced(uint16_t *fb, int stride, int pick_mah, int pick_ma, int se
         snprintf(txt, sizeof txt, "当前 %d MAH", set_mah);
         draw_text(&c, SET_LABEL_X, ADV_SET_Y + (ADV_SET_H - 14) / 2, 2, MSP_QUIET, txt);
     } else draw_text(&c, SET_LABEL_X, y + SET_SEG_H + 32, 2, MSP_QUIET, "请与电池标称容量一致");
+    button(&c, SET_UPD_X, SET_FOOT_Y, 128, MSP_CLOSE_H, 0x1c2f36, MSP_TEAL, "防沉迷", 2);
     button(&c, SET_CLOSE_X, SET_FOOT_Y, MSP_CLOSE_W, MSP_CLOSE_H, 0x1c2f36, MSP_TEAL, "返回", 2);
 }
 int render_advanced_tap(float x, float y) {
     x -= PAGE_X; y -= PAGE_Y;
     if (x >= SET_CLOSE_X - 8 && y >= SET_FOOT_Y - 4) return ADV_HIT_BACK;
+    if (x >= SET_UPD_X - 8 && x < SET_UPD_X + 136 && y >= SET_FOOT_Y - 4) return ADV_HIT_GUARD;
     if (x < SET_SEG_X - 10) return ADV_HIT_NONE;
     if (y >= SET_SEG_Y(SET_ROW1_Y) - 12 && y < SET_SEG_Y(SET_ROW1_Y) + SET_SEG_H + 12) return ADV_HIT_CALIBRATE;
     if (y >= SET_SEG_Y(ADV_BAT_ROW) - 12 && y < SET_SEG_Y(ADV_BAT_ROW) + SET_SEG_H + 12)

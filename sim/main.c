@@ -86,6 +86,7 @@
 #include <unistd.h>
 #include <time.h>
 #include "cn_font.h"
+#include "guard.h"
 #include "tank.h"
 #include "advisor.h"
 #include "advisor_core.h"
@@ -4670,6 +4671,8 @@ static void frame_cb(void) {
     }
     if (setup_active() && !setup_is_about() && !setup_lab_black() && !setup_evo_black()) render_setup(&tank, canvas_buf, TANK_W, tank.clock);
     if (confirm_view) render_reset_prompt(canvas_buf, TANK_W, 1.0f - (SDL_GetTicks() - confirm_ms) / (float)CONFIRM_MS);   /* (0.4.2: the page of it that is up) */
+    guard_tick(&tank, dt, clock_port_now_unix(), !tank_light_off(&tank));
+    if (guard_active()) render_guard(canvas_buf, TANK_W);
     round_mask();
     if (sim_view_turned()) sim_flip_canvas();
     sim_present();
@@ -26403,6 +26406,118 @@ static int selftest_cn(const char *shot_dir) {
     #undef CN_FAIL
 }
 
+static void guard_tap_pg(tank_t *t, int px, int py, int64_t now) {
+    guard_touch(t, (float)(PAGE_X + px), (float)(PAGE_Y + py), true, now);
+    guard_touch(t, (float)(PAGE_X + px), (float)(PAGE_Y + py), false, now);
+}
+static void guard_tap_key(tank_t *t, char k, int64_t now) {
+    const int cx = PAGE_W / 2, kw = 78, kh = 40, gx = 12, gy = 10;
+    const int x0 = cx - (3 * kw + 2 * gx) / 2, y0 = 126;
+    int r = 0, c = 0;
+    if (k >= '1' && k <= '9') { r = (k - '1') / 3; c = (k - '1') % 3; }
+    else if (k == 'C') { r = 3; c = 0; }
+    else if (k == '0') { r = 3; c = 1; }
+    else if (k == 'B') { r = 3; c = 2; }
+    guard_tap_pg(t, x0 + c * (kw + gx) + kw / 2, y0 + r * (kh + gy) + kh / 2, now);
+}
+static int selftest_guard(const char *shot_dir) {
+    #define GFAIL(...) do { printf("FAIL selftest-guard: " __VA_ARGS__); printf("\n"); return 1; } while (0)
+    char sav[256], path[512];
+    snprintf(sav, sizeof sav, "%s/guard_test.sav", shot_dir ? shot_dir : ".");
+    setenv("POCKET_TANK_SAVE", sav, 1);
+    persist_port_blob_forget("guard");
+    static uint16_t fb[TANK_W * TANK_H];
+    /* Pick a deterministic daytime local timestamp (2026-06-15 14:00:00 local) */
+    struct tm tm_day; memset(&tm_day, 0, sizeof tm_day);
+    tm_day.tm_year = 2026 - 1900; tm_day.tm_mon = 5; tm_day.tm_mday = 15; tm_day.tm_hour = 14; tm_day.tm_isdst = -1;
+    int64_t t_day = (int64_t)mktime(&tm_day);
+    struct tm tm_night = tm_day; tm_night.tm_hour = 23;
+    int64_t t_night = (int64_t)mktime(&tm_night);
+
+    /* 1. First boot opens parent setup -> skip marks configured & disabled */
+    tank_init(&tank, 2026); tank_new_population(&tank);
+    guard_boot(t_day);
+    if (!guard_active() || guard_ui_mode() != GUARD_UI_SETUP) GFAIL("first boot did not open GUARD_UI_SETUP (%d)", guard_ui_mode());
+    if (shot_dir) { render_guard(fb, TANK_W); snprintf(path, sizeof path, "%s/g1_setup.ppm", shot_dir); write_ppm(path, fb); }
+    guard_tap_pg(&tank, PAGE_W / 2, 268 + 20, t_day); /* 暂不设置（跳过） */
+    if (guard_active() || !guard_is_configured() || guard_is_enabled()) GFAIL("skip failed (active=%d cfg=%d en=%d)", guard_active(), guard_is_configured(), guard_is_enabled());
+    guard_boot(t_day + 10);
+    if (guard_active()) GFAIL("re-boot after skip should not pop up setup");
+
+    /* 2. Fresh boot -> set 4-digit PIN (2580) with mismatch rejection & confirm */
+    persist_port_blob_forget("guard");
+    guard_boot(t_day);
+    guard_tap_pg(&tank, PAGE_W / 2, 214 + 20, t_day); /* 设置 4 位家长密码 */
+    if (guard_ui_mode() != GUARD_UI_PIN) GFAIL("did not open PIN pad");
+    guard_tap_key(&tank, '2', t_day); guard_tap_key(&tank, '5', t_day); guard_tap_key(&tank, '8', t_day); guard_tap_key(&tank, '0', t_day);
+    guard_tap_key(&tank, '2', t_day); guard_tap_key(&tank, '5', t_day); guard_tap_key(&tank, '8', t_day); guard_tap_key(&tank, '1', t_day); /* mismatch */
+    if (guard_ui_mode() != GUARD_UI_PIN || guard_is_configured()) GFAIL("mismatch should not accept PIN");
+    guard_tap_key(&tank, '2', t_day); guard_tap_key(&tank, '5', t_day); guard_tap_key(&tank, '8', t_day); guard_tap_key(&tank, '0', t_day);
+    guard_tap_key(&tank, '2', t_day); guard_tap_key(&tank, '5', t_day); guard_tap_key(&tank, '8', t_day); guard_tap_key(&tank, '0', t_day);
+    if (guard_active() || !guard_is_enabled() || strcmp(guard_pin(), "2580") != 0) GFAIL("PIN setup failed (en=%d pin=%s)", guard_is_enabled(), guard_pin());
+
+    /* 3. Anti-bypass: 7 min play + 5 min sleep keeps play_used_s; 61 min sleep resets it */
+    for (int i = 0; i < 420; i++) guard_tick(&tank, 1.0f, t_day + i, true);
+    guard_on_sleep(t_day + 420);
+    guard_boot(t_day + 420 + 300); /* slept only 5 min */
+    if (guard_play_used_s() < 400) GFAIL("short sleep bypassed play timer (%d s)", guard_play_used_s());
+    guard_boot(t_day + 420 + 3660); /* slept 61 min -> reset */
+    if (guard_play_used_s() != 0) GFAIL("61-min sleep should reset play timer (%d s)", guard_play_used_s());
+
+    /* 4. Continuous 10-min play -> auto lights-out + sleep request + 1h rest lock */
+    if (tank_light_off(&tank)) tank_toggle_light(&tank);
+    int64_t t_cur = t_day + 5000;
+    for (int i = 0; i < 605; i++) guard_tick(&tank, 1.0f, t_cur + i, true);
+    if (!guard_locked() || guard_reason() != GUARD_REASON_TIME) GFAIL("10-min limit did not lock");
+    if (!tank_light_off(&tank)) GFAIL("10-min limit did not turn off tank light");
+    if (!guard_take_sleep_req()) GFAIL("10-min limit did not request hardware sleep");
+    if (guard_rest_left_s(t_cur + 605) < 3590) GFAIL("expected ~3600s rest, got %d", guard_rest_left_s(t_cur + 605));
+    if (shot_dir) { render_guard(fb, TANK_W); snprintf(path, sizeof path, "%s/g2_lock.ppm", shot_dir); write_ppm(path, fb); }
+
+    /* 5. Wrong PIN triggers 3s cooldown (10s after 3rd fail); correct PIN unlocks */
+    guard_tap_pg(&tank, PAGE_W / 2, 214 + 20, t_cur + 605); /* 输入家长密码解锁 */
+    if (guard_ui_mode() != GUARD_UI_PIN) GFAIL("lock screen did not open PIN pad");
+    for (int fail = 0; fail < 3; fail++) {
+        guard_tap_key(&tank, '9', t_cur + 605); guard_tap_key(&tank, '9', t_cur + 605);
+        guard_tap_key(&tank, '9', t_cur + 605); guard_tap_key(&tank, '9', t_cur + 605);
+        if (fail == 0 && guard_cooldown_s() < 2.5f) GFAIL("first wrong PIN did not trigger 3s cooldown");
+        if (fail == 2 && guard_cooldown_s() < 9.5f) GFAIL("third wrong PIN did not trigger 10s cooldown");
+        if (fail == 0 && shot_dir) { render_guard(fb, TANK_W); snprintf(path, sizeof path, "%s/g3_pin.ppm", shot_dir); write_ppm(path, fb); }
+        for (int s = 0; s < 11; s++) guard_tick(&tank, 1.0f, t_cur + 606 + s, true);
+    }
+    guard_tap_key(&tank, '2', t_cur + 620); guard_tap_key(&tank, '5', t_cur + 620);
+    guard_tap_key(&tank, '8', t_cur + 620); guard_tap_key(&tank, '0', t_cur + 620);
+    if (guard_locked() || guard_active() || tank_light_off(&tank)) GFAIL("correct PIN did not unlock & restore light");
+
+    /* 6. Auto-unlock after 1 hour rest */
+    for (int i = 0; i < 605; i++) guard_tick(&tank, 1.0f, t_cur + 700 + i, true);
+    if (!guard_locked()) GFAIL("second 10-min session did not lock");
+    guard_tick(&tank, 1.0f, t_cur + 700 + 605 + 3605, true);
+    if (guard_locked()) GFAIL("1-hour rest did not auto-unlock");
+
+    /* 7. Nighttime curfew 22:00 - 07:00 */
+    guard_tick(&tank, 1.0f, t_night, true);
+    if (!guard_locked() || guard_reason() != GUARD_REASON_NIGHT || !tank_light_off(&tank))
+        GFAIL("nighttime curfew did not lock at 23:00");
+    guard_tick(&tank, 1.0f, t_day, true);
+    if (guard_locked()) GFAIL("daytime did not release nighttime curfew");
+
+    /* 8. Hidden ADVANCED page -> ADV_HIT_GUARD requires old PIN before settings */
+    if (render_advanced_tap((float)(PAGE_X + SET_UPD_X + 40), (float)(PAGE_Y + SET_FOOT_Y + 16)) != ADV_HIT_GUARD)
+        GFAIL("render_advanced_tap did not hit ADV_HIT_GUARD");
+    guard_open_settings();
+    if (guard_ui_mode() != GUARD_UI_PIN) GFAIL("guard_open_settings did not ask for old PIN");
+    guard_tap_key(&tank, '2', t_day); guard_tap_key(&tank, '5', t_day); guard_tap_key(&tank, '8', t_day); guard_tap_key(&tank, '0', t_day);
+    if (guard_ui_mode() != GUARD_UI_SETTINGS) GFAIL("old PIN did not open GUARD_UI_SETTINGS");
+    if (shot_dir) { render_guard(fb, TANK_W); snprintf(path, sizeof path, "%s/g4_settings.ppm", shot_dir); write_ppm(path, fb); }
+
+    persist_port_blob_forget("guard");
+    remove(sav);
+    printf("selftest-guard: PASS (setup/skip, PIN confirm, anti-bypass, 10m->1h sleep, 3s/10s cooldown, 22-07 curfew, Advanced PIN gate OK)\n");
+    return 0;
+    #undef GFAIL
+}
+
 int main(int argc, char **argv) {
     { extern void render_debug_octo_cache(bool); render_debug_octo_cache(getenv("PT_OCTO_NOCACHE") == NULL); }
     { extern void render_debug_octo_async(bool); render_debug_octo_async(getenv("PT_OCTO_ASYNC") != NULL); }
@@ -26667,6 +26782,7 @@ int main(int argc, char **argv) {
         if (strcmp(argv[a], "--selftest-under-card") == 0) return selftest_under_card();
         if (strcmp(argv[a], "--save-shot") == 0 && a + 1 < argc) return save_shot(argv[a + 1]);
         if (strcmp(argv[a], "--selftest-cn") == 0) return selftest_cn(a + 1 < argc ? argv[a + 1] : NULL);
+        if (strcmp(argv[a], "--selftest-guard") == 0) return selftest_guard(a + 1 < argc ? argv[a + 1] : NULL);
         if (strcmp(argv[a], "--selftest-grassloop") == 0) return selftest_grassloop();
         if (strcmp(argv[a], "--selftest-grassloop-through") == 0) return selftest_grassloop_through();
         if (strcmp(argv[a], "--selftest-grassloop-nomask") == 0) return selftest_grassloop_nomask();
@@ -26875,6 +26991,7 @@ int main(int argc, char **argv) {
         remove(p); setenv("POCKET_TANK_SAVE", p, 1);
     }
     progression_boot(&tank);               /* restore, or a new random pair */
+    guard_boot(clock_port_now_unix());     /* anti-addiction: first-boot parent setup or restored lock/timer */
     if (creator) {
         tank.sd_balance = 2500;
         printf("creator (0.4.3): a new tank - the first run opens on BODY, FINS, COLORS, NAME for each fish. Then 2500 sand dollars wait:\n"
@@ -26976,6 +27093,12 @@ int main(int argc, char **argv) {
             }
         }
         if (sim_view_turned()) { mx = TANK_W - 1 - mx; my = TANK_H - 1 - my; }   /* the window shows the glass turned: the finger is too */
+        if (guard_active()) {
+            guard_touch(&tank, (float)mx, (float)my, mpress, clock_port_now_unix());
+            if (k[SDL_SCANCODE_Q] || k[SDL_SCANCODE_ESCAPE] || quit) { guard_on_sleep(clock_port_now_unix()); progression_save(&tank); break; }
+            SDL_Delay(wait < 5 ? 5 : (wait > 16 ? 16 : wait));
+            continue;
+        }
         { static int lmx = -1, lmy = -1;            /* a hand near the tank: the mouse moving over the window */
           if (mx != lmx || my != lmy || mpress || k[SDL_SCANCODE_H]) tank_handled(&tank);
           lmx = mx; lmy = my; }
@@ -27510,7 +27633,7 @@ int main(int argc, char **argv) {
                    tank.veg_growth[0], tank.veg_growth[1], tank.veg_growth[2]);
         }
         gdown = k[SDL_SCANCODE_G];
-        if (k[SDL_SCANCODE_Q] || k[SDL_SCANCODE_ESCAPE] || quit) { progression_save(&tank); break; }
+        if (k[SDL_SCANCODE_Q] || k[SDL_SCANCODE_ESCAPE] || quit) { guard_on_sleep(clock_port_now_unix()); progression_save(&tank); break; }
         if (k[SDL_SCANCODE_F] && !fdown) tank_feed(&tank, (float)mx, 3);
         if (k[SDL_SCANCODE_N] && !ndown) tank_toggle_light(&tank);
         if (k[SDL_SCANCODE_A]) tank_light_auto(&tank);

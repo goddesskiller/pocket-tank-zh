@@ -40,6 +40,7 @@
 #endif
 #include "update.h"
 #include "advanced.h"
+#include "guard.h"
 #include "shelf.h"
 #include "collection.h"
 #include "boot_show.h"
@@ -751,6 +752,7 @@ static void enter_sleep_for(int wake_after_s) {
     link_dev_sleep();                           /* the tank link closes first: visitors home, ours recalled, the radio OFF -
                                                    a radio left up through the light-sleep grace came back deaf (2026-10-05, the watch) */
     adv_close();                                /* ... the ADVANCED page goes (a sitting cut short keeps the saved map) */
+    guard_on_sleep(clock_port_now_unix());      /* persist anti-addiction play time & timestamp before sleep */
     tank_link_swap_park(&tank);                 /* the swap notes' waits (a no-clock tank's awake minutes - 0.4.3 audit r2, R2-2) */
     if (!progression_save(&tank))               /* never cancels: a tank that can't save (NVS down, a save that
                                                    wouldn't load) must still sleep, or the key goes dead */
@@ -2446,6 +2448,8 @@ static void tank_task(void *arg) {
               ESP_LOGI(TAG, "advanced: touch %s (upright x %.3f %+.1f, y %.3f %+.1f; this way up (%d) x %.3f %+.1f, y %.3f %+.1f; %d sitting%s)",
                        k->n == 0 ? "back to the board's own map" : "map kept", f->ax, f->bx, f->ay, f->by, tank.orient_q, g->ax, g->bx, g->ay, g->by, k->n, k->n == 1 ? "" : "s"); } }
         adv_tick(dt);
+        guard_tick(&tank, dt, clock_port_now_unix(), !tank_light_off(&tank));
+        if (guard_take_sleep_req()) enter_sleep();
         { const int u = touch_port_take_update();
           if (u == UPD_TAP_CHECK) request_update(false);   /* the updates page's CHECK: save, restart into update mode */
           else if (u == UPD_TAP_ADD) request_update(true); }   /* the WI-FI page's ADD A NETWORK (0.4.2): the same, begun at the list */
@@ -2763,6 +2767,7 @@ static void tank_task(void *arg) {
                 const notice_t *nt = notice_current();
                 if (nt) render_notice(&tank, fb[cur], TANK_W, nt->kind, nt->fish, nt->bit, 1.0f - nt->age / NOTICE_UP_S);
             }
+            if (guard_active()) render_guard(fb[cur], TANK_W);
             if (!touch_port_milestones() && !touch_port_settings() && !touch_port_updates() && !touch_port_shop() && !touch_port_collection()
                 && !touch_port_battery() && !touch_port_shelf() && !adv_up() && !setup_active())   /* over the live tank (0.4): the GIVE modal (the keeper
                                                                                                  page draws its own) */
@@ -3405,8 +3410,10 @@ void app_main(void) {
         net_clock_rebase();
         int put_back = restore_fish();       /* where they fell asleep, on the goal they had */
         ESP_LOGI(TAG, "wake: %d of %d fish put back where they were", put_back, tank.n_fish);
+        guard_boot(clock_port_now_unix());
     } else {                                 /* a cold boot - power-on, a flash, a PMIC power-off, a cell that died: the absence is lived through just the same (2026-09-16) */
         float h = progression_boot(&tank);
+        guard_boot(clock_port_now_unix());
         s_boot_lived_h = h;
         ESP_LOGI(TAG, "cold boot: %s%.1f h lived through since the save | hunger[0] %.1f | battery %d%% %d mV",
                  h < 0 ? "no save or no clock, " : "", h < 0 ? 0.0f : h,

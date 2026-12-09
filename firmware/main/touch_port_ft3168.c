@@ -39,6 +39,7 @@
 #include "setup.h"
 #include "notice.h"
 #include "advanced.h"
+#include "guard.h"
 #include "audio_port.h"
 #include "progression.h"
 #include "tank_events.h"
@@ -801,6 +802,11 @@ void touch_port_poll(tank_t *t) {
                                                                   RENAME wheel and holds - none of a press that met the gift card or the prompt over
                                                                   the page: holding NO THANKS sold a shelved tank, the evening sweep) */
     s_fingx = tx; s_fingy = ty;
+    if (guard_active()) {
+        guard_touch(t, tx, ty, touched, clock_port_now_unix());
+        s_down = touched; s_lx = tx; s_ly = ty;
+        return;
+    }
     if (touched && !s_down) {
         audio_port_prewarm();                   /* the release's cue plays warm */
         s_press_us = now; s_press_clock = t->clock; s_px = tx; s_py = ty;
