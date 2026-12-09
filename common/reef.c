@@ -4,21 +4,41 @@
 
 #define REEF_BLOB_KEY   "reef"
 #define REEF_BLOB_MAGIC 0x52454546u /* "REEF" */
+#define REEF_BLOB_VER   2
 
 typedef struct {
     uint32_t    magic;
     uint16_t    ver;
     uint16_t    count;
+    uint8_t     tank_type;
+    uint8_t     rock_style;
+    uint8_t     pad[2];
     reef_slot_t slot[REEF_KIND_N];
 } reef_blob_t;
 
+const char *const TANK_TYPE_NAMES[TANK_TYPE_N] = {
+    "淡水草缸",
+    "海水珊瑚缸",
+    "海水FOT缸",
+    "南美黑水缸",
+    "原生溪流缸",
+    "三湖慈鲷缸",
+};
+
+const char *const ROCK_STYLE_NAMES[ROCK_STYLE_N] = {
+    "无礁石",
+    "双拱门活石",
+    "阶梯岛屿礁",
+    "悬挑岩崖礁",
+};
+
 const reef_info_t REEF_INFO[REEF_KIND_N] = {
-    { "奶嘴海葵",   "摇曳气泡触手，小丑鱼最爱",  80, 0, 15 },
-    { "火柴头珊瑚", "飘逸荧光触手，随波轻摆",   100, 1, 30 },
-    { "鹿角珊瑚",   "多分支硬骨珊瑚，枝尖发光", 110, 4, 46 },
-    { "荧光脑珊瑚", "贴底荧光迷宫纹理半球",      90, 1, 61 },
-    { "纽扣珊瑚丛", "高低错落彩色荧光小花盘",    70, 2, 75 },
-    { "蘑菇珊瑚",   "波浪伞盖软体荧光蘑菇",      60, 3, 87 },
+    { "奶嘴海葵",   "摇曳气泡触手，小丑鱼最爱",  80, 0, 18, 92 },
+    { "火柴头珊瑚", "飘逸荧光触手，随波轻摆",   100, 1, 31, 72 },
+    { "鹿角珊瑚",   "多分支硬骨珊瑚，枝尖发光", 110, 4, 50, 62 },
+    { "荧光脑珊瑚", "贴底荧光迷宫纹理半球",      90, 1, 63, 95 },
+    { "纽扣珊瑚丛", "高低错落彩色荧光小花盘",    70, 2, 74, 78 },
+    { "蘑菇珊瑚",   "波浪伞盖软体荧光蘑菇",      60, 3, 86, 94 },
 };
 
 const reef_pal_t REEF_PAL[REEF_COLOR_N] = {
@@ -31,14 +51,24 @@ const reef_pal_t REEF_PAL[REEF_COLOR_N] = {
 };
 
 static reef_slot_t s_slots[REEF_KIND_N];
-static bool s_loaded = false;
+static uint8_t     s_tank_type  = TANK_TYPE_FRESH;
+static uint8_t     s_rock_style = ROCK_NONE;
+static bool        s_loaded     = false;
+
+static int         s_drag_kind  = -1;
+static bool        s_drag_down  = false;
 
 void reef_reset_defaults(void) {
+    s_tank_type  = TANK_TYPE_FRESH;
+    s_rock_style = ROCK_NONE;
+    s_drag_kind  = -1;
+    s_drag_down  = false;
     for (int i = 0; i < REEF_KIND_N; i++) {
         s_slots[i].owned  = 0;
         s_slots[i].placed = 0;
         s_slots[i].color  = REEF_INFO[i].def_color;
         s_slots[i].x_pct  = REEF_INFO[i].def_x_pct;
+        s_slots[i].y_pct  = REEF_INFO[i].def_y_pct;
     }
     s_loaded = true;
 }
@@ -48,12 +78,17 @@ void reef_load(void) {
     reef_blob_t b;
     size_t got = 0;
     if (!persist_port_blob_load(REEF_BLOB_KEY, &b, sizeof b, &got) || got < 8 || b.magic != REEF_BLOB_MAGIC) return;
-    int n = b.count < REEF_KIND_N ? b.count : REEF_KIND_N;
-    for (int i = 0; i < n; i++) {
-        s_slots[i].owned  = b.slot[i].owned ? 1 : 0;
-        s_slots[i].placed = (s_slots[i].owned && b.slot[i].placed) ? 1 : 0;
-        s_slots[i].color  = b.slot[i].color < REEF_COLOR_N ? b.slot[i].color : REEF_INFO[i].def_color;
-        s_slots[i].x_pct  = (b.slot[i].x_pct >= 10 && b.slot[i].x_pct <= 90) ? b.slot[i].x_pct : REEF_INFO[i].def_x_pct;
+    if (b.ver >= 2 && got >= 12) {
+        s_tank_type  = b.tank_type < TANK_TYPE_N ? b.tank_type : TANK_TYPE_FRESH;
+        s_rock_style = b.rock_style < ROCK_STYLE_N ? b.rock_style : ROCK_NONE;
+        int n = b.count < REEF_KIND_N ? b.count : REEF_KIND_N;
+        for (int i = 0; i < n; i++) {
+            s_slots[i].owned  = b.slot[i].owned ? 1 : 0;
+            s_slots[i].placed = (s_slots[i].owned && b.slot[i].placed) ? 1 : 0;
+            s_slots[i].color  = b.slot[i].color < REEF_COLOR_N ? b.slot[i].color : REEF_INFO[i].def_color;
+            s_slots[i].x_pct  = (b.slot[i].x_pct >= 10 && b.slot[i].x_pct <= 90) ? b.slot[i].x_pct : REEF_INFO[i].def_x_pct;
+            s_slots[i].y_pct  = (b.slot[i].y_pct >= 42 && b.slot[i].y_pct <= 96) ? b.slot[i].y_pct : REEF_INFO[i].def_y_pct;
+        }
     }
 }
 
@@ -61,17 +96,93 @@ void reef_save(void) {
     if (!s_loaded) reef_load();
     reef_blob_t b;
     memset(&b, 0, sizeof b);
-    b.magic = REEF_BLOB_MAGIC;
-    b.ver   = 1;
-    b.count = REEF_KIND_N;
+    b.magic      = REEF_BLOB_MAGIC;
+    b.ver        = REEF_BLOB_VER;
+    b.count      = REEF_KIND_N;
+    b.tank_type  = s_tank_type;
+    b.rock_style = s_rock_style;
     memcpy(b.slot, s_slots, sizeof s_slots);
     persist_port_blob_save(REEF_BLOB_KEY, &b, sizeof b);
+}
+
+int reef_tank_type(void) {
+    if (!s_loaded) reef_load();
+    return s_tank_type;
+}
+
+bool reef_is_marine(void) {
+    int tt = reef_tank_type();
+    return tt == TANK_TYPE_REEF || tt == TANK_TYPE_FOT;
+}
+
+void reef_set_tank_type(int type) {
+    if (!s_loaded) reef_load();
+    if (type < 0 || type >= TANK_TYPE_N) return;
+    s_tank_type = (uint8_t)type;
+    if (type == TANK_TYPE_REEF || type == TANK_TYPE_FOT) {
+        if (s_rock_style == ROCK_NONE) s_rock_style = ROCK_ARCH;
+    } else if (type == TANK_TYPE_CICHLID) {
+        s_rock_style = ROCK_ARCH;
+    } else {
+        s_rock_style = ROCK_NONE;
+    }
+    reef_save();
+}
+
+int reef_rock_style(void) {
+    if (!s_loaded) reef_load();
+    return s_rock_style;
+}
+
+void reef_set_rock_style(int style) {
+    if (!s_loaded) reef_load();
+    if (style < 0 || style >= ROCK_STYLE_N) return;
+    s_rock_style = (uint8_t)style;
+    reef_save();
+}
+
+int reef_cave_count(void) {
+    int st = reef_rock_style();
+    if (st == ROCK_ARCH) return 2;
+    if (st == ROCK_ISLAND || st == ROCK_CLIFF) return 1;
+    return 0;
+}
+
+void reef_cave_pos(int idx, float *cx, float *cy) {
+    int st = reef_rock_style();
+    float w = (float)TANK_W, bot = (float)TANK_BOT;
+    float x = w * 0.5f, y = bot - 48.0f;
+    if (st == ROCK_ARCH) {
+        x = (idx == 0) ? w * 0.30f : w * 0.70f;
+        y = bot - 50.0f;
+    } else if (st == ROCK_ISLAND) {
+        x = w * 0.50f;
+        y = bot - 46.0f;
+    } else if (st == ROCK_CLIFF) {
+        x = w * 0.28f;
+        y = bot - 54.0f;
+    }
+    if (cx) *cx = x;
+    if (cy) *cy = y;
 }
 
 const reef_slot_t *reef_slot(int kind) {
     if (!s_loaded) reef_load();
     if (kind < 0 || kind >= REEF_KIND_N) return &s_slots[0];
     return &s_slots[kind];
+}
+
+void reef_coral_pos(int kind, float *cx, float *cy) {
+    const reef_slot_t *sl = reef_slot(kind);
+    float x = 28.0f + (float)(TANK_W - 56) * ((float)sl->x_pct / 100.0f);
+    float y_top = (float)TANK_BOT * 0.40f;
+    float y_bot = (float)(TANK_BOT - 12);
+    float u = ((float)sl->y_pct - 42.0f) / (96.0f - 42.0f);
+    if (u < 0.0f) u = 0.0f;
+    if (u > 1.0f) u = 1.0f;
+    float y = y_top + (y_bot - y_top) * u;
+    if (cx) *cx = x;
+    if (cy) *cy = y;
 }
 
 int reef_placed_count(void) {
@@ -90,6 +201,11 @@ bool reef_buy(tank_t *t, int kind) {
     t->sd_balance -= price;
     s_slots[kind].owned  = 1;
     s_slots[kind].placed = 1;
+    /* Buying a marine coral automatically switches to Reef Tank if still freshwater */
+    if (s_tank_type == TANK_TYPE_FRESH) {
+        s_tank_type = TANK_TYPE_REEF;
+        if (s_rock_style == ROCK_NONE) s_rock_style = ROCK_ARCH;
+    }
     reef_save();
     progression_save(t);
     return true;
@@ -117,4 +233,56 @@ void reef_nudge_x(int kind, int delta_pct) {
     if (nx > 90) nx = 90;
     s_slots[kind].x_pct = (uint8_t)nx;
     reef_save();
+}
+
+void reef_set_pos_px(int kind, float x, float y) {
+    if (!s_loaded) reef_load();
+    if (kind < 0 || kind >= REEF_KIND_N || !s_slots[kind].owned) return;
+    float xp = (x - 28.0f) / (float)(TANK_W - 56) * 100.0f;
+    if (xp < 10.0f) xp = 10.0f;
+    if (xp > 90.0f) xp = 90.0f;
+    float y_top = (float)TANK_BOT * 0.40f;
+    float y_bot = (float)(TANK_BOT - 12);
+    float u = (y - y_top) / (y_bot - y_top);
+    if (u < 0.0f) u = 0.0f;
+    if (u > 1.0f) u = 1.0f;
+    float yp = 42.0f + u * (96.0f - 42.0f);
+    s_slots[kind].x_pct = (uint8_t)(xp + 0.5f);
+    s_slots[kind].y_pct = (uint8_t)(yp + 0.5f);
+}
+
+bool reef_drag_active(void) { return s_drag_kind >= 0 && s_drag_kind < REEF_KIND_N; }
+int  reef_drag_kind(void)   { return s_drag_kind; }
+
+void reef_drag_begin(int kind) {
+    if (!s_loaded) reef_load();
+    if (kind < 0 || kind >= REEF_KIND_N || !s_slots[kind].owned) return;
+    s_slots[kind].placed = 1;
+    s_drag_kind = kind;
+    s_drag_down = false;
+}
+
+void reef_drag_end(void) {
+    if (s_drag_kind >= 0) {
+        s_drag_kind = -1;
+        s_drag_down = false;
+        reef_save();
+    }
+}
+
+bool reef_drag_touch(float x, float y, bool down) {
+    if (!reef_drag_active()) return false;
+    /* Top-right "完成" button in top overlay bar (y < 44, x > TANK_W - 96) */
+    if (down && !s_drag_down && y < 48.0f && x >= (float)(TANK_W - 96)) {
+        reef_drag_end();
+        return true;
+    }
+    if (down) {
+        s_drag_down = true;
+        if (y >= 46.0f) reef_set_pos_px(s_drag_kind, x, y + 14.0f);
+    } else if (s_drag_down) {
+        s_drag_down = false;
+        reef_save();
+    }
+    return true;
 }

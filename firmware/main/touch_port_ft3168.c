@@ -40,6 +40,7 @@
 #include "notice.h"
 #include "advanced.h"
 #include "guard.h"
+#include "reef.h"
 #include "audio_port.h"
 #include "progression.h"
 #include "tank_events.h"
@@ -804,6 +805,11 @@ void touch_port_poll(tank_t *t) {
     s_fingx = tx; s_fingy = ty;
     if (guard_active()) {
         guard_touch(t, tx, ty, touched, clock_port_now_unix());
+        s_down = touched; s_lx = tx; s_ly = ty;
+        return;
+    }
+    if (reef_drag_active()) {
+        reef_drag_touch(tx, ty, touched);
         s_down = touched; s_lx = tx; s_ly = ty;
         return;
     }

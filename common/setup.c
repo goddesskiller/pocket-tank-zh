@@ -1,6 +1,7 @@
 /* setup.c — first-run setup flow (see setup.h). */
 #include "collection.h"
 #include "setup.h"
+#include "reef.h"
 #include "sdgift.h"
 #include "tank_events.h"
 #include "render.h"
@@ -127,15 +128,15 @@ static int  s_kbd;             /* the name page's design: the wheel unless the d
 static bool s_cn_wheel = true; /* true = 中文2字预设昵称滚轮, false = A-Z 字母滚轮 */
 static bool s_marine_pick = false;                      /* BODY page: classic marine species picker overlay */
 
-/* Marine species picker layout (centered inside PAGE_W x PAGE_H) */
-#define MR_W      348
-#define MR_H      258
+/* Marine species picker layout (centered inside PAGE_W x PAGE_H, 2x4 grid = 8 classic marine fish + tank type pill) */
+#define MR_W      376
+#define MR_H      274
 #define MR_X      ((PAGE_W - MR_W) / 2)
 #define MR_Y      ((PAGE_H - MR_H) / 2)
-#define MR_CW     102
-#define MR_CH     78
-#define MR_GAP    8
-#define MR_GX     (MR_X + (MR_W - (3 * MR_CW + 2 * MR_GAP)) / 2)
+#define MR_CW     86
+#define MR_CH     76
+#define MR_GAP    6
+#define MR_GX     (MR_X + (MR_W - (4 * MR_CW + 3 * MR_GAP)) / 2)
 #define MR_GY     (MR_Y + 42)
 #define MR_BTN_X  10
 #define MR_BTN_Y  (SETUP_ST_NOW_Y + 46)
@@ -1060,12 +1061,16 @@ int setup_hit(float x, float y) {
     if (s_evo) return evo_hit(x, y);
     if (s_marine_pick && page_is_body()) {
         if (in_box(x, y, MR_X + MR_W - 68, MR_Y + 8, 58, 26, 8)) return SETUP_HIT_MARINE_CLOSE;
-        for (int i = 0; i < 6; i++) {
-            int col = i % 3, row = i / 3;
+        for (int i = 0; i < FISH_SP_N - 1; i++) {
+            int col = i % 4, row = i / 4;
             int cx = MR_GX + col * (MR_CW + MR_GAP), cy = MR_GY + row * (MR_CH + MR_GAP);
             if (in_box(x, y, cx, cy, MR_CW, MR_CH, 4)) return SETUP_HIT_MARINE_PICK0 + 1 + i;
         }
-        if (in_box(x, y, MR_X + (MR_W - 156) / 2, MR_Y + MR_H - 36, 156, 28, 6)) return SETUP_HIT_MARINE_PICK0;
+        if (in_box(x, y, MR_X + 12, MR_Y + MR_H - 36, 174, 28, 6)) {
+            reef_set_tank_type((reef_tank_type() + 1) % TANK_TYPE_N);
+            return 0;
+        }
+        if (in_box(x, y, MR_X + MR_W - 166, MR_Y + MR_H - 36, 154, 28, 6)) return SETUP_HIT_MARINE_PICK0;
         if (!in_box(x, y, MR_X, MR_Y, MR_W, MR_H, 0)) return SETUP_HIT_MARINE_CLOSE;
         return 0;
     }
@@ -2378,22 +2383,24 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
             render_rect(fb, stride, MR_X, MR_Y, MR_W, MR_H, 0x05161c);
             render_rect_edge(fb, stride, MR_X, MR_Y, MR_W, MR_H, C_EDGE);
             render_rect_edge(fb, stride, MR_X + 1, MR_Y + 1, MR_W - 2, MR_H - 2, C_DIM);
-            render_text(fb, stride, MR_X + 14, MR_Y + 12, 2, C_TEXT, "选择经典海水鱼");
+            render_text(fb, stride, MR_X + 14, MR_Y + 12, 2, C_TEXT, "选择经典海水鱼 (8种)");
             render_button(fb, stride, MR_X + MR_W - 68, MR_Y + 8, 58, 26, C_KEY, C_DIM, "关闭", 2);
             const fish_t *cf = &t->fish[page_fish()];
-            for (int i = 0; i < 6; i++) {
+            for (int i = 0; i < FISH_SP_N - 1; i++) {
                 int sp = 1 + i;
-                int col = i % 3, row = i / 3;
+                int col = i % 4, row = i / 4;
                 int cx = MR_GX + col * (MR_CW + MR_GAP), cy = MR_GY + row * (MR_CH + MR_GAP);
                 bool on = cf->species == sp;
                 render_rect(fb, stride, cx, cy, MR_CW, MR_CH, on ? 0x143540 : C_KEY);
                 render_rect_edge(fb, stride, cx, cy, MR_CW, MR_CH, on ? C_TEXT : C_DIM);
                 if (on) render_rect_edge(fb, stride, cx + 1, cy + 1, MR_CW - 2, MR_CH - 2, C_TEXT);
                 fish_t pf; memset(&pf, 0, sizeof pf); tank_apply_species(&pf, sp);
-                render_fish_preview(fb, stride, cx + MR_CW / 2.0f, cy + 30.0f, 1.05f, pf.color, pf.fin, pf.accent, &pf, FISH_ROOM_ROW, clock + i * 0.5f);
-                text_c(fb, stride, cx + MR_CW / 2, cy + MR_CH - 18, 2, on ? C_TEXT : C_CAPT, SPECIES_NAMES[sp]);
+                render_fish_preview(fb, stride, cx + MR_CW / 2.0f, cy + 28.0f, 0.92f, pf.color, pf.fin, pf.accent, &pf, FISH_ROOM_ROW, clock + i * 0.5f);
+                text_c(fb, stride, cx + MR_CW / 2, cy + MR_CH - 17, 2, on ? C_TEXT : C_CAPT, SPECIES_NAMES[sp]);
             }
-            render_button(fb, stride, MR_X + (MR_W - 156) / 2, MR_Y + MR_H - 36, 156, 28, C_KEY, C_DIM, "恢复自定义普通鱼", 2);
+            char ttbuf[40]; snprintf(ttbuf, sizeof ttbuf, "缸型:%s", TANK_TYPE_NAMES[reef_tank_type()]);
+            render_button(fb, stride, MR_X + 12, MR_Y + MR_H - 36, 174, 28, 0x0e2a34, C_EDGE, ttbuf, 2);
+            render_button(fb, stride, MR_X + MR_W - 166, MR_Y + MR_H - 36, 154, 28, C_KEY, C_DIM, "恢复自定义鱼", 2);
         }
         dots(fb, stride, PAGE_H - 14);
     } else if (page_is_look()) {

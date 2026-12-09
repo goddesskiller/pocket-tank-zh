@@ -496,7 +496,7 @@ void render_fish_removed(int idx);   /* a fish left, the slots shifted: the keep
  * render_shop_leave clears it when the page closes. */
 enum { SHOP_TAP_NONE = 0, SHOP_TAP_KEPT = 1, SHOP_TAP_CLOSE = 2, SHOP_TAP_BUY = 16, SHOP_TAP_MOVE = 32, SHOP_TAP_SELL = 64,
        SHOP_TAP_FRY = 128, SHOP_TAP_SHELVE = 256, SHOP_TAP_PLACE = 512, SHOP_TAP_BG_BUY = 1024, SHOP_TAP_BG_USE = 2048,
-       SHOP_TAP_REEF_BUY = 4096 };
+       SHOP_TAP_REEF_BUY = 4096, SHOP_TAP_REEF_DRAG = 4200 };
 /* SHOP_TAP_BG_BUY / SHOP_TAP_BG_USE + bg (0.4.1, THE BACKGROUNDS): a background's modal UNLOCK (progression_bg_buy) or USE
  * (progression_bg_use); the platform calls them - the shop stays up, the tank rebuilds when it closes */   /* BUY / MOVE / SELL / SHELVE / PLACE + item index; FRY + the fry's place in the offer (0.3.5) */
 /* SHOP_TAP_SHELVE / SHOP_TAP_PLACE (0.3.9, the decoration shelf): a piece in

@@ -26568,16 +26568,47 @@ static int selftest_marine(const char *shot_dir) {
         tank.fish[i].heading = (i % 2) ? 3.14f : 0.0f;
         tank_fish_face(&tank.fish[i]);
     }
-    /* Buy all 6 marine corals and place them simultaneously for mix-and-match reef tank */
+    /* Buy all 6 marine corals and place them simultaneously on live rock & sand bed */
+    reef_set_tank_type(TANK_TYPE_REEF);
+    reef_set_rock_style(ROCK_ARCH);
     for (int c = 0; c < REEF_KIND_N; c++) {
         if (!reef_buy(&tank, c)) MFAIL("reef_buy(%d) failed", c);
     }
     if (reef_placed_count() != REEF_KIND_N) MFAIL("expected %d placed corals, got %d", REEF_KIND_N, reef_placed_count());
+    /* Test 2D drag placement of Staghorn Coral onto top reef rock shelf */
+    reef_drag_begin(REEF_STAGHORN);
+    reef_drag_touch((float)(TANK_W * 0.50f), (float)(TANK_BOT - 108), true);
+    reef_drag_touch((float)(TANK_W * 0.50f), (float)(TANK_BOT - 108), false);
     if (shot_dir) {
+        /* Place one fish tucked inside the left live-rock arch cave to verify foreground rock occlusion! */
+        float cx, cy; reef_cave_pos(0, &cx, &cy);
+        tank.fish[1].x = cx + 10.0f; tank.fish[1].y = cy + 6.0f;
+        render_tank(&tank, fb, TANK_W);
+        snprintf(path, sizeof path, "%s/marine_drag_mode.ppm", shot_dir);
+        write_ppm(path, fb);
+        reef_drag_end();
         render_tank(&tank, fb, TANK_W);
         snprintf(path, sizeof path, "%s/marine_tank.ppm", shot_dir);
         write_ppm(path, fb);
-        /* Open shop -> Marine Coral Reef Designer modal */
+        /* Capture Blackwater tank & FOT tank with Emperor Angelfish + Copperband Butterflyfish */
+        reef_set_tank_type(TANK_TYPE_FOT);
+        tank_apply_species(&tank.fish[2], FISH_SP_EMPEROR);
+        tank_apply_species(&tank.fish[3], FISH_SP_COPPERBAND);
+        tank.fish[2].stage = STAGE_ADULT; tank.fish[2].size = 1.24f;
+        tank.fish[3].stage = STAGE_ADULT; tank.fish[3].size = 1.20f;
+        render_tank(&tank, fb, TANK_W);
+        snprintf(path, sizeof path, "%s/marine_fot_tank.ppm", shot_dir);
+        write_ppm(path, fb);
+        /* Capture Amazon Blackwater tank */
+        reef_set_tank_type(TANK_TYPE_BLACKWATER);
+        for (int c = 0; c < REEF_KIND_N; c++) reef_toggle_place(c);
+        render_tank(&tank, fb, TANK_W);
+        snprintf(path, sizeof path, "%s/marine_blackwater.ppm", shot_dir);
+        write_ppm(path, fb);
+        for (int c = 0; c < REEF_KIND_N; c++) reef_toggle_place(c);
+        reef_set_tank_type(TANK_TYPE_REEF);
+        reef_set_rock_style(ROCK_ARCH);
+        /* Open shop -> Marine Coral Reef & Tank-Type Designer modal */
         render_shop_leave();
         render_shop(&tank, fb, TANK_W);
         render_shop_tap(&tank, (float)(PAGE_X + PAGE_W - 150), (float)(PAGE_Y + 56));
@@ -26585,6 +26616,8 @@ static int selftest_marine(const char *shot_dir) {
         snprintf(path, sizeof path, "%s/marine_reef_shop.ppm", shot_dir);
         write_ppm(path, fb);
         render_shop_leave();
+    } else {
+        reef_drag_end();
     }
     /* Save & reload: verify all 5 marine species AND all 6 corals survive intact */
     progression_save(&tank);
@@ -26593,7 +26626,10 @@ static int selftest_marine(const char *shot_dir) {
     progression_wake(&t2, 0);
     if (reef_placed_count() != REEF_KIND_N) MFAIL("reload reef_placed_count=%d want=%d", reef_placed_count(), REEF_KIND_N);
     if (t2.n_fish != 5) MFAIL("reload count %d != 5", t2.n_fish);
-    const uint8_t want[5] = { FISH_SP_CLOWN, FISH_SP_BLUETANG, FISH_SP_YELLOWTANG, FISH_SP_FLAME, FISH_SP_BUTTERFLY };
+    const uint8_t want[5] = { FISH_SP_CLOWN, FISH_SP_BLUETANG,
+                              shot_dir ? FISH_SP_EMPEROR : FISH_SP_YELLOWTANG,
+                              shot_dir ? FISH_SP_COPPERBAND : FISH_SP_FLAME,
+                              FISH_SP_BUTTERFLY };
     for (int i = 0; i < 5; i++) {
         if (t2.fish[i].species != want[i]) MFAIL("reload fish[%d] species=%d want=%d", i, t2.fish[i].species, want[i]);
     }
@@ -27358,6 +27394,11 @@ int main(int argc, char **argv) {
             SDL_Delay(wait < 5 ? 5 : (wait > 16 ? 16 : wait));
             continue;
         }
+        if (reef_drag_active()) {
+            reef_drag_touch((float)mx, (float)my, mpress);
+            SDL_Delay(wait < 5 ? 5 : (wait > 16 ? 16 : wait));
+            continue;
+        }
         { static int lmx = -1, lmy = -1;            /* a hand near the tank: the mouse moving over the window */
           if (mx != lmx || my != lmy || mpress || k[SDL_SCANCODE_H]) tank_handled(&tank);
           lmx = mx; lmy = my; }
@@ -27514,6 +27555,12 @@ int main(int argc, char **argv) {
                 else if (r == SHOP_TAP_LAB) {               /* THE FISH LAB's OPEN (0.4.3): the creator's pages, for a fry made to order */
                     shop_view = false; render_shop_leave(); setup_begin_lab(&tank);
                     printf("shop: THE FISH LAB opened (a fry is %d, balance %d)\n", SD_PRICE_LAB_FRY, tank.sd_balance);
+                }
+                else if (r >= SHOP_TAP_REEF_DRAG) {
+                    int kind = r - SHOP_TAP_REEF_DRAG;
+                    shop_view = false; render_shop_leave();
+                    reef_drag_begin(kind);
+                    printf("shop: dragging coral %s\n", REEF_INFO[kind].name);
                 }
                 else if (r >= SHOP_TAP_REEF_BUY) {
                     int kind = r - SHOP_TAP_REEF_BUY;

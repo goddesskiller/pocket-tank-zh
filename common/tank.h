@@ -172,6 +172,8 @@ enum {
     FISH_SP_FLAME,       /* 火焰神仙 */
     FISH_SP_BUTTERFLY,   /* 人字蝶 */
     FISH_SP_DAMSEL,      /* 蓝魔鬼 */
+    FISH_SP_EMPEROR,     /* 皇后神仙 (FOT明星) */
+    FISH_SP_COPPERBAND,  /* 三间火箭 (FOT明星) */
     FISH_SP_N
 };
 extern const char *const SPECIES_NAMES[FISH_SP_N];

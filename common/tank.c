@@ -2,6 +2,7 @@
  * updateFish/targetForGoal/wall handling, with prototype px values scaled by
  * ~0.55 for the 448-wide tank. */
 #include "tank.h"
+#include "reef.h"
 #include "octopus.h"
 #include "tank_events.h"
 #include <math.h>
@@ -228,7 +229,7 @@ const char *const SHAPE_NAMES[SHAPE_N]     = { "经典", "修长", "圆润" };
 const char *const FINS_NAMES[FINS_N]       = { "经典鳍", "纱尾鳍", "高帆鳍" };
 const char *const PATTERN_NAMES[PATTERN_N] = { "条纹", "面罩纹", "眼带纹", "纯色" };
 const char *const GENE_NAMES[GENE_N]       = { "体型", "鱼鳍", "花纹", "体色", "纹色" };
-const char *const SPECIES_NAMES[FISH_SP_N] = { "自定义", "小丑鱼", "蓝吊", "黄金吊", "火焰神仙", "人字蝶", "蓝魔鬼" };
+const char *const SPECIES_NAMES[FISH_SP_N] = { "自定义", "小丑鱼", "蓝吊", "黄金吊", "火焰神仙", "人字蝶", "蓝魔鬼", "皇后神仙", "三间火箭" };
 
 void tank_apply_species(fish_t *f, int sp) {
     if (!f) return;
@@ -272,6 +273,18 @@ void tank_apply_species(fish_t *f, int sp) {
         f->shape = SHAPE_SLENDER; f->fins = FINS_CLASSIC; f->pattern = PATTERN_SOLID;
         tank_set_body(f, BODY_LEN[SHAPE_SLENDER] * 0.96f, BODY_DEP[SHAPE_SLENDER] * 1.02f);
         tank_set_fin_len(f, 0, 0.96f); tank_set_fin_len(f, 1, 0.92f); tank_set_fin_len(f, 2, 0.0f);
+        break;
+    case FISH_SP_EMPEROR:    /* 皇后神仙: 深宝蓝体 + 亮黄水平条纹 + 黑面罩 + 金黄尾 */
+        f->color = 0x1642b8; f->fin = 0xffcc22; f->accent = 0xffd838;
+        f->shape = SHAPE_BULBOUS; f->fins = FINS_SAIL; f->pattern = PATTERN_MASK;
+        tank_set_body(f, BODY_LEN[SHAPE_CLASSIC] * 1.06f, BODY_DEP[SHAPE_BULBOUS] * 1.04f);
+        tank_set_fin_len(f, 0, 0.90f); tank_set_fin_len(f, 1, 0.96f); tank_set_fin_len(f, 2, 0.92f);
+        break;
+    case FISH_SP_COPPERBAND: /* 三间火箭: 洁白高身 + 铜橘黑边竖带 + 白圈假眼 */
+        f->color = 0xf4f7fa; f->fin = 0xeb9134; f->accent = 0xd9741a;
+        f->shape = SHAPE_BULBOUS; f->fins = FINS_SAIL; f->pattern = PATTERN_BARS;
+        tank_set_body(f, BODY_LEN[SHAPE_CLASSIC] * 1.04f, BODY_DEP[SHAPE_BULBOUS] * 1.02f);
+        tank_set_fin_len(f, 0, 0.84f); tank_set_fin_len(f, 1, 0.98f); tank_set_fin_len(f, 2, 0.94f);
         break;
     }
 }
@@ -4404,10 +4417,19 @@ static target_t target_for_goal(tank_t *t, int idx, goal_id_t goal, bool glance)
         break;
     }
     case GOAL_FLEE_SHADOW: {
-        /* the roaming shadow was removed 2026-09-13; the token stays in the
-         * frozen schema (the state line always reads `shadow none`, which the
-         * model was trained on). If it still says flee, the fish bolts away
-         * from the surface centre - the old no-shadow fallback. */
+        /* If porous live rock caves are present, startled fish dart straight into the nearest reef cave for cover! */
+        int nc = reef_cave_count();
+        if (nc > 0) {
+            float bx = 0, by = 0, bd = 1e9f;
+            for (int c = 0; c < nc; c++) {
+                float cx, cy; reef_cave_pos(c, &cx, &cy);
+                float d = tank_dist(f->x, f->y, cx, cy);
+                if (d < bd) { bd = d; bx = cx; by = cy; }
+            }
+            tg.x = bx; tg.y = by;
+            tg.speed = lerpf(58, 90, f->bold);
+            break;
+        }
         float sx = TANK_W * 0.5f, sy = -60;
         float away = atan2f(f->y - sy, f->x - sx);
         tg.x = f->x + cosf(away) * 105; tg.y = f->y + sinf(away) * 83;
@@ -4432,6 +4454,21 @@ static target_t target_for_goal(tank_t *t, int idx, goal_id_t goal, bool glance)
         break;
     }
     case GOAL_REST:
+        /* Clownfish naturally host & hover gently in Bubble-tip Anemone tentacles; other fish tuck inside reef caves! */
+        if (f->species == FISH_SP_CLOWN && reef_slot(REEF_ANEMONE)->owned && reef_slot(REEF_ANEMONE)->placed) {
+            float ax, ay; reef_coral_pos(REEF_ANEMONE, &ax, &ay);
+            tg.x = ax + sinf(tm * 0.9f + f->wander) * 10.0f;
+            tg.y = ay - 22.0f + cosf(tm * 1.1f + f->wander) * 5.0f;
+            tg.speed = 8 + f->bold * 3;
+            break;
+        }
+        if (reef_cave_count() > 0) {
+            float cx, cy; reef_cave_pos(idx % reef_cave_count(), &cx, &cy);
+            tg.x = cx + f->rest_dx * 0.35f;
+            tg.y = cy + f->rest_dy * 0.25f;
+            tg.speed = 7 + f->bold * 4;
+            break;
+        }
         tg.x = t->reef_x + 13 + f->rest_dx;
         tg.y = TANK_BOT - 50 + f->rest_dy;
         tg.speed = 6 + f->bold * 4;
