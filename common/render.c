@@ -4,6 +4,7 @@
  * into a bare RGB565 buffer; night dims the palette. */
 #include "render.h"
 #include "cn_font.h"
+#include "reef.h"
 #ifdef TANK_P4                                    /* THE BIG SCREENS' PAGES (render_big.c, included at this file's end): the keeper page's own
                                                      public names are that file's there; the small page keeps them as <name>_small */
 void render_milestones_small(const tank_t *t, uint16_t *fb, int stride);
@@ -1762,17 +1763,97 @@ static void draw_fish_core(ctx_t *c, const fish_t *f, float beat, bool asleep, f
                             : f->evo == EVO_BANNER ? (fins == FINS_CLASSIC ? 1 : fins == FINS_VEIL ? 3 : -1)
                             : f->evo == EVO_SPINES ? (fins == FINS_CLASSIC ? 1 : fins == FINS_VEIL ? 3 : 2) : -1;
         const uint8_t msp = f->species < FISH_SP_N ? f->species : FISH_SP_NONE;
-        for (int k = 0; k < nf; k++) {
+        if (msp == FISH_SP_CLOWN) {
+            /* Lifelike Ocellaris Clownfish fins: rounded fan tail, twin rounded dorsal lobes, rounded anal & pelvic fins, all with crisp black trim */
+            const uint32_t corange = mix(0xff6614, 0x7a8a8e, pale);
+            const uint32_t ctrim = 0x101318;
+            /* 1. Rounded fan tail fin (swaying with tail) */
+            float tx0 = fm->x[5] + 1.0f;
+            float tw_l = 9.2f;
+            float ty_s = tail * 0.45f;
+            for (int pass = 0; pass < 2; pass++) {
+                float sc = pass == 0 ? 1.0f : 0.78f;
+                float tl = tw_l * sc, th = 0.68f * H * sc;
+                float fx[7] = {
+                    TX(tx0, -0.22f * H * sc),
+                    TX(tx0 - tl * 0.55f, -th * 0.85f + ty_s * 0.5f),
+                    TX(tx0 - tl * 0.96f, -th * 0.48f + ty_s),
+                    TX(tx0 - tl,          ty_s),
+                    TX(tx0 - tl * 0.96f,  th * 0.48f + ty_s),
+                    TX(tx0 - tl * 0.55f,  th * 0.85f + ty_s * 0.5f),
+                    TX(tx0,  0.22f * H * sc)
+                };
+                float fy[7] = {
+                    TY(tx0, -0.22f * H * sc),
+                    TY(tx0 - tl * 0.55f, -th * 0.85f + ty_s * 0.5f),
+                    TY(tx0 - tl * 0.96f, -th * 0.48f + ty_s),
+                    TY(tx0 - tl,          ty_s),
+                    TY(tx0 - tl * 0.96f,  th * 0.48f + ty_s),
+                    TY(tx0 - tl * 0.55f,  th * 0.85f + ty_s * 0.5f),
+                    TY(tx0,  0.22f * H * sc)
+                };
+                fill_poly(c, fx, fy, 7, pass == 0 ? ctrim : corange);
+            }
+            /* 2. Twin rounded dorsal fins (anterior taller lobe + posterior rounded lobe) */
+            if (no_dorsal < 0) {
+                const float dl[2][4] = { { 4.2f, -2.5f, 0.56f * H, 1.0f }, { -3.0f, -9.8f, 0.48f * H, 0.9f } };
+                for (int d = 0; d < 2; d++) {
+                    float x_f = dl[d][0], x_b = dl[d][1], dh = dl[d][2], xm = 0.5f * (x_f + x_b);
+                    for (int pass = 0; pass < 2; pass++) {
+                        float sc = pass == 0 ? 1.0f : 0.76f;
+                        float ybase = -0.58f * H;
+                        float dx[5] = {
+                            TX(x_f, ybase),
+                            TX(x_f - (x_f - xm) * 0.45f, ybase - dh * 0.82f * sc),
+                            TX(xm,  ybase - dh * sc),
+                            TX(x_b + (xm - x_b) * 0.35f, ybase - dh * 0.78f * sc),
+                            TX(x_b, ybase + 0.08f * H)
+                        };
+                        float dy[5] = {
+                            TY(x_f, ybase),
+                            TY(x_f - (x_f - xm) * 0.45f, ybase - dh * 0.82f * sc),
+                            TY(xm,  ybase - dh * sc),
+                            TY(x_b + (xm - x_b) * 0.35f, ybase - dh * 0.78f * sc),
+                            TY(x_b, ybase + 0.08f * H)
+                        };
+                        fill_poly(c, dx, dy, 5, pass == 0 ? ctrim : corange);
+                    }
+                }
+            }
+            /* 3. Rounded pelvic & anal fins underneath */
+            const float vl[2][3] = { { 2.5f, -2.2f, 0.44f * H }, { -3.5f, -9.5f, 0.40f * H } };
+            for (int v = 0; v < 2; v++) {
+                float x_f = vl[v][0], x_b = vl[v][1], vh = vl[v][2], xm = 0.5f * (x_f + x_b);
+                for (int pass = 0; pass < 2; pass++) {
+                    float sc = pass == 0 ? 1.0f : 0.75f;
+                    float ybase = 0.56f * H;
+                    float vx[5] = {
+                        TX(x_f, ybase),
+                        TX(x_f - (x_f - xm) * 0.4f, ybase + vh * 0.80f * sc),
+                        TX(xm,  ybase + vh * sc),
+                        TX(x_b + (xm - x_b) * 0.35f, ybase + vh * 0.75f * sc),
+                        TX(x_b, ybase - 0.06f * H)
+                    };
+                    float vy[5] = {
+                        TY(x_f, ybase),
+                        TY(x_f - (x_f - xm) * 0.4f, ybase + vh * 0.80f * sc),
+                        TY(xm,  ybase + vh * sc),
+                        TY(x_b + (xm - x_b) * 0.35f, ybase + vh * 0.75f * sc),
+                        TY(x_b, ybase - 0.06f * H)
+                    };
+                    fill_poly(c, vx, vy, 5, pass == 0 ? ctrim : corange);
+                }
+            }
+        } else for (int k = 0; k < nf; k++) {
             if (k == no_dorsal) continue;
             float xs[4], ys[4];
             for (int i = 0; i < fp[k].n; i++) { xs[i] = TX(fp[k].x[i], fp[k].y[i]); ys[i] = TY(fp[k].x[i], fp[k].y[i]); }
             uint32_t fcol = fin;
             if (msp == FISH_SP_BLUETANG)      fcol = (k == 0) ? mix(0xffd426, 0x7a8a8e, pale) : mix(0x0f3eb8, 0x5a6a6e, pale);
             else if (msp == FISH_SP_DAMSEL)   fcol = (k == 0) ? mix(0xffe033, 0x7a8a8e, pale) : mix(0x2892ff, 0x5a6a6e, pale);
-            else if (msp == FISH_SP_CLOWN)    fcol = mix(0xff6614, 0x7a8a8e, pale);
             else if (msp == FISH_SP_FLAME)    fcol = (k == 0) ? mix(0x1e5cff, 0x5a6a6e, pale) : mix(0xd92e14, 0x5a6a6e, pale);
-            /* Clownfish & Flame Angelfish dark/blue fin trim */
-            if (msp == FISH_SP_CLOWN || (msp == FISH_SP_FLAME && k > 0) || (msp == FISH_SP_BLUETANG && k > 0)) {
+            /* Flame Angelfish & Blue Tang fin trim */
+            if ((msp == FISH_SP_FLAME && k > 0) || (msp == FISH_SP_BLUETANG && k > 0)) {
                 uint32_t trim = (msp == FISH_SP_FLAME) ? mix(0x1e5cff, 0x5a6a6e, pale) : 0x101318;
                 fill_poly(c, xs, ys, fp[k].n, trim);
                 float cx0 = 0, cy0 = 0;
@@ -1802,25 +1883,51 @@ static void draw_fish_core(ctx_t *c, const fish_t *f, float beat, bool asleep, f
     if (msp != FISH_SP_NONE && !(evo && f->evo == EVO_ARMOR)) {
         const uint32_t ink = 0x10141c;
         if (msp == FISH_SP_CLOWN) {
-            /* Clownfish: 3 bold white vertical bands clipped to body with crisp black borders. */
-            const float bx_pos[3] = { fm->eye_x - 4.2f, 0.2f, fm->x[5] + 4.8f };
-            const float bw[3]     = { 2.3f, 2.7f, 1.8f };
+            /* Lifelike Ocellaris Clownfish body shading + 3 organically curved white bands with fine black outlines + animated pectoral fin */
+            float s0 = fabsf(yaw_at(yh, yt, 1.0f));
+            if (s0 > 0.2f) {
+                /* Warm dorsal depth & lighter belly sheen for 3D roundness */
+                fill_ellipse(c, TX(1.0f, -0.32f * H), TY(1.0f, -0.32f * H), 9.0f * mark * s0, 0.28f * H * mark, mix(0xd93e00, 0x7a8a8e, pale), 110);
+                fill_ellipse(c, TX(1.0f,  0.34f * H), TY(1.0f,  0.34f * H), 8.0f * mark * s0, 0.22f * H * mark, mix(0xff9a44, 0x7a8a8e, pale), 90);
+            }
+            /* 3 curved white bands: head bar curves slightly back, middle bar bulges forward (iconic clownfish "saddle"), tail bar tapers */
+            const float bx_pos[3] = { fm->eye_x - 3.9f, -0.2f, fm->x[5] + 4.4f };
+            const float bw[3]     = { 2.0f, 2.35f, 1.55f };
+            const float bulge[3]  = { -0.8f, 2.2f, -0.3f };
             for (int b = 0; b < 3; b++) {
                 for (int pass = 0; pass < 2; pass++) {
-                    float hw = bw[b] + (pass == 0 ? 1.15f : 0.0f);
+                    float hw = bw[b] + (pass == 0 ? 0.95f : 0.0f);
                     float x0 = bx_pos[b] - hw, x1 = bx_pos[b] + hw;
+                    float bg = bulge[b];
+                    /* Clip body with slightly curved/slanted upper & lower half-planes for organic contour */
                     float ax[16], ay[16], tx2[16], ty2[16]; int n = 10;
                     memcpy(ax, fm->x, sizeof fm->x); memcpy(ay, fm->y, sizeof fm->y);
-                    n = clip_side(ax, ay, n, x0, -1.4f * H, x0,  1.4f * H, tx2, ty2);
+                    n = clip_side(ax, ay, n, x0 - bg * 0.25f, -1.4f * H, x0 + bg * 0.25f,  1.4f * H, tx2, ty2);
                     memcpy(ax, tx2, sizeof(float) * n); memcpy(ay, ty2, sizeof(float) * n);
                     if (n >= 3) {
-                        n = clip_side(ax, ay, n, x1,  1.4f * H, x1, -1.4f * H, tx2, ty2);
+                        n = clip_side(ax, ay, n, x1 + bg * 0.25f,  1.4f * H, x1 - bg * 0.25f, -1.4f * H, tx2, ty2);
                         memcpy(ax, tx2, sizeof(float) * n); memcpy(ay, ty2, sizeof(float) * n);
                     }
                     if (n >= 3) {
                         for (int i = 0; i < n; i++) { float lx = ax[i], ly = ay[i]; ax[i] = TX(lx, ly); ay[i] = TY(lx, ly); }
-                        fill_poly_a(c, ax, ay, n, pass == 0 ? ink : 0xf8fafc, pass == 0 ? 245 : 250);
+                        fill_poly_a(c, ax, ay, n, pass == 0 ? ink : 0xf8fafc, pass == 0 ? 235 : 250);
                     }
+                    /* Signature forward-curving midpoint bulge on the middle white band */
+                    if (b == 1 && s0 > 0.25f) {
+                        fill_ellipse(c, TX(bx_pos[1] + 1.8f, 0.02f * H), TY(bx_pos[1] + 1.8f, 0.02f * H),
+                                     (hw * 0.95f) * mark * s0, 0.36f * H * mark, pass == 0 ? ink : 0xf8fafc, pass == 0 ? 230 : 248);
+                    }
+                }
+            }
+            /* Animated rounded black-rimmed pectoral fin on the flank */
+            if (s0 > 0.3f) {
+                float flap = sinf(tail * 0.8f) * 1.4f;
+                float px0 = fm->eye_x - 4.8f, py0 = 0.22f * H;
+                for (int pass = 0; pass < 2; pass++) {
+                    float sc = pass == 0 ? 1.0f : 0.72f;
+                    float rxp = 3.8f * mark * s0 * sc, ryp = (2.6f + flap * 0.25f) * mark * sc;
+                    fill_ellipse(c, TX(px0 - 1.5f, py0 + flap * 0.2f), TY(px0 - 1.5f, py0 + flap * 0.2f),
+                                 rxp, ryp, pass == 0 ? ink : mix(0xff7722, 0x7a8a8e, pale), 240);
                 }
             }
         } else if (msp == FISH_SP_BLUETANG) {
@@ -10066,6 +10173,167 @@ static void vs_phase(const tank_t *t, const ctx_t *c, int pkz, bool cached, int 
 static bool g_oc_async_emul;                     /* (the sim: core 1's raster done here at the frame's end, as the board does it while the frame is sent) */
 void render_debug_octo_async(bool on) { g_oc_async_emul = on; octopus_set_async(on); }
 static void render_tank_(const tank_t *t, uint16_t *fb, int stride);
+/* ---- Multi-species mix-and-match marine corals (CN marine edition) ---- */
+static void draw_reef_coral(ctx_t *c, int kind, float cx, float by, float sc, int color_idx, float clock, bool night) {
+    const reef_pal_t *pal = &REEF_PAL[(color_idx >= 0 && color_idx < REEF_COLOR_N) ? color_idx : 0];
+    uint32_t body = night ? mix(pal->body, 0x051822, 0.35f) : pal->body;
+    uint32_t tip  = night ? mix(pal->tip,  0x0b2a36, 0.20f) : pal->tip;
+    uint32_t dark = night ? mix(pal->dark, 0x030c12, 0.45f) : pal->dark;
+    uint32_t rock = night ? 0x182228 : 0x37434a;
+    uint32_t rock_hi = night ? 0x24323a : 0x516068;
+    /* Live rock base */
+    fill_ellipse(c, cx, by - 3.0f * sc, 21.0f * sc, 6.5f * sc, rock, 245);
+    fill_ellipse(c, cx - 4.0f * sc, by - 5.0f * sc, 12.0f * sc, 3.8f * sc, rock_hi, 180);
+
+    if (kind == REEF_ANEMONE) {
+        /* Bubble-tip Anemone: fleshy pedal base + 14 swaying plump tentacles with glowing bubble tips */
+        fill_ellipse(c, cx, by - 8.5f * sc, 13.5f * sc, 6.5f * sc, dark, 245);
+        fill_ellipse(c, cx, by - 10.5f * sc, 11.5f * sc, 5.2f * sc, body, 235);
+        for (int i = 0; i < 14; i++) {
+            float u = (float)i / 13.0f;
+            float ang = -2.65f + u * 2.15f;
+            float sway = sinf(clock * 1.9f + i * 0.72f) * 3.8f * sc;
+            float len = (17.0f + ((i * 5) % 4) * 3.5f) * sc;
+            float bx0 = cx + cosf(ang) * 7.5f * sc;
+            float by0 = by - 10.5f * sc + sinf(ang) * 2.5f * sc;
+            float tx1 = bx0 + cosf(ang) * len + sway;
+            float ty1 = by0 + sinf(ang) * len - 3.5f * sc;
+            float mx = 0.5f * (bx0 + tx1) + sway * 0.35f, my = 0.5f * (by0 + ty1);
+            float nx = -(ty1 - by0), ny = (tx1 - bx0);
+            float nl = sqrtf(nx * nx + ny * ny) + 0.001f;
+            nx /= nl; ny /= nl;
+            float w0 = 2.6f * sc, w1 = 1.6f * sc;
+            float px[4] = { bx0 - nx * w0, bx0 + nx * w0, tx1 + nx * w1, tx1 - nx * w1 };
+            float py[4] = { by0 - ny * w0, by0 + ny * w0, ty1 + ny * w1, ty1 - ny * w1 };
+            fill_poly_a(c, px, py, 4, (i & 1) ? body : mix(body, tip, 0.25f), 240);
+            fill_ellipse(c, mx * 0.25f + tx1 * 0.75f, my * 0.25f + ty1 * 0.75f, 3.2f * sc, 3.2f * sc, tip, 235);
+            fill_ellipse(c, tx1, ty1, 2.0f * sc, 2.0f * sc, 0xffffff, 175);
+        }
+    } else if (kind == REEF_TORCH) {
+        /* Torch Coral (LPS): dark calcified stalks + 16 long flowing tentacles with glowing neon tips */
+        for (int s = -1; s <= 1; s++) {
+            float sx = cx + s * 8.0f * sc;
+            float px[4] = { sx - 3.2f * sc, sx + 3.2f * sc, sx + 4.4f * sc, sx - 4.4f * sc };
+            float py[4] = { by - 5.0f * sc, by - 5.0f * sc, by - 14.0f * sc, by - 14.0f * sc };
+            fill_poly(c, px, py, 4, dark);
+        }
+        for (int i = 0; i < 16; i++) {
+            float u = (float)i / 15.0f;
+            float ang = -2.55f + u * 1.95f;
+            float wave = sinf(clock * 2.3f + i * 0.55f) * 6.5f * sc;
+            float len = (24.0f + ((i * 7) % 5) * 3.0f) * sc;
+            float bx0 = cx + (u - 0.5f) * 20.0f * sc;
+            float by0 = by - 13.0f * sc;
+            float mx = bx0 + cosf(ang) * len * 0.52f + wave * 0.45f;
+            float my = by0 + sinf(ang) * len * 0.52f - 2.0f * sc;
+            float tx1 = bx0 + cosf(ang) * len + wave;
+            float ty1 = by0 + sinf(ang) * len - 3.0f * sc;
+            float w = 1.6f * sc;
+            float qx[4] = { bx0 - w, bx0 + w, mx + w * 0.85f, mx - w * 0.85f };
+            float qy[4] = { by0, by0, my, my };
+            fill_poly_a(c, qx, qy, 4, dark, 235);
+            float rx[4] = { mx - w * 0.85f, mx + w * 0.85f, tx1 + w * 0.65f, tx1 - w * 0.65f };
+            float ry[4] = { my, my, ty1, ty1 };
+            fill_poly_a(c, rx, ry, 4, body, 240);
+            fill_ellipse(c, tx1, ty1, 2.7f * sc, 2.7f * sc, tip, 250);
+            fill_ellipse(c, tx1, ty1, 1.3f * sc, 1.3f * sc, 0xffffff, 200);
+        }
+    } else if (kind == REEF_STAGHORN) {
+        /* Staghorn SPS Coral: multi-branched stony tree with glowing growth tips */
+        const float br[7][4] = {
+            {  0.0f, -6.0f,   0.0f, -38.0f },
+            { -2.0f, -12.0f, -15.0f, -31.0f },
+            {  2.0f, -14.0f,  16.0f, -33.0f },
+            { -10.0f, -24.0f, -21.0f, -35.0f },
+            { -9.0f, -22.0f,  -6.0f, -37.0f },
+            { 10.0f, -24.0f,  22.0f, -37.0f },
+            {  8.0f, -23.0f,   7.0f, -38.0f },
+        };
+        for (int b = 0; b < 7; b++) {
+            float x0 = cx + br[b][0] * sc, y0 = by + br[b][1] * sc;
+            float x1 = cx + br[b][2] * sc, y1 = by + br[b][3] * sc;
+            float dx = x1 - x0, dy = y1 - y0, l = sqrtf(dx * dx + dy * dy) + 0.001f;
+            float nx = -dy / l, ny = dx / l;
+            float w0 = (b < 3 ? 3.8f : 2.6f) * sc, w1 = (b < 3 ? 2.4f : 1.9f) * sc;
+            float px[4] = { x0 - nx * w0, x0 + nx * w0, x1 + nx * w1, x1 - nx * w1 };
+            float py[4] = { y0 - ny * w0, y0 + ny * w0, y1 + ny * w1, y1 - ny * w1 };
+            fill_poly(c, px, py, 4, b < 3 ? dark : body);
+            float ipx[4] = { x0 - nx * w0 * 0.55f, x0 + nx * w0 * 0.55f, x1 + nx * w1 * 0.65f, x1 - nx * w1 * 0.65f };
+            float ipy[4] = { y0 - ny * w0 * 0.55f, y0 + ny * w0 * 0.55f, y1 + ny * w1 * 0.65f, y1 - ny * w1 * 0.65f };
+            fill_poly(c, ipx, ipy, 4, body);
+            fill_ellipse(c, x1, y1, w1 * 1.15f, w1 * 1.15f, tip, 250);
+            fill_ellipse(c, x1, y1, w1 * 0.55f, w1 * 0.55f, 0xffffff, 190);
+        }
+    } else if (kind == REEF_BRAIN) {
+        /* Fluorescent Brain Coral: domed fleshy mound with glowing labyrinth ridges */
+        float pulse = 1.0f + sinf(clock * 1.3f) * 0.03f;
+        float rx = 20.0f * sc * pulse, ry = 14.5f * sc * pulse;
+        float cy0 = by - 11.5f * sc;
+        fill_ellipse(c, cx, cy0, rx, ry, dark, 250);
+        fill_ellipse(c, cx, cy0 - 1.0f * sc, rx * 0.88f, ry * 0.84f, body, 240);
+        const float mz[5][3] = {
+            { -9.0f, -3.5f, 6.2f }, {  7.5f, -4.5f, 6.0f },
+            {  0.0f, -7.5f, 5.5f }, { -5.5f,  2.5f, 6.5f },
+            {  6.5f,  2.0f, 5.8f }
+        };
+        for (int m = 0; m < 5; m++) {
+            float mx = cx + mz[m][0] * sc, my = cy0 + mz[m][1] * sc, mr = mz[m][2] * sc;
+            fill_ellipse(c, mx, my, mr, mr * 0.52f, tip, 215);
+            fill_ellipse(c, mx, my, mr * 0.55f, mr * 0.25f, dark, 210);
+        }
+    } else if (kind == REEF_ZOA) {
+        /* Zoanthid Colony: vibrant cluster of 9 glowing floral polyps on live rock */
+        const float zp[9][3] = {
+            { -14.0f, -9.0f, 4.4f },  { -6.5f, -14.5f, 5.0f }, {  2.5f, -16.0f, 5.2f },
+            {  11.0f, -13.0f, 4.8f }, { 15.5f,  -8.0f, 4.2f }, { -10.5f, -6.5f, 4.5f },
+            {  -2.0f,  -9.5f, 5.0f }, {  6.5f,  -8.5f, 4.8f }, {   1.0f, -5.5f, 4.3f }
+        };
+        for (int i = 0; i < 9; i++) {
+            float sway = sinf(clock * 1.6f + i * 0.9f) * 1.1f * sc;
+            float px0 = cx + zp[i][0] * sc + sway, py0 = by + zp[i][1] * sc;
+            float r = zp[i][2] * sc;
+            float sx[4] = { px0 - 1.5f * sc, px0 + 1.5f * sc, px0 + 1.8f * sc, px0 - 1.8f * sc };
+            float sy[4] = { py0, py0, by - 4.0f * sc, by - 4.0f * sc };
+            fill_poly_a(c, sx, sy, 4, dark, 210);
+            uint32_t outer = (i % 3 == 0) ? body : (i % 3 == 1) ? mix(body, tip, 0.35f) : REEF_PAL[(color_idx + 2) % REEF_COLOR_N].body;
+            fill_ellipse(c, px0, py0, r * 1.15f, r * 0.78f, outer, 250);
+            fill_ellipse(c, px0, py0, r * 0.72f, r * 0.48f, dark, 225);
+            fill_ellipse(c, px0, py0, r * 0.40f, r * 0.28f, tip, 250);
+        }
+    } else if (kind == REEF_MUSHROOM) {
+        /* Fluorescent Mushroom Coral: 3 overlapping wavy soft-coral discs with glowing spots */
+        const float ms[3][4] = {
+            { -10.5f, -11.0f, 11.5f, 5.2f },
+            {  10.0f, -10.0f, 11.0f, 5.0f },
+            {   0.0f, -17.5f, 13.5f, 6.2f }
+        };
+        for (int i = 0; i < 3; i++) {
+            float sway = sinf(clock * 1.4f + i * 1.2f) * 1.5f * sc;
+            float mx = cx + ms[i][0] * sc + sway, my = by + ms[i][1] * sc;
+            float rx = ms[i][2] * sc, ry = ms[i][3] * sc;
+            float sx[4] = { mx - 2.6f * sc, mx + 2.6f * sc, mx + 3.4f * sc, mx - 3.4f * sc };
+            float sy[4] = { my + 2.0f * sc, my + 2.0f * sc, by - 4.0f * sc, by - 4.0f * sc };
+            fill_poly(c, sx, sy, 4, dark);
+            fill_ellipse(c, mx, my, rx * 1.06f, ry * 1.08f, tip, 235);
+            fill_ellipse(c, mx, my, rx * 0.90f, ry * 0.88f, body, 245);
+            fill_ellipse(c, mx, my, rx * 0.26f, ry * 0.26f, tip, 240);
+            for (int d = -2; d <= 2; d++) if (d != 0)
+                fill_ellipse(c, mx + d * rx * 0.30f, my + (d & 1 ? -0.22f : 0.22f) * ry, 1.5f * sc, 1.2f * sc, tip, 210);
+        }
+    }
+}
+
+static void draw_reef_all(ctx_t *c, const tank_t *t) {
+    float clk = anim(t);
+    bool nt = t->night != 0;
+    for (int k = 0; k < REEF_KIND_N; k++) {
+        const reef_slot_t *sl = reef_slot(k);
+        if (!sl->owned || !sl->placed) continue;
+        float cx = 28.0f + (float)(TANK_W - 56) * ((float)sl->x_pct / 100.0f);
+        draw_reef_coral(c, k, cx, (float)(TANK_BOT - 12), 1.0f, sl->color, clk + k * 0.8f, nt);
+    }
+}
+
 void render_tank(const tank_t *t, uint16_t *fb, int stride) {
     render_tank_(t, fb, stride);
     if (g_oc_async_emul && octopus_async_prep()) octopus_async_build();
@@ -10384,6 +10652,7 @@ static void render_tank_(const tank_t *t, uint16_t *fb, int stride) {
             if (bed_z(t, b) == DECOR_Z_MIDDLE) VEG_PASS(b, 0);
 #endif
     }
+    draw_reef_all(&c, t);
     /* THE CRAB'S PLACES in the frame (2026-10-24, Strato on the 1.8 and the square: "if the crab is meant to be
        inside the cave or castle, nothing visible should really be behind it"):
        - cr_deep: in or on its way into a shelter (ROOST, SHELTER) it is the DEEPEST thing on the sand - drawn here,
@@ -16312,8 +16581,79 @@ static void have_line(ctx_t *c, int X, int W, int y, int bal) {
 #define SHP_MODAL_FRY 99             /* g_shp_modal: the fry's modal */
 #define SHP_MODAL_LAB 97             /* g_shp_modal: THE FISH LAB's modal (0.4.3) */
 #define SHP_MODAL_BREED 98           /* g_shp_modal: SELECTIVE BREEDING's modal (0.4.2) */
+#define SHP_MODAL_REEF 96            /* g_shp_modal: multi-species marine coral reef manager */
 static int g_shp_fry_pick;           /* the fry picked in its modal */
 static int g_shp_fry_tab;            /* 0 = regular fry, 1 = marine 1..3, 2 = marine 4..6 */
+static int g_shp_reef_pick;          /* 0..REEF_KIND_N-1 picked in reef manager */
+
+/* Marine coral reef shop modal layout (centered inside PAGE_W x PAGE_H) */
+#define RFM_W     356
+#define RFM_H     276
+#define RFM_X     ((PAGE_W - RFM_W) / 2)
+#define RFM_Y     ((PAGE_H - RFM_H) / 2)
+#define RFM_CW    106
+#define RFM_CH    78
+#define RFM_GAP   8
+#define RFM_GX    (RFM_X + (RFM_W - (3 * RFM_CW + 2 * RFM_GAP)) / 2)
+#define RFM_GY    (RFM_Y + 42)
+#define RFM_BTN_X (SHP_ARROW_X0 - 94)
+#define RFM_BTN_Y (SHP_ARROW_Y)
+#define RFM_BTN_W 86
+#define RFM_BTN_H 28
+
+static void shop_reef_modal(ctx_t *c, const tank_t *t) {
+    rect_fill(c, RFM_X, RFM_Y, RFM_W, RFM_H, 0x04141a);
+    rect_edge(c, RFM_X, RFM_Y, RFM_W, RFM_H, MSP_TEAL);
+    rect_edge(c, RFM_X + 1, RFM_Y + 1, RFM_W - 2, RFM_H - 2, 0x1c2f36);
+    char hdr[48];
+    snprintf(hdr, sizeof hdr, "海水珊瑚造景 %d/%d", reef_placed_count(), REEF_KIND_N);
+    draw_text(c, RFM_X + 12, RFM_Y + 13, 2, 0xffffff, hdr);
+    button(c, RFM_X + RFM_W - 66, RFM_Y + 8, 56, 26, 0x0e2a34, MSP_DIM, "关闭", 2);
+    float clk = anim(t);
+    for (int i = 0; i < REEF_KIND_N; i++) {
+        int col = i % 3, row = i / 3;
+        int bx = RFM_GX + col * (RFM_CW + RFM_GAP), by = RFM_GY + row * (RFM_CH + RFM_GAP);
+        const reef_slot_t *sl = reef_slot(i);
+        bool lit = i == g_shp_reef_pick;
+        rect_fill(c, bx, by, RFM_CW, RFM_CH, lit ? 0x14303a : 0x0b1d23);
+        rect_edge(c, bx, by, RFM_CW, RFM_CH, lit ? 0xffffff : sl->placed ? MSP_TEAL : 0x3b555d);
+        if (lit) rect_edge(c, bx + 1, by + 1, RFM_CW - 2, RFM_CH - 2, 0xffffff);
+        draw_reef_coral(c, i, bx + RFM_CW * 0.5f, by + 50.0f, 0.72f, sl->color, clk + i * 0.7f, false);
+        draw_text(c, bx + (RFM_CW - text_w(REEF_INFO[i].name, 2)) / 2, by + RFM_CH - 18, 2, lit ? 0xffffff : 0x9fd8e2, REEF_INFO[i].name);
+        if (sl->owned) {
+            const char *tag = sl->placed ? "缸中" : "已购";
+            draw_text(c, bx + RFM_CW - text_w(tag, 1) - 4, by + 4, 1, sl->placed ? MSP_TEAL : MSP_QUIET, tag);
+        } else {
+            char pr[16]; snprintf(pr, sizeof pr, "%d", REEF_INFO[i].price);
+            draw_text(c, bx + RFM_CW - text_w(pr, 1) - 4, by + 4, 1, 0xffd166, pr);
+        }
+    }
+    int pk = (g_shp_reef_pick >= 0 && g_shp_reef_pick < REEF_KIND_N) ? g_shp_reef_pick : 0;
+    const reef_slot_t *sl = reef_slot(pk);
+    int iy = RFM_GY + 2 * (RFM_CH + RFM_GAP) + 2;
+    draw_text(c, RFM_X + (RFM_W - text_w(REEF_INFO[pk].desc, 2)) / 2, iy, 2, MSP_QUIET, REEF_INFO[pk].desc);
+    int ay = RFM_Y + RFM_H - 38;
+    if (!sl->owned) {
+        bool can = t->sd_balance >= REEF_INFO[pk].price;
+        char blbl[32]; snprintf(blbl, sizeof blbl, "购买并放入 (%d)", REEF_INFO[pk].price);
+        int bw = 186, bx = RFM_X + (RFM_W - bw) / 2;
+        if (can) {
+            button(c, bx, ay, bw, 30, MSP_TEAL, MSP_TEAL, blbl, 2);
+            draw_text(c, bx + (bw - text_w(blbl, 2)) / 2, ay + 8, 2, MSP_INK, blbl);
+        } else {
+            button(c, bx, ay, bw, 30, 0x1c2f36, MSP_DIM, blbl, 2);
+        }
+    } else {
+        const char *lbls[4] = { "左移", "右移", "换色", sl->placed ? "收起" : "放入" };
+        const int bw = 76, gap = 8, x0 = RFM_X + (RFM_W - (4 * bw + 3 * gap)) / 2;
+        for (int b = 0; b < 4; b++) {
+            int bx = x0 + b * (bw + gap);
+            bool hi = (b == 3 && !sl->placed);
+            button(c, bx, ay, bw, 30, hi ? MSP_TEAL : 0x0e2a34, MSP_TEAL, lbls[b], 2);
+            if (hi) draw_text(c, bx + (bw - text_w(lbls[b], 2)) / 2, ay + 8, 2, MSP_INK, lbls[b]);
+        }
+    }
+}
 static bool shp_fry(const tank_t *t) { return progression_fry_for_sale(t); }
 /* THE SHOP'S AREAS (0.4.1; Strato 11-04, the look from working-assets/shop-navigation-v1): DECORATIONS, CRITTERS and
  * BACKGROUNDS, each a square tab in the foot, three rows a page. A row is an item (0..), the FRY (-1: CRITTERS' first
@@ -16787,6 +17127,8 @@ void render_shop(const tank_t *t, uint16_t *fb, int stride) {
         const char *an = SHP_AREA_NAME[g_shp_area]; const int mid = (SHP_ARROW_X0 + SHP_ARROW_X1 + SHP_ARROW_W) / 2;
         draw_text(&c, mid - text_w(an, 1) / 2, SHP_ARROW_Y - 13, 1, MSP_TEAL, an);
     }
+    if (g_shp_area == SHP_AREA_DECOR)
+        button(&c, RFM_BTN_X, RFM_BTN_Y, RFM_BTN_W, RFM_BTN_H, 0x0e2a34, MSP_TEAL, "海水珊瑚", 2);
     if (shp_pages(t) > 1) {
         shop_arrow(&c, SHP_ARROW_X0, SHP_ARROW_Y, false, g_shp_page > 0 ? MSP_TEAL : MSP_DIM);
         shop_arrow(&c, SHP_ARROW_X1, SHP_ARROW_Y, true, g_shp_page < shp_pages(t) - 1 ? MSP_TEAL : MSP_DIM);
@@ -16841,6 +17183,7 @@ void render_shop(const tank_t *t, uint16_t *fb, int stride) {
     if (g_shp_modal == SHP_MODAL_FRY) { shop_fry_modal(&c, t, fb, stride); return; }
     if (g_shp_modal == SHP_MODAL_BREED) { shop_breed_modal(&c, t); return; }
     if (g_shp_modal == SHP_MODAL_LAB) { shop_lab_modal(&c, t); return; }
+    if (g_shp_modal == SHP_MODAL_REEF) { shop_reef_modal(&c, t); return; }
     if (g_shp_modal >= SHP_MODAL_BG) {                        /* a background: its picture at 2x, its name, its words; UNLOCK, USE, or IN USE */
         const int bg = g_shp_modal - SHP_MODAL_BG, Y = SHP_MODAL_Y, H = SHP_MODAL_H;
         const bool owned = shp_bg_owned(t, bg), now = t->bg_now == bg, can = t->sd_balance >= SD_PRICE_BG;
@@ -16982,6 +17325,42 @@ static int shp_tap(const tank_t *t, float x, float y) {
     if (g_shp_earn) { g_shp_earn = false; return SHOP_TAP_KEPT; }
     if (g_shp_modal >= 0 && shp_fresh(t)) return SHOP_TAP_KEPT;   /* the row's tap doubled: spent, the modal stays (BUY,
                                                                    MOVE, SHELVE, a close) (THE TOUCH RULE: not restarted) */
+    if (g_shp_modal == SHP_MODAL_REEF) {
+        if (x >= RFM_X + RFM_W - 72 && x < RFM_X + RFM_W && y >= RFM_Y && y < RFM_Y + 40) { g_shp_modal = -1; return SHOP_TAP_KEPT; }
+        for (int i = 0; i < REEF_KIND_N; i++) {
+            int col = i % 3, row = i / 3;
+            int bx = RFM_GX + col * (RFM_CW + RFM_GAP), by = RFM_GY + row * (RFM_CH + RFM_GAP);
+            if (x >= bx - 4 && x < bx + RFM_CW + 4 && y >= by - 4 && y < by + RFM_CH + 4) {
+                g_shp_reef_pick = i;
+                return SHOP_TAP_KEPT;
+            }
+        }
+        int pk = (g_shp_reef_pick >= 0 && g_shp_reef_pick < REEF_KIND_N) ? g_shp_reef_pick : 0;
+        const reef_slot_t *sl = reef_slot(pk);
+        int ay = RFM_Y + RFM_H - 38;
+        if (y >= ay - 6 && y < ay + 36) {
+            if (!sl->owned) {
+                int bw = 186, bx = RFM_X + (RFM_W - bw) / 2;
+                if (x >= bx - 8 && x < bx + bw + 8 && t->sd_balance >= REEF_INFO[pk].price)
+                    return SHOP_TAP_REEF_BUY + pk;
+                return SHOP_TAP_KEPT;
+            } else {
+                const int bw = 76, gap = 8, x0 = RFM_X + (RFM_W - (4 * bw + 3 * gap)) / 2;
+                for (int b = 0; b < 4; b++) {
+                    int bx = x0 + b * (bw + gap);
+                    if (x >= bx - 4 && x < bx + bw + 4) {
+                        if (b == 0) reef_nudge_x(pk, -8);
+                        else if (b == 1) reef_nudge_x(pk, +8);
+                        else if (b == 2) reef_next_color(pk);
+                        else if (b == 3) reef_toggle_place(pk);
+                        return SHOP_TAP_KEPT;
+                    }
+                }
+            }
+        }
+        if (x < RFM_X || x >= RFM_X + RFM_W || y < RFM_Y || y >= RFM_Y + RFM_H) g_shp_modal = -1;
+        return SHOP_TAP_KEPT;
+    }
     if (g_shp_modal == SHP_MODAL_FRY) {                       /* the fry: tab switches regular/marine, a box picks, BUY buys, elsewhere closes */
         const int tw = 86, th = 26, tx = SHP_MODAL_X + SHP_MODAL_W - tw - 12, ty = SHP_MODAL_Y + 11;
         if (x >= tx - 8 && x < tx + tw + 8 && y >= ty - 8 && y < ty + th + 8) {
@@ -17083,6 +17462,9 @@ static int shp_tap(const tank_t *t, float x, float y) {
         if (b == SHF_CLOSE) return SHOP_TAP_CLOSE;
         if (g_shp_area != b - SHF_DECOR) { g_shp_area = b - SHF_DECOR; g_shp_page = 0; }
         return SHOP_TAP_KEPT;
+    }
+    if (g_shp_area == SHP_AREA_DECOR && x >= RFM_BTN_X - 6 && x < RFM_BTN_X + RFM_BTN_W + 6 && y >= RFM_BTN_Y - 6 && y < RFM_BTN_Y + RFM_BTN_H + 6) {
+        g_shp_modal = SHP_MODAL_REEF; g_shp_open_clock = t->clock; return SHOP_TAP_KEPT;
     }
     if (shp_pages(t) > 1 && y < SHP_ROW_Y0 - 10 && x >= SHP_ARROW_X0 - 8) {   /* the page arrows, in the header band */
         if (x < SHP_ARROW_X1 - 4) { if (g_shp_page > 0) g_shp_page--; }

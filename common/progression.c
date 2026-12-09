@@ -1,4 +1,5 @@
 #include "progression.h"
+#include "reef.h"
 #include "sdgift.h"
 #include "backgrounds.h"
 #include "setup.h"
@@ -3112,6 +3113,7 @@ static bool load_save(tank_t *t, int64_t *saved_unix) {
     }
     s_owed_flash = s_owed_ld_on; s_owed_fl = s_owed_ld; memcpy(s_owed_fl_uid, s_owed_uid, sizeof s_owed_fl_uid);
     fsp_blob_load(t);
+    reef_load();
     return true;
 }
 

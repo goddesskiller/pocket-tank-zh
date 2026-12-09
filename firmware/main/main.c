@@ -41,6 +41,7 @@
 #include "update.h"
 #include "advanced.h"
 #include "guard.h"
+#include "reef.h"
 #include "shelf.h"
 #include "collection.h"
 #include "boot_show.h"
@@ -2466,6 +2467,9 @@ static void tank_task(void *arg) {
           if (r == SHOP_TAP_LAB) {                                      /* THE FISH LAB's OPEN (0.4.3): the creator's pages, for a fry made to order */
               touch_port_show_shop(false); setup_begin_lab(&tank);
               ESP_LOGI(TAG, "shop: THE FISH LAB opened (a fry is %d, balance %d)", SD_PRICE_LAB_FRY, (int)tank.sd_balance);
+          } else if (r >= SHOP_TAP_REEF_BUY) {
+              int kind = r - SHOP_TAP_REEF_BUY;
+              if (reef_buy(&tank, kind)) { audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE); ESP_LOGI(TAG, "shop: reef coral %d unlocked and placed", kind); }
           } else if (r >= SHOP_TAP_BG_USE) {                            /* a background switched to (0.4.1): the shop stays up, the row says IN USE;
                                                                            the tank bakes it when the shop closes (render_tank sees bg_now) */
               int bg = r - SHOP_TAP_BG_USE;

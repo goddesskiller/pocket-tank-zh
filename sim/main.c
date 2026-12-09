@@ -87,6 +87,7 @@
 #include <time.h>
 #include "cn_font.h"
 #include "guard.h"
+#include "reef.h"
 #include "tank.h"
 #include "advisor.h"
 #include "advisor_core.h"
@@ -26526,6 +26527,8 @@ static int selftest_marine(const char *shot_dir) {
     setenv("POCKET_TANK_SAVE", sav, 1);
     remove(sav);
     persist_port_blob_forget("fsp");
+    persist_port_blob_forget("reef");
+    reef_reset_defaults();
 
     tank_init(&tank, 2026);
     progression_fresh(&tank);
@@ -26565,27 +26568,30 @@ static int selftest_marine(const char *shot_dir) {
         tank.fish[i].heading = (i % 2) ? 3.14f : 0.0f;
         tank_fish_face(&tank.fish[i]);
     }
+    /* Buy all 6 marine corals and place them simultaneously for mix-and-match reef tank */
+    for (int c = 0; c < REEF_KIND_N; c++) {
+        if (!reef_buy(&tank, c)) MFAIL("reef_buy(%d) failed", c);
+    }
+    if (reef_placed_count() != REEF_KIND_N) MFAIL("expected %d placed corals, got %d", REEF_KIND_N, reef_placed_count());
     if (shot_dir) {
         render_tank(&tank, fb, TANK_W);
         snprintf(path, sizeof path, "%s/marine_tank.ppm", shot_dir);
         write_ppm(path, fb);
-        /* Open shop -> Critters tab (center footer icon) -> Fry row -> Marine 1/2 tab */
+        /* Open shop -> Marine Coral Reef Designer modal */
         render_shop_leave();
         render_shop(&tank, fb, TANK_W);
-        render_shop_tap(&tank, (float)(PAGE_X + PAGE_W / 2), (float)(PAGE_Y + PAGE_H - 36));
-        tank.clock += 1.0;
-        render_shop_tap(&tank, (float)(PAGE_X + 200), (float)(PAGE_Y + SHOP_ROW_Y(0) + 18));
-        tank.clock += 1.0;
-        render_shop_tap(&tank, (float)(PAGE_X + SHP_MODAL_X + SHP_MODAL_W - 50), (float)(PAGE_Y + SHP_MODAL_Y + 24));
+        render_shop_tap(&tank, (float)(PAGE_X + PAGE_W - 150), (float)(PAGE_Y + 56));
         render_shop(&tank, fb, TANK_W);
-        snprintf(path, sizeof path, "%s/marine_shop.ppm", shot_dir);
+        snprintf(path, sizeof path, "%s/marine_reef_shop.ppm", shot_dir);
         write_ppm(path, fb);
         render_shop_leave();
     }
-    /* Save & reload: verify all 5 marine species survive intact via independent "fsp" blob */
+    /* Save & reload: verify all 5 marine species AND all 6 corals survive intact */
     progression_save(&tank);
+    reef_reset_defaults();
     tank_t t2; tank_init(&t2, 2027);
     progression_wake(&t2, 0);
+    if (reef_placed_count() != REEF_KIND_N) MFAIL("reload reef_placed_count=%d want=%d", reef_placed_count(), REEF_KIND_N);
     if (t2.n_fish != 5) MFAIL("reload count %d != 5", t2.n_fish);
     const uint8_t want[5] = { FISH_SP_CLOWN, FISH_SP_BLUETANG, FISH_SP_YELLOWTANG, FISH_SP_FLAME, FISH_SP_BUTTERFLY };
     for (int i = 0; i < 5; i++) {
@@ -26599,8 +26605,10 @@ static int selftest_marine(const char *shot_dir) {
     if (child < 0 || tb.fish[child].species != FISH_SP_CLOWN) MFAIL("same-species breeding did not inherit Clownfish");
 
     persist_port_blob_forget("fsp");
+    persist_port_blob_forget("reef");
+    reef_reset_defaults();
     remove(sav);
-    printf("selftest-marine: PASS (6 species render/picker/shop-buy/fsp-persist/breed-inherit OK)\n");
+    printf("selftest-marine: PASS (6 species + 6 mix-and-match corals render/picker/shop/persist/breed OK)\n");
     return 0;
     #undef MFAIL
 }
@@ -27506,6 +27514,10 @@ int main(int argc, char **argv) {
                 else if (r == SHOP_TAP_LAB) {               /* THE FISH LAB's OPEN (0.4.3): the creator's pages, for a fry made to order */
                     shop_view = false; render_shop_leave(); setup_begin_lab(&tank);
                     printf("shop: THE FISH LAB opened (a fry is %d, balance %d)\n", SD_PRICE_LAB_FRY, tank.sd_balance);
+                }
+                else if (r >= SHOP_TAP_REEF_BUY) {
+                    int kind = r - SHOP_TAP_REEF_BUY;
+                    if (reef_buy(&tank, kind)) { snd(SND_CONFIRM, AUDIO_PITCH_ONE); printf("shop: reef coral %d unlocked and placed\n", kind); }
                 }
                 else if (r >= SHOP_TAP_PLACE) {             /* back from the shelf (0.3.9): the placement page, its old spot in place */
                     int item = r - SHOP_TAP_PLACE;
