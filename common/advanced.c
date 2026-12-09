@@ -285,6 +285,7 @@ int adv_touch(float x, float y, bool down, int q) {
         int h = render_advanced_tap(s_dx, s_dy);
         if (h == ADV_HIT_BACK) { s_pg = ADV_PG_NONE; return ADV_ACT_BACK; }
         if (h == ADV_HIT_GUARD) { guard_open_settings(); return ADV_ACT_TICK; }
+        if (h == ADV_HIT_SWITCH_AB) return ADV_ACT_SWITCH_AB;
         if (h == ADV_HIT_CALIBRATE) { touch_page(NULL); return ADV_ACT_TICK; }
         if (h == ADV_HIT_PREV) return step_pick(-1);
         if (h == ADV_HIT_NEXT) return step_pick(+1);

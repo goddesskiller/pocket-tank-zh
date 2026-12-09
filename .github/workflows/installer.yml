@@ -137,11 +137,22 @@ jobs:
             --board-build artifacts/vanilla/build-square \
             --out installer/dist/vanilla
 
+          python3 tools/make_installer.py \
+            --build-dir artifacts/main/build \
+            --board-build artifacts/main/build-round \
+            --board-build artifacts/main/build-watch \
+            --board-build artifacts/main/build-square \
+            --slot-b-build artifacts/exp/build \
+            --slot-b-build artifacts/exp/build-round \
+            --slot-b-build artifacts/exp/build-watch \
+            --slot-b-build artifacts/exp/build-square \
+            --out installer/dist/dual
+
           if [ -d installer/manual ]; then
             cp -r installer/manual installer/dist/manual
           fi
           touch installer/dist/.nojekyll
-          ls -la installer/dist installer/dist/exp installer/dist/vanilla
+          ls -la installer/dist installer/dist/exp installer/dist/vanilla installer/dist/dual
       - uses: actions/upload-pages-artifact@v3
         with:
           path: installer/dist

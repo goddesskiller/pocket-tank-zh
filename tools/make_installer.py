@@ -155,6 +155,14 @@ def model_part():
     sys.exit("partitions.csv: no 'model' partition")
 def model_offset():
     return model_part()[0]
+def ota1_part():
+    """the 'ota_1' row of firmware/partitions.csv -> (offset, size) for A/B dual-firmware installs"""
+    with open(os.path.join(ROOT, "firmware", "partitions.csv")) as f:
+        for line in f:
+            cols = [c.strip() for c in line.split(",")]
+            if len(cols) >= 5 and cols[0] == "ota_1":
+                return int(cols[3], 0), int(cols[4], 0)
+    sys.exit("partitions.csv: no 'ota_1' partition")
 # the model trailer (docs/OTA.md; firmware/main/model_trailer.c): the LAST
 # sector of the model partition, written by the installer as its own part so
 # a cable install leaves the model marked good
@@ -234,6 +242,8 @@ def main():
                          "for a page hosted somewhere else")
     ap.add_argument("--board-build", action="append", default=[],
                     help="another board's idf.py -B dir (repeat per board); its board comes from its image")
+    ap.add_argument("--slot-b-build", action="append", default=[],
+                    help="optional second-firmware idf.py -B dir to flash into ota_1 (Slot B) for A/B dual-boot")
     a = ap.parse_args()
 
     def build_parts(build_dir):
@@ -278,6 +288,23 @@ def main():
         builds[board] = parts
     if "amoled18" not in builds:
         sys.exit("no 1.8 build: manifest.json (the name every install page points at) is the 1.8's")
+    if a.slot_b_build:
+        ota1_off, ota1_sz = ota1_part()
+        for d in a.slot_b_build:
+            fa_path = os.path.join(d, "flasher_args.json")
+            if not os.path.isfile(fa_path):
+                sys.exit(f"{fa_path}: not a firmware build dir")
+            fa = json.load(open(fa_path))
+            app_src = os.path.join(d, fa["app"]["file"])
+            refuse_bench_image(app_src)
+            check_release_image(app_src)
+            board = board_of_image(app_src)
+            if board not in builds:
+                sys.exit(f"{d}: slot-b build for {board}, but no slot-a build for {board}")
+            if os.path.getsize(app_src) > ota1_sz:
+                sys.exit(f"{app_src}: {os.path.getsize(app_src):,} B exceeds ota_1 partition size {ota1_sz:,} B")
+            builds[board].append((ota1_off, app_src, "pocket_tank_slotb.bin"))
+            builds[board].sort()
     order = [b[0] for b in BOARDS if b[0] in builds]
 
     app18 = next(src for _, src, pub in builds["amoled18"] if pub == "pocket_tank.bin")

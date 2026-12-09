@@ -121,7 +121,8 @@
       <p><b>第二步：选择要刷入的固件版本（三分支存档 100% 互通，互刷不丢鱼）</b></p>
       <div class="boards channels" role="radiogroup" aria-label="选择固件版本">
         <button type="button" role="radio" data-ch="main" aria-checked="true">正式稳定版（推荐）<small>main · 全中文 + 防沉迷 + 完整原版玩法</small></button>
-        <button type="button" role="radio" data-ch="exp" aria-checked="false">多缸型实验版（尝鲜）<small>exp/multi-tank · 6种缸型 + 活石礁石 + 8种海鱼 + 手摆珊瑚 + 造浪蓝灯</small></button>
+        <button type="button" role="radio" data-ch="exp" aria-checked="false">多缸型实验版（尝鲜）<small>exp/multi-tank · 6大缸型 + 16种鱼 + 10种珊瑚 + 3小生物 + 水质系统</small></button>
+        <button type="button" role="radio" data-ch="dual" aria-checked="false">⚡ A/B 双版本共存（一键切换）<small>槽位A: 正式稳定版 + 槽位B: 多缸实验版 · 机身高级设置3秒互切</small></button>
         <button type="button" role="radio" data-ch="vanilla" aria-checked="false">纯净原版汉化<small>zh-vanilla · 100% 原版玩法 + 全中文 + 防沉迷</small></button>
       </div>
     </div>
@@ -259,7 +260,7 @@
   }
   let picked = null;
   let pickedCh = 'main';
-  const CH_PREFIX = { main: '', exp: 'exp/', vanilla: 'vanilla/' };
+  const CH_PREFIX = { main: '', exp: 'exp/', dual: 'dual/', vanilla: 'vanilla/' };
   function applyManifest() {
     const b = BOARDS.find(x => x.id === picked) || BOARDS[0];
     if (!b) return;
