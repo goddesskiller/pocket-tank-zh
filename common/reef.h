@@ -181,4 +181,18 @@ void                reef_water_change(void);
 void                reef_water_topoff(void);
 void                reef_water_add_bio(void);
 
+/* Coral growth (0..100%) & fragging for Sand Dollars */
+#define REEF_FRAG_MIN_GROWTH 80
+int                 reef_coral_growth(int kind);       /* 0..100% */
+float               reef_coral_scale(int kind);        /* visual scale 0.72..1.24 */
+bool                reef_can_frag(int kind);           /* owned && placed && growth >= 80 */
+int                 reef_frag_value(int kind);         /* Sand Dollars earned from fragging */
+bool                reef_frag(tank_t *t, int kind);    /* trim coral back to 30% & award Sand Dollars */
+void                reef_debug_set_growth(int kind, int pct);
+
+/* 24-hour natural sun/moon light cycle (0.0 .. 24.0 local hour) */
+void                reef_set_day_hour(float hour);
+float               reef_day_hour(void);
+const char         *reef_day_phase_name(void);         /* 清晨 / 正午 / 黄昏 / 月夜 */
+
 #endif /* REEF_H */

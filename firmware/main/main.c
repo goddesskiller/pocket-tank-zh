@@ -2466,6 +2466,24 @@ static void tank_task(void *arg) {
                        k->n == 0 ? "back to the board's own map" : "map kept", f->ax, f->bx, f->ay, f->by, tank.orient_q, g->ax, g->bx, g->ay, g->by, k->n, k->n == 1 ? "" : "s"); } }
         adv_tick(dt);
         guard_tick(&tank, dt, clock_port_now_unix(), !tank_light_off(&tank));
+        {
+            static float s_hr_acc = 10.0f;
+            s_hr_acc += dt;
+            if (s_hr_acc >= 10.0f) {
+                s_hr_acc = 0.0f;
+                int64_t now_u = clock_port_now_unix();
+                if (now_u > 1700000000LL) {
+                    /* Local wall-clock hour (UTC+8 fallback if TZ unset) */
+                    time_t tt = (time_t)now_u;
+                    struct tm lt;
+                    localtime_r(&tt, &lt);
+                    reef_set_day_hour((float)lt.tm_hour + (float)lt.tm_min / 60.0f);
+                } else {
+                    /* Gentle 24h demo cycle when offline clock is unsynced */
+                    reef_set_day_hour(fmodf(12.0f + (float)(tank.clock / 600.0), 24.0f));
+                }
+            }
+        }
         if (guard_take_sleep_req()) enter_sleep();
         { const int u = touch_port_take_update();
           if (u == UPD_TAP_CHECK) request_update(false);   /* the updates page's CHECK: save, restart into update mode */
@@ -2483,6 +2501,9 @@ static void tank_task(void *arg) {
           if (r == SHOP_TAP_LAB) {                                      /* THE FISH LAB's OPEN (0.4.3): the creator's pages, for a fry made to order */
               touch_port_show_shop(false); setup_begin_lab(&tank);
               ESP_LOGI(TAG, "shop: THE FISH LAB opened (a fry is %d, balance %d)", SD_PRICE_LAB_FRY, (int)tank.sd_balance);
+          } else if (r >= SHOP_TAP_REEF_FRAG) {
+              int kind = r - SHOP_TAP_REEF_FRAG;
+              if (reef_frag(&tank, kind)) { audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE); ESP_LOGI(TAG, "shop: coral %d fragged for +%d SD", kind, reef_frag_value(kind)); }
           } else if (r >= SHOP_TAP_MCRIT_BUY) {
               int kind = r - SHOP_TAP_MCRIT_BUY;
               if (reef_crit_buy(&tank, kind)) { audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE); ESP_LOGI(TAG, "shop: marine critter %d unlocked", kind); }

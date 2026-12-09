@@ -10777,9 +10777,55 @@ static void draw_text(ctx_t *c, int x, int y, int scale, uint32_t rgb, const cha
 static int  text_w(const char *s, int scale);
 static void button(ctx_t *c, int x, int y, int W, int H, uint32_t fill, uint32_t edge, const char *label, int scale);
 
+static void draw_daylight_cycle(ctx_t *c, const tank_t *t) {
+    /* 24-hour natural sun/moon light shafts & top-water shimmer (localized vector polygons, zero full-screen cost) */
+    if (t->night || reef_actinic_on()) return;
+    float h = reef_day_hour();
+    float w = (float)TANK_W, bot = (float)TANK_BOT;
+    float clk = anim(t);
+    uint32_t col = 0x8be8ff;
+    float slant = 0.0f;
+    int alpha = 26;
+    if (h >= 5.5f && h < 8.5f) {
+        /* Dawn: warm peach-gold slanting from left */
+        float u = (h - 5.5f) / 3.0f;
+        col   = mix(0xff9854, 0xffe09c, u);
+        slant = 42.0f * (1.0f - u * 0.55f);
+        alpha = 32;
+    } else if (h >= 8.5f && h < 16.5f) {
+        /* Midday: bright clean overhead caustics */
+        float u = (h - 8.5f) / 8.0f;
+        col   = 0x9ceeff;
+        slant = 14.0f - 28.0f * u;
+        alpha = 20;
+    } else if (h >= 16.5f && h < 19.5f) {
+        /* Sunset: rich coral-amber slanting from right */
+        float u = (h - 16.5f) / 3.0f;
+        col   = mix(0xffb85c, 0xff6b3d, u);
+        slant = -22.0f - 28.0f * u;
+        alpha = 36;
+    } else {
+        /* Moonlight: cool silvery-indigo beams */
+        col   = 0x5c85e8;
+        slant = -16.0f;
+        alpha = 28;
+    }
+    /* Soft upper surface horizon glow */
+    fill_ellipse(c, w * 0.5f - slant * 1.4f, 12.0f, w * 0.58f, 32.0f, col, alpha);
+    /* 3 gentle swaying light shafts */
+    for (int r = 0; r < 3; r++) {
+        float x0 = w * (0.20f + r * 0.30f) + sinf(clk * 0.35f + r * 1.7f) * 8.0f;
+        float x1 = x0 + slant;
+        float px[4] = { x0 - 16.0f, x0 + 18.0f, x1 + 38.0f, x1 - 30.0f };
+        float py[4] = { 0.0f, 0.0f, bot * 0.72f, bot * 0.72f };
+        fill_poly_a(c, px, py, 4, col, alpha - 6);
+    }
+}
+
 static void draw_reef_back(ctx_t *c, const tank_t *t) {
     bool nt = t->night != 0;
     draw_tank_type_env(c, t);
+    draw_daylight_cycle(c, t);
     /* Subtle murky top-water haze cue when Nitrate NO3 >= 25 ppm (fast localized ellipse) */
     if (reef_water()->no3 >= 25.0f) {
         int ma = (int)fminf(55.0f, (reef_water()->no3 - 22.0f) * 2.0f);
@@ -10794,10 +10840,11 @@ static void draw_reef_back(ctx_t *c, const tank_t *t) {
             if (!sl->owned || !sl->placed) continue;
             float cx, cy;
             reef_coral_pos(k, &cx, &cy);
-            draw_reef_coral(c, k, cx, cy, 1.0f, sl->color, clk + k * 0.8f, nt);
+            float sc = reef_coral_scale(k);
+            draw_reef_coral(c, k, cx, cy, sc, sl->color, clk + k * 0.8f, nt);
             if (reef_drag_active() && reef_drag_kind() == k) {
-                ring(c, cx, cy - 16.0f, 28.0f, 0x38dcc7);
-                ring(c, cx, cy - 16.0f, 30.0f, 0xffffff);
+                ring(c, cx, cy - 16.0f * sc, 28.0f, 0x38dcc7);
+                ring(c, cx, cy - 16.0f * sc, 30.0f, 0xffffff);
             }
         }
     }
@@ -17201,7 +17248,9 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t) {
     snprintf(tbuf, sizeof tbuf, "缸型:%s", TANK_TYPE_NAMES[reef_tank_type()]);
     snprintf(rbuf, sizeof rbuf, rok ? "礁石:%s" : "礁石:本缸无礁", ROCK_STYLE_NAMES[reef_rock_style()]);
     snprintf(wbuf, sizeof wbuf, "造浪:%s", REEF_WAVE_NAMES[reef_wave_mode()]);
-    snprintf(lbuf, sizeof lbuf, lok ? "灯光:%s" : "灯光:自然光", REEF_LIGHT_NAMES[reef_light_mode()]);
+    if (lok && !reef_actinic_on()) snprintf(lbuf, sizeof lbuf, "光影:%s", reef_day_phase_name());
+    else if (lok) snprintf(lbuf, sizeof lbuf, "灯光:%s", REEF_LIGHT_NAMES[reef_light_mode()]);
+    else snprintf(lbuf, sizeof lbuf, "光影:%s", reef_day_phase_name());
     button(c, RFM_X + 12,  RFM_Y + 40, 168, 25, 0x0e2a34, MSP_TEAL, tbuf, 2);
     button(c, RFM_X + 188, RFM_Y + 40, 168, 25, rok ? 0x0e2a34 : 0x162228, rok ? MSP_TEAL : MSP_DIM, rbuf, 2);
     /* Row 2: Wave-maker & Actinic Blue Light */
@@ -17339,8 +17388,12 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t) {
         if (!cok) {
             draw_text(c, bx + RFM_CW - text_w("不可养", 1) - 4, by + 4, 1, 0xff9f43, "不可养");
         } else if (sl->owned) {
-            const char *tag = sl->placed ? "缸中" : "已购";
-            draw_text(c, bx + RFM_CW - text_w(tag, 1) - 4, by + 4, 1, sl->placed ? MSP_TEAL : MSP_QUIET, tag);
+            if (reef_can_frag(i)) {
+                draw_text(c, bx + RFM_CW - text_w("可剪枝", 1) - 4, by + 4, 1, 0xffd166, "可剪枝");
+            } else {
+                const char *tag = sl->placed ? "缸中" : "已购";
+                draw_text(c, bx + RFM_CW - text_w(tag, 1) - 4, by + 4, 1, sl->placed ? MSP_TEAL : MSP_QUIET, tag);
+            }
         } else {
             char pr[16]; snprintf(pr, sizeof pr, "%d", REEF_INFO[i].price);
             draw_text(c, bx + RFM_CW - text_w(pr, 1) - 4, by + 4, 1, 0xffd166, pr);
@@ -17348,8 +17401,14 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t) {
     }
     int pk = base + ((g_shp_reef_pick >= 0 && g_shp_reef_pick < cnt) ? g_shp_reef_pick : 0);
     const reef_slot_t *sl = reef_slot(pk);
+    char cdesc_buf[64];
     const char *cdesc = cok ? REEF_INFO[pk].desc : reef_coral_lock_reason();
-    draw_text(c, RFM_X + (RFM_W - text_w(cdesc, 2)) / 2, iy, 2, cok ? MSP_QUIET : 0xffd166, cdesc);
+    if (cok && sl->owned) {
+        snprintf(cdesc_buf, sizeof cdesc_buf, "成长 %d%% · %s", reef_coral_growth(pk),
+                 reef_can_frag(pk) ? "已成熟，可剪断枝换沙币!" : "优良水质+蓝灯加速成长");
+        cdesc = cdesc_buf;
+    }
+    draw_text(c, RFM_X + (RFM_W - text_w(cdesc, 2)) / 2, iy, 2, (!cok || (sl->owned && reef_can_frag(pk))) ? 0xffd166 : MSP_QUIET, cdesc);
     if (!cok) {
         int bw = 186, bx = RFM_X + (RFM_W - bw) / 2;
         button(c, bx, ay, bw, 28, 0x1c2f36, MSP_DIM, "仅海水珊瑚缸可用", 2);
@@ -17364,14 +17423,21 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t) {
             button(c, bx, ay, bw, 28, 0x1c2f36, MSP_DIM, blbl, 2);
         }
     } else {
-        /* 3 crisp buttons: 拖拽摆放 | 换色 | 收起/放入 */
-        const char *lbls[3] = { "拖拽摆放", "换色", sl->placed ? "收起" : "放入" };
-        const int bw = 104, gap = 10, x0 = RFM_X + (RFM_W - (3 * bw + 2 * gap)) / 2;
-        for (int b = 0; b < 3; b++) {
+        /* 4 crisp buttons: 拖拽 | 换色 | 收起/放入 | 剪枝+XX */
+        char flbl[20];
+        bool fready = reef_can_frag(pk);
+        if (fready) snprintf(flbl, sizeof flbl, "剪枝+%d", reef_frag_value(pk));
+        else snprintf(flbl, sizeof flbl, "长%d%%", reef_coral_growth(pk));
+        const char *lbls[4] = { "拖拽", "换色", sl->placed ? "收起" : "放入", flbl };
+        const int bw = 82, gap = 6, x0 = RFM_X + (RFM_W - (4 * bw + 3 * gap)) / 2;
+        for (int b = 0; b < 4; b++) {
             int bx = x0 + b * (bw + gap);
             bool hi = (b == 0);
-            button(c, bx, ay, bw, 28, hi ? MSP_TEAL : 0x0e2a34, MSP_TEAL, lbls[b], 2);
-            if (hi) draw_text(c, bx + (bw - text_w(lbls[b], 2)) / 2, ay + 7, 2, MSP_INK, lbls[b]);
+            bool gold = (b == 3 && fready);
+            uint32_t bg = gold ? 0xffd166 : hi ? MSP_TEAL : (b == 3 ? 0x162228 : 0x0e2a34);
+            uint32_t ed = gold ? 0xffd166 : (b == 3 ? MSP_DIM : MSP_TEAL);
+            button(c, bx, ay, bw, 28, bg, ed, lbls[b], 2);
+            if (hi || gold) draw_text(c, bx + (bw - text_w(lbls[b], 2)) / 2, ay + 7, 2, MSP_INK, lbls[b]);
         }
     }
 }
@@ -18134,13 +18200,14 @@ static int shp_tap(const tank_t *t, float x, float y) {
                     return SHOP_TAP_REEF_BUY + pk;
                 return SHOP_TAP_KEPT;
             } else {
-                const int bw = 104, gap = 10, x0 = RFM_X + (RFM_W - (3 * bw + 2 * gap)) / 2;
-                for (int b = 0; b < 3; b++) {
+                const int bw = 82, gap = 6, x0 = RFM_X + (RFM_W - (4 * bw + 3 * gap)) / 2;
+                for (int b = 0; b < 4; b++) {
                     int bx = x0 + b * (bw + gap);
-                    if (x >= bx - 4 && x < bx + bw + 4) {
+                    if (x >= bx - 3 && x < bx + bw + 3) {
                         if (b == 0) { g_shp_modal = -1; return SHOP_TAP_REEF_DRAG + pk; }
                         else if (b == 1) reef_next_color(pk);
                         else if (b == 2) reef_toggle_place(pk);
+                        else if (b == 3 && reef_can_frag(pk)) return SHOP_TAP_REEF_FRAG + pk;
                         return SHOP_TAP_KEPT;
                     }
                 }
@@ -19112,20 +19179,20 @@ void render_advanced(uint16_t *fb, int stride, int pick_mah, int pick_ma, int se
         draw_text(&c, SET_LABEL_X, ADV_SET_Y + (ADV_SET_H - 14) / 2, 2, MSP_QUIET, txt);
     } else draw_text(&c, SET_LABEL_X, y + SET_SEG_H + 32, 2, MSP_QUIET, "请与电池标称容量一致");
     {
-        int x0 = (PAGE_W - 284) / 2;
-        button(&c, x0,       SET_FOOT_Y,  88, MSP_CLOSE_H, 0x1c2f36, MSP_TEAL, "防沉迷", 2);
-        button(&c, x0 + 96,  SET_FOOT_Y, 104, MSP_CLOSE_H, MSP_TEAL, MSP_TEAL, "切换A/B", 2);
-        draw_text(&c, x0 + 96 + (104 - text_w("切换A/B", 2)) / 2, SET_FOOT_Y + (MSP_CLOSE_H - 14) / 2, 2, MSP_INK, "切换A/B");
-        button(&c, x0 + 208, SET_FOOT_Y,  76, MSP_CLOSE_H, 0x1c2f36, MSP_TEAL, "返回", 2);
+        int mid_x = (SET_UPD_X + 88 + SET_CLOSE_X - 104) / 2;
+        button(&c, SET_UPD_X,   SET_FOOT_Y,  88, MSP_CLOSE_H, 0x1c2f36, MSP_TEAL, "防沉迷", 2);
+        button(&c, mid_x,       SET_FOOT_Y, 104, MSP_CLOSE_H, MSP_TEAL, MSP_TEAL, "切换A/B", 2);
+        draw_text(&c, mid_x + (104 - text_w("切换A/B", 2)) / 2, SET_FOOT_Y + (MSP_CLOSE_H - 14) / 2, 2, MSP_INK, "切换A/B");
+        button(&c, SET_CLOSE_X, SET_FOOT_Y, MSP_CLOSE_W, MSP_CLOSE_H, 0x1c2f36, MSP_TEAL, "返回", 2);
     }
 }
 int render_advanced_tap(float x, float y) {
     x -= PAGE_X; y -= PAGE_Y;
     if (y >= SET_FOOT_Y - 4) {
-        int x0 = (PAGE_W - 284) / 2;
-        if (x >= x0 - 8 && x < x0 + 92) return ADV_HIT_GUARD;
-        if (x >= x0 + 92 && x < x0 + 204) return ADV_HIT_SWITCH_AB;
-        if (x >= x0 + 204 && x < x0 + 292) return ADV_HIT_BACK;
+        int mid_x = (SET_UPD_X + 88 + SET_CLOSE_X - 104) / 2;
+        if (x >= SET_CLOSE_X - 6) return ADV_HIT_BACK;
+        if (x >= mid_x - 6 && x < mid_x + 110) return ADV_HIT_SWITCH_AB;
+        if (x >= SET_UPD_X - 8 && x < SET_UPD_X + 94) return ADV_HIT_GUARD;
     }
     if (x < SET_SEG_X - 10) return ADV_HIT_NONE;
     if (y >= SET_SEG_Y(SET_ROW1_Y) - 12 && y < SET_SEG_Y(SET_ROW1_Y) + SET_SEG_H + 12) return ADV_HIT_CALIBRATE;

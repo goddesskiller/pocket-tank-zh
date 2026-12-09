@@ -4,7 +4,7 @@
 
 #define REEF_BLOB_KEY   "reef"
 #define REEF_BLOB_MAGIC 0x52454546u /* "REEF" */
-#define REEF_BLOB_VER   4
+#define REEF_BLOB_VER   5
 
 typedef struct {
     uint32_t     magic;
@@ -22,6 +22,8 @@ typedef struct {
     uint16_t     ph_x10;
     uint16_t     no3_x10;
     uint16_t     bio_min;
+    /* ver >= 5: per-coral growth percentage (0..100) */
+    uint8_t      growth[REEF_KIND_N];
 } reef_blob_t;
 
 const char *const TANK_TYPE_NAMES[TANK_TYPE_N] = {
@@ -80,9 +82,11 @@ const reef_pal_t REEF_PAL[REEF_COLOR_N] = {
 };
 
 static reef_slot_t  s_slots[REEF_KIND_N];
+static float        s_growth[REEF_KIND_N];
 static mcrit_slot_t s_crits[MCRIT_KIND_N];
 static reef_water_t s_water;
 static float        s_water_save_acc = 0.0f;
+static float        s_day_hour       = 12.0f; /* 0.0..24.0 local solar hour */
 static uint8_t      s_tank_type  = TANK_TYPE_FRESH;
 static uint8_t      s_rock_style = ROCK_NONE;
 static uint8_t      s_wave_mode  = REEF_WAVE_GENTLE;
@@ -105,6 +109,7 @@ void reef_reset_defaults(void) {
         s_slots[i].color  = REEF_INFO[i].def_color;
         s_slots[i].x_pct  = REEF_INFO[i].def_x_pct;
         s_slots[i].y_pct  = REEF_INFO[i].def_y_pct;
+        s_growth[i]       = 30.0f;
     }
     for (int i = 0; i < MCRIT_KIND_N; i++) {
         s_crits[i].owned  = 0;
@@ -143,12 +148,16 @@ void reef_load(void) {
                 s_crits[i].active = (s_crits[i].owned && b.crit[i].active) ? 1 : 0;
             }
         }
-        if (b.ver >= 4 && got >= sizeof(reef_blob_t)) {
+        if (b.ver >= 4 && got >= (size_t)((uint8_t *)&b.growth[0] - (uint8_t *)&b)) {
             if (b.temp_x10 >= 160 && b.temp_x10 <= 340) s_water.temp_c   = b.temp_x10 * 0.1f;
             if (b.sg_x1000 >= 1015 && b.sg_x1000 <= 1035) s_water.salinity = b.sg_x1000 * 0.001f;
             if (b.ph_x10   >= 50  && b.ph_x10   <= 90)  s_water.ph       = b.ph_x10 * 0.1f;
             if (b.no3_x10  <= 500)                      s_water.no3      = b.no3_x10 * 0.1f;
             s_water.bio_boost = (float)b.bio_min * 60.0f;
+        }
+        if (b.ver >= 5 && got >= sizeof(reef_blob_t)) {
+            for (int i = 0; i < REEF_KIND_N; i++)
+                s_growth[i] = (float)(b.growth[i] <= 100 ? b.growth[i] : 100);
         }
     }
 }
@@ -171,6 +180,10 @@ void reef_save(void) {
     b.ph_x10     = (uint16_t)(s_water.ph * 10.0f + 0.5f);
     b.no3_x10    = (uint16_t)(s_water.no3 * 10.0f + 0.5f);
     b.bio_min    = (uint16_t)(s_water.bio_boost > 0.0f ? (s_water.bio_boost / 60.0f + 0.5f) : 0.0f);
+    for (int i = 0; i < REEF_KIND_N; i++) {
+        int g = (int)(s_growth[i] + 0.5f);
+        b.growth[i] = (uint8_t)(g < 0 ? 0 : g > 100 ? 100 : g);
+    }
     persist_port_blob_save(REEF_BLOB_KEY, &b, sizeof b);
 }
 
@@ -399,6 +412,7 @@ bool reef_buy(tank_t *t, int kind) {
     t->sd_balance -= price;
     s_slots[kind].owned  = 1;
     s_slots[kind].placed = 1;
+    s_growth[kind]       = 25.0f; /* starts as a fresh 25% coral frag */
     reef_save();
     progression_save(t);
     return true;
@@ -590,6 +604,19 @@ void reef_water_step(const tank_t *t, float dt) {
         s_water.ph -= 0.000025f * dt;
         if (s_water.ph < 5.6f) s_water.ph = 5.6f;
     }
+    /* Coral photosynthesis growth: thrives in clean water + actinic blue light + wave flow */
+    if (reef_allows_corals() && (!t || !t->night)) {
+        int wg = reef_water_grade();
+        float rate = (wg == WATER_GREAT ? 0.012f : wg == WATER_FAIR ? 0.007f : 0.0015f);
+        if (reef_actinic_on()) rate *= 1.35f;
+        if (s_wave_mode >= REEF_WAVE_MED) rate *= 1.20f;
+        for (int i = 0; i < REEF_KIND_N; i++) {
+            if (s_slots[i].owned && s_slots[i].placed && s_growth[i] < 100.0f) {
+                s_growth[i] += rate * dt;
+                if (s_growth[i] > 100.0f) s_growth[i] = 100.0f;
+            }
+        }
+    }
     s_water_save_acc += dt;
     if (s_water_save_acc >= 180.0f) {
         s_water_save_acc = 0.0f;
@@ -628,4 +655,68 @@ void reef_water_add_bio(void) {
     s_water.no3 -= 4.0f;
     if (s_water.no3 < 1.0f) s_water.no3 = 1.0f;
     reef_save();
+}
+
+/* ---- Coral Growth & Fragging for Sand Dollars ---- */
+
+int reef_coral_growth(int kind) {
+    if (!s_loaded) reef_load();
+    if (kind < 0 || kind >= REEF_KIND_N) return 0;
+    int g = (int)(s_growth[kind] + 0.5f);
+    return g < 0 ? 0 : g > 100 ? 100 : g;
+}
+
+float reef_coral_scale(int kind) {
+    int g = reef_coral_growth(kind);
+    return 0.72f + 0.52f * ((float)g / 100.0f); /* 25% frag -> 0.85x, 100% lush colony -> 1.24x */
+}
+
+bool reef_can_frag(int kind) {
+    if (!s_loaded) reef_load();
+    if (kind < 0 || kind >= REEF_KIND_N) return false;
+    return reef_allows_corals() && s_slots[kind].owned && s_slots[kind].placed && s_growth[kind] >= (float)REEF_FRAG_MIN_GROWTH;
+}
+
+int reef_frag_value(int kind) {
+    if (kind < 0 || kind >= REEF_KIND_N) return 0;
+    return (REEF_INFO[kind].price * 45 + 50) / 100; /* ~45% of coral price per frag */
+}
+
+bool reef_frag(tank_t *t, int kind) {
+    if (!t || !reef_can_frag(kind)) return false;
+    int reward = reef_frag_value(kind);
+    s_growth[kind] = 30.0f; /* trim back to 30% healthy colony ready to regrow */
+    t->sd_balance += reward;
+    reef_save();
+    progression_save(t);
+    return true;
+}
+
+void reef_debug_set_growth(int kind, int pct) {
+    if (!s_loaded) reef_load();
+    if (kind < 0 || kind >= REEF_KIND_N) return;
+    if (pct < 0) pct = 0;
+    if (pct > 100) pct = 100;
+    s_growth[kind] = (float)pct;
+    reef_save();
+}
+
+/* ---- 24-Hour Natural Sun/Moon Light Cycle ---- */
+
+void reef_set_day_hour(float hour) {
+    while (hour < 0.0f) hour += 24.0f;
+    while (hour >= 24.0f) hour -= 24.0f;
+    s_day_hour = hour;
+}
+
+float reef_day_hour(void) {
+    return s_day_hour;
+}
+
+const char *reef_day_phase_name(void) {
+    float h = s_day_hour;
+    if (h >= 5.5f && h < 8.5f)   return "清晨";
+    if (h >= 8.5f && h < 16.5f)  return "正午";
+    if (h >= 16.5f && h < 19.5f) return "黄昏";
+    return "月夜";
 }

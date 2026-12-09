@@ -4673,6 +4673,16 @@ static void frame_cb(void) {
     if (setup_active() && !setup_is_about() && !setup_lab_black() && !setup_evo_black()) render_setup(&tank, canvas_buf, TANK_W, tank.clock);
     if (confirm_view) render_reset_prompt(canvas_buf, TANK_W, 1.0f - (SDL_GetTicks() - confirm_ms) / (float)CONFIRM_MS);   /* (0.4.2: the page of it that is up) */
     guard_tick(&tank, dt, clock_port_now_unix(), !tank_light_off(&tank));
+    {
+        static float s_sim_hr_acc = 10.0f;
+        s_sim_hr_acc += dt;
+        if (s_sim_hr_acc >= 10.0f) {
+            s_sim_hr_acc = 0.0f;
+            time_t tt = time(NULL);
+            struct tm *lt = localtime(&tt);
+            if (lt) reef_set_day_hour((float)lt->tm_hour + (float)lt->tm_min / 60.0f);
+        }
+    }
     if (guard_active()) render_guard(canvas_buf, TANK_W);
     round_mask();
     if (sim_view_turned()) sim_flip_canvas();
@@ -26689,7 +26699,32 @@ static int selftest_marine(const char *shot_dir) {
     if (!reef_allows_species(FISH_SP_DISCUS) || reef_allows_species(FISH_SP_CLOWN)) MFAIL("Blackwater species filter mismatch");
     reef_set_tank_type(TANK_TYPE_REEF);
     if (!reef_allows_corals() || reef_allows_species(FISH_SP_EMPEROR)) MFAIL("Reef tank linkage mismatch");
-    /* Save & reload: verify all 5 marine species, all 10 corals, all 3 critters, and water quality survive intact */
+    /* Test Coral Growth (25% -> 100%) + Fragging for Sand Dollars + 24h Sunset Light Cycle */
+    reef_set_tank_type(TANK_TYPE_REEF);
+    reef_debug_set_growth(REEF_STAGHORN, 95);
+    if (!reef_can_frag(REEF_STAGHORN)) MFAIL("95%% Staghorn should be ready to frag");
+    int sd_before = tank.sd_balance;
+    int expected_reward = reef_frag_value(REEF_STAGHORN);
+    if (!reef_frag(&tank, REEF_STAGHORN)) MFAIL("reef_frag failed");
+    if (tank.sd_balance != sd_before + expected_reward) MFAIL("frag reward mismatch");
+    if (reef_coral_growth(REEF_STAGHORN) != 30) MFAIL("frag did not trim growth back to 30%%");
+    reef_debug_set_growth(REEF_ANEMONE, 92);
+    reef_set_day_hour(18.0f); /* Golden sunset hour */
+    if (shot_dir) {
+        render_tank(&tank, fb, TANK_W);
+        snprintf(path, sizeof path, "%s/marine_sunset.ppm", shot_dir);
+        write_ppm(path, fb);
+        /* Capture reef shop showing mature Anemone ready-to-frag gold button */
+        render_shop_leave();
+        render_shop(&tank, fb, TANK_W);
+        render_shop_tap(&tank, (float)(PAGE_X + PAGE_W - 150), (float)(PAGE_Y + 56));
+        render_shop(&tank, fb, TANK_W);
+        snprintf(path, sizeof path, "%s/marine_reef_shop.ppm", shot_dir);
+        write_ppm(path, fb);
+        render_shop_leave();
+    }
+    reef_set_day_hour(12.0f);
+    /* Save & reload: verify all 5 marine species, all 10 corals, all 3 critters, water quality, and coral growth survive intact */
     progression_save(&tank);
     reef_reset_defaults();
     tank_t t2; tank_init(&t2, 2027);
@@ -26697,6 +26732,7 @@ static int selftest_marine(const char *shot_dir) {
     if (reef_placed_count() != REEF_KIND_N) MFAIL("reload reef_placed_count=%d want=%d", reef_placed_count(), REEF_KIND_N);
     if (reef_crit_active_count() != MCRIT_KIND_N) MFAIL("reload reef_crit_active_count=%d want=%d", reef_crit_active_count(), MCRIT_KIND_N);
     if (reef_water()->bio_boost <= 0.0f) MFAIL("reload water bio_boost lost");
+    if (reef_coral_growth(REEF_ANEMONE) != 92) MFAIL("reload coral growth=%d want=92", reef_coral_growth(REEF_ANEMONE));
     if (t2.n_fish != 5) MFAIL("reload count %d != 5", t2.n_fish);
     const uint8_t want[5] = { FISH_SP_CLOWN, FISH_SP_BLUETANG,
                               shot_dir ? FISH_SP_EMPEROR : FISH_SP_YELLOWTANG,
@@ -27627,6 +27663,10 @@ int main(int argc, char **argv) {
                 else if (r == SHOP_TAP_LAB) {               /* THE FISH LAB's OPEN (0.4.3): the creator's pages, for a fry made to order */
                     shop_view = false; render_shop_leave(); setup_begin_lab(&tank);
                     printf("shop: THE FISH LAB opened (a fry is %d, balance %d)\n", SD_PRICE_LAB_FRY, tank.sd_balance);
+                }
+                else if (r >= SHOP_TAP_REEF_FRAG) {
+                    int kind = r - SHOP_TAP_REEF_FRAG;
+                    if (reef_frag(&tank, kind)) { snd(SND_CONFIRM, AUDIO_PITCH_ONE); printf("shop: coral %s fragged for +%d SD\n", REEF_INFO[kind].name, reef_frag_value(kind)); }
                 }
                 else if (r >= SHOP_TAP_MCRIT_BUY) {
                     int kind = r - SHOP_TAP_MCRIT_BUY;
