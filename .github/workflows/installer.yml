@@ -1,7 +1,7 @@
-# Browser installer, published to GitHub Pages with 3 selectable firmware channels:
-#   - main    (default stable Chinese release with anti-addiction)
-#   - exp     (exp/multi-tank experimental multi-tank / marine reef / coral drag edition)
-#   - vanilla (zh-vanilla pure vanilla gameplay Chinese edition with anti-addiction)
+# Browser installer, published to GitHub Pages with 2 firmware versions + A/B Dual Coexistence:
+#   - vanilla (zh-vanilla pure vanilla gameplay Chinese edition + anti-addiction + A/B switcher)
+#   - exp     (exp/multi-tank experimental multi-tank / 16 species / 10 growing corals / water quality / 24h daylight)
+#   - dual    (Slot A: zh-vanilla + Slot B: exp/multi-tank, 3-second on-device switch!)
 name: installer
 
 on:
@@ -34,9 +34,8 @@ jobs:
       fail-fast: false
       matrix:
         channel:
-          - { id: main,    ref: main }
-          - { id: exp,     ref: exp/multi-tank }
           - { id: vanilla, ref: zh-vanilla }
+          - { id: exp,     ref: exp/multi-tank }
         target:
           - { name: "the 1.8", board: amoled18, dir: build, command: "idf.py build" }
           - { name: "the round board (1.75C)", board: round175c, dir: build-round, command: "idf.py -B build-round -DSDKCONFIG=build-round/sdkconfig \"-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.round\" build" }
@@ -98,29 +97,25 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
-          pattern: main-build*
-          path: artifacts/main
+          pattern: vanilla-build*
+          path: artifacts/vanilla
       - uses: actions/download-artifact@v4
         with:
           pattern: exp-build*
           path: artifacts/exp
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: vanilla-build*
-          path: artifacts/vanilla
-      - name: Assemble 3-channel Web Serial installer and Chinese manual
+      - name: Assemble 2-version + A/B Dual Web Serial installer and Chinese manual
         run: |
-          for ch in main exp vanilla; do
+          for ch in vanilla exp; do
             for d in artifacts/$ch/${ch}-build*; do
               [ -d "$d" ] && mv "$d" "artifacts/$ch/${d##*/${ch}-}"
             done
           done
 
           python3 tools/make_installer.py \
-            --build-dir artifacts/main/build \
-            --board-build artifacts/main/build-round \
-            --board-build artifacts/main/build-watch \
-            --board-build artifacts/main/build-square \
+            --build-dir artifacts/vanilla/build \
+            --board-build artifacts/vanilla/build-round \
+            --board-build artifacts/vanilla/build-watch \
+            --board-build artifacts/vanilla/build-square \
             --out installer/dist
 
           python3 tools/make_installer.py \
@@ -135,13 +130,17 @@ jobs:
             --board-build artifacts/vanilla/build-round \
             --board-build artifacts/vanilla/build-watch \
             --board-build artifacts/vanilla/build-square \
-            --out installer/dist/vanilla
+            --slot-b-build artifacts/exp/build \
+            --slot-b-build artifacts/exp/build-round \
+            --slot-b-build artifacts/exp/build-watch \
+            --slot-b-build artifacts/exp/build-square \
+            --out installer/dist/dual
 
           if [ -d installer/manual ]; then
             cp -r installer/manual installer/dist/manual
           fi
           touch installer/dist/.nojekyll
-          ls -la installer/dist installer/dist/exp installer/dist/vanilla
+          ls -la installer/dist installer/dist/exp installer/dist/dual
       - uses: actions/upload-pages-artifact@v3
         with:
           path: installer/dist
