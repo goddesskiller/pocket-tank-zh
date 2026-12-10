@@ -27692,37 +27692,40 @@ int main(int argc, char **argv) {
                               (e == 1) ? reef_equip_buy(&tank, REEF_EQUIP_SKIMMER) :
                               (e == 2) ? reef_buy_color_food(&tank) :
                               (e == 3) ? reef_buy_coral_elem(&tank) : false;
-                    if (ok) snd(SND_CONFIRM, AUDIO_PITCH_ONE);
+                    if (ok) snd((e <= 1) ? SND_MILESTONE : SND_PLOP, (e <= 1) ? AUDIO_PITCH_ONE : 300);
+                    else snd(SND_ERROR, AUDIO_PITCH_ONE);
                 }
                 else if (r >= SHOP_TAP_REEF_QUEST) {
                     int q = r - SHOP_TAP_REEF_QUEST;
                     bool ok = (q == REEF_QUEST_N) ? reef_pearl_collect(&tank) : reef_quest_claim(&tank, q);
-                    if (ok) snd(SND_CONFIRM, AUDIO_PITCH_ONE);
+                    if (ok) snd(SND_CRAB_COIN, (q == REEF_QUEST_N) ? 315 : 285);
                 }
                 else if (r == SHOP_TAP_REEF_BIO) {
-                    if (reef_water_add_bio(&tank)) snd(SND_CONFIRM, AUDIO_PITCH_ONE);
+                    if (reef_water_add_bio(&tank)) snd(SND_PLOP, 310);
+                    else snd(SND_ERROR, AUDIO_PITCH_ONE);
                 }
                 else if (r >= SHOP_TAP_SELL_FISH) {
                     int fi = r - SHOP_TAP_SELL_FISH;
-                    if (progression_sell_fish(&tank, fi)) { snd(SND_CONFIRM, AUDIO_PITCH_ONE); printf("shop: sold fish %d\n", fi); }
+                    if (progression_sell_fish(&tank, fi)) { snd(SND_CRAB_COIN, AUDIO_PITCH_ONE); printf("shop: sold fish %d\n", fi); }
                 }
                 else if (r >= SHOP_TAP_REEF_FRAG) {
                     int kind = r - SHOP_TAP_REEF_FRAG;
-                    if (reef_frag(&tank, kind)) { snd(SND_CONFIRM, AUDIO_PITCH_ONE); printf("shop: coral %s fragged for +%d SD\n", REEF_INFO[kind].name, reef_frag_value(kind)); }
+                    if (reef_frag(&tank, kind)) { snd(SND_SNIP, 275); snd(SND_CRAB_COIN, 295); printf("shop: coral %s fragged for +%d SD\n", REEF_INFO[kind].name, reef_frag_value(kind)); }
                 }
                 else if (r >= SHOP_TAP_MCRIT_BUY) {
                     int kind = r - SHOP_TAP_MCRIT_BUY;
-                    if (reef_crit_buy(&tank, kind)) { snd(SND_CONFIRM, AUDIO_PITCH_ONE); printf("shop: marine critter %d unlocked\n", kind); }
+                    if (reef_crit_buy(&tank, kind)) { snd(SND_ARRIVAL, 285); printf("shop: marine critter %d unlocked\n", kind); }
                 }
                 else if (r >= SHOP_TAP_REEF_DRAG) {
                     int kind = r - SHOP_TAP_REEF_DRAG;
                     shop_view = false; render_shop_leave();
+                    snd(SND_CARD_OPEN, 280);
                     reef_drag_begin(kind);
                     printf("shop: dragging coral %s\n", REEF_INFO[kind].name);
                 }
                 else if (r >= SHOP_TAP_REEF_BUY) {
                     int kind = r - SHOP_TAP_REEF_BUY;
-                    if (reef_buy(&tank, kind)) { snd(SND_CONFIRM, AUDIO_PITCH_ONE); printf("shop: reef coral %d unlocked and placed\n", kind); }
+                    if (reef_buy(&tank, kind)) { snd(SND_PLOP, AUDIO_PITCH_ONE); snd(SND_CONFIRM, 275); printf("shop: reef coral %d unlocked and placed\n", kind); }
                 }
                 else if (r >= SHOP_TAP_PLACE) {             /* back from the shelf (0.3.9): the placement page, its old spot in place */
                     int item = r - SHOP_TAP_PLACE;
