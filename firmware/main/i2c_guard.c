@@ -269,7 +269,7 @@ esp_err_t __wrap_i2c_master_bus_rm_device(i2c_master_dev_handle_t d) {
 
 void i2c_guard_boot_clear(int sda, int scl) {
 #if PT_I2C_PATCHED                    /* (0.4.4) which driver this image has, said once a boot: a bench build is never mistaken for a release */
-    ESP_LOGI(TAG, "the I2C driver: %s", pt_i2c_patched_marker);
+    ESP_LOGW(TAG, "the I2C driver: %s", pt_i2c_patched_marker);
 #else
     ESP_LOGW(TAG, "STOCK I2C DRIVER (ESP-IDF's own, unpatched): a bench control build, not for release");
 #endif
