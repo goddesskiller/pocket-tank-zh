@@ -26586,9 +26586,9 @@ static int selftest_marine(const char *shot_dir) {
     }
     if (reef_placed_count() != REEF_KIND_N) MFAIL("expected %d placed corals, got %d", REEF_KIND_N, reef_placed_count());
     for (int m = 0; m < MCRIT_KIND_N; m++) {
-        if (!reef_crit_buy(&tank, m)) MFAIL("reef_crit_buy(%d) failed", m);
+        if (reef_allows_critter(m) && !reef_crit_buy(&tank, m)) MFAIL("reef_crit_buy(%d) failed", m);
     }
-    if (reef_crit_active_count() != MCRIT_KIND_N) MFAIL("expected %d active critters, got %d", MCRIT_KIND_N, reef_crit_active_count());
+    if (reef_crit_active_count() != 5) MFAIL("expected 5 active marine critters in Reef tank, got %d", reef_crit_active_count());
     /* Test 2D drag placement of Staghorn Coral onto top reef rock shelf */
     reef_drag_begin(REEF_STAGHORN);
     reef_drag_touch((float)(TANK_W * 0.50f), (float)(TANK_BOT - 108), true);
@@ -26730,7 +26730,7 @@ static int selftest_marine(const char *shot_dir) {
     tank_t t2; tank_init(&t2, 2027);
     progression_wake(&t2, 0);
     if (reef_placed_count() != REEF_KIND_N) MFAIL("reload reef_placed_count=%d want=%d", reef_placed_count(), REEF_KIND_N);
-    if (reef_crit_active_count() != MCRIT_KIND_N) MFAIL("reload reef_crit_active_count=%d want=%d", reef_crit_active_count(), MCRIT_KIND_N);
+    if (reef_crit_active_count() != 5) MFAIL("reload reef_crit_active_count=%d want=5", reef_crit_active_count());
     if (reef_water()->bio_boost <= 0.0f) MFAIL("reload water bio_boost lost");
     if (reef_coral_growth(REEF_ANEMONE) != 92) MFAIL("reload coral growth=%d want=92", reef_coral_growth(REEF_ANEMONE));
     if (t2.n_fish != 5) MFAIL("reload count %d != 5", t2.n_fish);
@@ -26741,6 +26741,13 @@ static int selftest_marine(const char *shot_dir) {
     for (int i = 0; i < 5; i++) {
         if (t2.fish[i].species != want[i]) MFAIL("reload fish[%d] species=%d want=%d", i, t2.fish[i].species, want[i]);
     }
+    /* Test upgraded Fish Market valuation & selling a rare fish for Sand Dollars */
+    int sd_pre_sell = t2.sd_balance;
+    int val_emp = progression_fish_value(&t2, 2);
+    if (val_emp <= SD_FISH_ADULT) MFAIL("rare Emperor Angelfish value=%d should exceed base %d", val_emp, SD_FISH_ADULT);
+    if (!progression_sell_fish(&t2, 2)) MFAIL("progression_sell_fish failed");
+    if (t2.sd_balance != sd_pre_sell + val_emp) MFAIL("sell fish did not award expected Sand Dollars");
+    if (t2.n_fish != 4) MFAIL("sell fish did not decrement n_fish");
     /* Test breeding inheritance between two Clownfish */
     tank_t tb; tank_init(&tb, 2028); progression_fresh(&tb);
     tank_apply_species(&tb.fish[0], FISH_SP_CLOWN);
@@ -27663,6 +27670,10 @@ int main(int argc, char **argv) {
                 else if (r == SHOP_TAP_LAB) {               /* THE FISH LAB's OPEN (0.4.3): the creator's pages, for a fry made to order */
                     shop_view = false; render_shop_leave(); setup_begin_lab(&tank);
                     printf("shop: THE FISH LAB opened (a fry is %d, balance %d)\n", SD_PRICE_LAB_FRY, tank.sd_balance);
+                }
+                else if (r >= SHOP_TAP_SELL_FISH) {
+                    int fi = r - SHOP_TAP_SELL_FISH;
+                    if (progression_sell_fish(&tank, fi)) { snd(SND_CONFIRM, AUDIO_PITCH_ONE); printf("shop: sold fish %d\n", fi); }
                 }
                 else if (r >= SHOP_TAP_REEF_FRAG) {
                     int kind = r - SHOP_TAP_REEF_FRAG;

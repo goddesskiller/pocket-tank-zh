@@ -10914,6 +10914,65 @@ static void draw_mcrit_one(ctx_t *c, int kind, float cx, float cy, float sc, flo
         fill_ellipse(c, cx, cy - 2.0f * sc, rx, ry, bell, 195);
         fill_ellipse(c, cx, cy - 3.5f * sc, rx * 0.68f, ry * 0.58f, glow, 165);
         fill_ellipse(c, cx - rx * 0.25f, cy - 4.8f * sc, rx * 0.24f, ry * 0.20f, 0xffffff, 180);
+    } else if (kind == MCRIT_HERMIT_CRAB) {
+        /* Hermit Crab: spiral tan/amber conch shell + lively orange-red legs & pinching claws */
+        float step = sinf(clk * 3.8f) * 1.4f * sc;
+        uint32_t sh1 = night ? 0x5c422c : 0xc89664;
+        uint32_t sh2 = night ? 0x3b2818 : 0x8a5c36;
+        uint32_t leg = night ? 0x883214 : 0xff5a22;
+        /* Spiral tapered shell */
+        fill_ellipse(c, cx - 3.5f * sc, cy - 4.5f * sc, 9.5f * sc, 6.2f * sc, sh1, 250);
+        fill_ellipse(c, cx - 9.5f * sc, cy - 5.5f * sc, 5.2f * sc, 3.8f * sc, sh2, 245);
+        fill_ellipse(c, cx - 13.0f * sc, cy - 6.0f * sc, 2.8f * sc, 2.0f * sc, sh1, 240);
+        /* Orange walking legs & animated front claw */
+        for (int l = 0; l < 3; l++) {
+            float lx = cx + (1.0f + l * 3.2f) * sc;
+            float dy = (l & 1 ? step : -step);
+            float px[4] = { lx - 1.0f * sc, lx + 1.0f * sc, lx + 2.2f * sc, lx + 0.2f * sc };
+            float py[4] = { cy - 1.0f * sc, cy - 1.0f * sc, cy + 6.5f * sc + dy, cy + 6.5f * sc + dy };
+            fill_poly(c, px, py, 4, leg);
+        }
+        fill_ellipse(c, cx + 9.5f * sc, cy + 1.5f * sc + step * 0.5f, 3.8f * sc, 2.5f * sc, leg, 250);
+        fill_ellipse(c, cx + 6.5f * sc, cy - 3.5f * sc, 1.4f * sc, 1.4f * sc, 0x0a0d12, 255);
+    } else if (kind == MCRIT_TRIDACNA) {
+        /* Giant Tridacna Clam: fluted calcified shell + glowing electric blue/purple pulsing mantle */
+        float open = 0.78f + 0.22f * sinf(clk * 1.1f);
+        uint32_t sh = night ? 0x444c54 : 0xaeb8c0;
+        uint32_t m1 = act ? 0x26d8ff : (night ? 0x1a5e9e : 0x1e88ff);
+        uint32_t m2 = act ? 0xd966ff : (night ? 0x5c2b8a : 0x9b4dff);
+        /* Fluted outer shell valves */
+        fill_ellipse(c, cx, cy + 2.0f * sc, 14.5f * sc, 7.2f * sc, sh, 250);
+        fill_ellipse(c, cx - 7.0f * sc, cy + 1.0f * sc, 4.5f * sc, 5.2f * sc, night ? 0x303840 : 0x8a949c, 220);
+        fill_ellipse(c, cx + 7.0f * sc, cy + 1.0f * sc, 4.5f * sc, 5.2f * sc, night ? 0x303840 : 0x8a949c, 220);
+        /* Iconic wavy electric-blue & violet mantle lip */
+        fill_ellipse(c, cx, cy - 2.5f * sc, 13.0f * sc, (5.2f * open) * sc, m2, 245);
+        fill_ellipse(c, cx, cy - 2.8f * sc, 10.5f * sc, (3.8f * open) * sc, m1, 250);
+        /* Luminous neon cyan spots along mantle rim */
+        for (int d = -2; d <= 2; d++)
+            fill_ellipse(c, cx + d * 4.2f * sc, cy - 3.0f * sc, 1.4f * sc, 1.1f * sc, 0x7ef6ff, 240);
+    } else if (kind == MCRIT_CRYSTAL_SHRIMP) {
+        /* Crystal Red Shrimp (CRS): prized freshwater red-and-snow-white banded ornamental shrimp */
+        float bob = sinf(clk * 2.8f) * 1.2f * sc;
+        uint32_t red = night ? 0x881c24 : 0xf02432;
+        uint32_t wht = night ? 0xa6b0b8 : 0xfafcff;
+        /* Delicate white legs */
+        for (int l = -2; l <= 1; l++) {
+            float lx = cx + l * 2.5f * sc;
+            float px[4] = { lx, lx + 1.0f * sc, lx + 1.6f * sc, lx + 0.6f * sc };
+            float py[4] = { cy + bob, cy + bob, cy + 6.0f * sc, cy + 6.0f * sc };
+            fill_poly_a(c, px, py, 4, wht, 195);
+        }
+        /* Banded red-white-red-white body */
+        fill_ellipse(c, cx, cy - 1.0f * sc + bob, 9.2f * sc, 3.4f * sc, wht, 250);
+        fill_ellipse(c, cx + 5.2f * sc, cy - 1.2f * sc + bob, 3.2f * sc, 3.0f * sc, red, 250);
+        fill_ellipse(c, cx - 1.8f * sc, cy - 1.0f * sc + bob, 2.8f * sc, 3.2f * sc, red, 250);
+        fill_ellipse(c, cx - 9.0f * sc, cy + 0.2f * sc + bob, 3.0f * sc, 2.0f * sc, red, 240);
+        fill_ellipse(c, cx + 7.2f * sc, cy - 2.0f * sc + bob, 1.2f * sc, 1.2f * sc, 0x0a0d12, 255);
+        /* Fine delicate feelers */
+        float sw = sinf(clk * 3.4f) * 3.0f * sc;
+        float ax[4] = { cx + 8.0f * sc, cx + 8.8f * sc, cx + 18.0f * sc, cx + 17.2f * sc };
+        float ay[4] = { cy - 2.0f * sc + bob, cy - 1.2f * sc + bob, cy - 7.0f * sc + sw, cy - 7.8f * sc + sw };
+        fill_poly_a(c, ax, ay, 4, wht, 210);
     }
 }
 
@@ -10938,6 +10997,24 @@ static void draw_mcrit_all(ctx_t *c, const tank_t *t) {
         float jx = w * 0.72f + sinf(clk * 0.32f) * (w * 0.14f);
         float jy = 86.0f + sinf(clk * 0.65f) * 18.0f;
         draw_mcrit_one(c, MCRIT_MINI_JELLY, jx, jy, 1.0f, clk, nt);
+    }
+    /* 4. Hermit Crab scuttling along the sand bed */
+    if (reef_allows_critter(MCRIT_HERMIT_CRAB) && reef_crit_slot(MCRIT_HERMIT_CRAB)->owned && reef_crit_slot(MCRIT_HERMIT_CRAB)->active) {
+        float hx = w * 0.28f + sinf(clk * 0.16f + 0.6f) * (w * 0.18f);
+        float hy = bot - 12.0f;
+        draw_mcrit_one(c, MCRIT_HERMIT_CRAB, hx, hy, 1.0f, clk, nt);
+    }
+    /* 5. Giant Tridacna Clam nestled securely on the right live-rock terrace */
+    if (reef_allows_critter(MCRIT_TRIDACNA) && reef_crit_slot(MCRIT_TRIDACNA)->owned && reef_crit_slot(MCRIT_TRIDACNA)->active) {
+        float tx = w * 0.68f;
+        float ty = reef_rock_ledge_y_px(tx) - 4.0f;
+        draw_mcrit_one(c, MCRIT_TRIDACNA, tx, ty, 1.0f, clk, nt);
+    }
+    /* 6. Crystal Red Shrimp grazing among freshwater plants */
+    if (reef_allows_critter(MCRIT_CRYSTAL_SHRIMP) && reef_crit_slot(MCRIT_CRYSTAL_SHRIMP)->owned && reef_crit_slot(MCRIT_CRYSTAL_SHRIMP)->active) {
+        float cx0 = w * 0.36f + sinf(clk * 0.26f) * (w * 0.20f);
+        float cy0 = bot - 26.0f + cosf(clk * 0.45f) * 8.0f;
+        draw_mcrit_one(c, MCRIT_CRYSTAL_SHRIMP, cx0, cy0, 1.0f, clk, nt);
     }
 }
 
@@ -17229,17 +17306,19 @@ static int g_shp_reef_pick;          /* 0..REEF_KIND_N-1 picked in reef manager 
 #define RFM_BTN_H 28
 
 static int g_shp_reef_page = 0;
+static int g_shp_fish_sell_arm = -1;
 
-static void shop_reef_modal(ctx_t *c, const tank_t *t) {
+static void shop_reef_modal(ctx_t *c, const tank_t *t, uint16_t *fb, int stride) {
     rect_fill(c, RFM_X, RFM_Y, RFM_W, RFM_H, 0x04141a);
     rect_edge(c, RFM_X, RFM_Y, RFM_W, RFM_H, MSP_TEAL);
     rect_edge(c, RFM_X + 1, RFM_Y + 1, RFM_W - 2, RFM_H - 2, 0x1c2f36);
     char hdr[48];
-    if (g_shp_reef_page == 3) snprintf(hdr, sizeof hdr, "水质监测 · %s", reef_water_grade_name());
+    if (g_shp_reef_page == 4) snprintf(hdr, sizeof hdr, "卖鱼市场 (%d条)", t->n_fish);
+    else if (g_shp_reef_page == 3) snprintf(hdr, sizeof hdr, "水质监测 · %s", reef_water_grade_name());
     else if (g_shp_reef_page == 2) snprintf(hdr, sizeof hdr, "特色小生物 (%d/%d)", reef_crit_active_count(), MCRIT_KIND_N);
     else snprintf(hdr, sizeof hdr, "造景与缸型 (%d/%d)", reef_placed_count(), REEF_KIND_N);
     draw_text(c, RFM_X + 12, RFM_Y + 12, 2, 0xffffff, hdr);
-    const char *plbl = g_shp_reef_page == 0 ? "珊瑚1/2>" : g_shp_reef_page == 1 ? "珊瑚2/2>" : g_shp_reef_page == 2 ? "小生物 >" : "水质管理>";
+    const char *plbl = g_shp_reef_page == 0 ? "珊瑚1/2>" : g_shp_reef_page == 1 ? "珊瑚2/2>" : g_shp_reef_page == 2 ? "小生物 >" : g_shp_reef_page == 3 ? "水质管理>" : "卖鱼市场>";
     button(c, RFM_X + RFM_W - 158, RFM_Y + 7, 86, 26, 0x0e2a34, MSP_TEAL, plbl, 2);
     button(c, RFM_X + RFM_W - 66, RFM_Y + 7, 56, 26, 0x0e2a34, MSP_DIM, "关闭", 2);
     /* Row 1: Tank Type & Live Rock Scape */
@@ -17260,6 +17339,50 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t) {
     float clk = anim(t);
     int iy = RFM_GY + 2 * (RFM_CH + RFM_GAP) + 2;
     int ay = RFM_Y + RFM_H - 36;
+    if (g_shp_reef_page == 4) {
+        /* Page 4: Direct Fish Market (Sell grown/rare fish for Sand Dollars!) */
+        int nf = t->n_fish < 6 ? t->n_fish : 6;
+        for (int i = 0; i < nf; i++) {
+            int col = i % 3, row = i / 3;
+            int bx = RFM_GX + col * (RFM_CW + RFM_GAP), by = RFM_GY + row * (RFM_CH + RFM_GAP);
+            bool lit = i == g_shp_reef_pick;
+            bool ok = progression_fish_sellable(t, i);
+            int val = progression_fish_value(t, i);
+            rect_fill(c, bx, by, RFM_CW, RFM_CH, lit ? 0x14303a : 0x0b1d23);
+            rect_edge(c, bx, by, RFM_CW, RFM_CH, lit ? 0xffffff : ok ? MSP_TEAL : 0x2a3d44);
+            if (lit) rect_edge(c, bx + 1, by + 1, RFM_CW - 2, RFM_CH - 2, 0xffffff);
+            render_fish_portrait(fb, stride, bx + RFM_CW * 0.5f, by + 30.0f, 1.05f, &t->fish[i], FISH_ROOM_ROW, t->clock + i * 0.6f);
+            const char *nm = t->fish[i].name[0] ? t->fish[i].name : (t->fish[i].species ? SPECIES_NAMES[t->fish[i].species] : "小鱼");
+            draw_text(c, bx + (RFM_CW - text_w(nm, 2)) / 2, by + RFM_CH - 17, 2, lit ? 0xffffff : 0x9fd8e2, nm);
+            char pr[16]; snprintf(pr, sizeof pr, "+%d", val);
+            draw_text(c, bx + RFM_CW - text_w(pr, 1) - 4, by + 4, 1, ok ? 0xffd166 : MSP_DIM, pr);
+        }
+        int pk = (g_shp_reef_pick >= 0 && g_shp_reef_pick < nf) ? g_shp_reef_pick : 0;
+        if (nf > 0) {
+            const fish_t *f = &t->fish[pk];
+            bool ok = progression_fish_sellable(t, pk);
+            int val = progression_fish_value(t, pk);
+            char tip[64];
+            if (!ok) snprintf(tip, sizeof tip, "缸内至少保留2条鱼（暂不可出售）");
+            else snprintf(tip, sizeof tip, "%s · %s · 估值 %d 沙币",
+                          f->species ? SPECIES_NAMES[f->species] : "普通鱼",
+                          reef_water_grade() == WATER_GREAT ? "极佳水质+20%" : "常规估价", val);
+            draw_text(c, RFM_X + (RFM_W - text_w(tip, 2)) / 2, iy, 2, ok ? 0xffd166 : MSP_QUIET, tip);
+            int bw = 200, bx = RFM_X + (RFM_W - bw) / 2;
+            if (!ok) {
+                button(c, bx, ay, bw, 28, 0x1c2f36, MSP_DIM, "至少保留2条鱼", 2);
+            } else if (g_shp_fish_sell_arm == pk) {
+                char blbl[32]; snprintf(blbl, sizeof blbl, "确认出售 (+%d)", val);
+                button(c, bx, ay, bw, 28, 0xffd166, 0xffd166, blbl, 2);
+                draw_text(c, bx + (bw - text_w(blbl, 2)) / 2, ay + 7, 2, MSP_INK, blbl);
+            } else {
+                char blbl[32]; snprintf(blbl, sizeof blbl, "出售换沙币 (+%d)", val);
+                button(c, bx, ay, bw, 28, MSP_TEAL, MSP_TEAL, blbl, 2);
+                draw_text(c, bx + (bw - text_w(blbl, 2)) / 2, ay + 7, 2, MSP_INK, blbl);
+            }
+        }
+        return;
+    }
     if (g_shp_reef_page == 3) {
         /* Page 3: Interactive Water Quality Dashboard */
         const reef_water_t *wt = reef_water();
@@ -17323,17 +17446,18 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t) {
         return;
     }
     if (g_shp_reef_page == 2) {
-        /* Page 2: 3 Animated Marine Critters (biotope-linked) */
+        /* Page 2: 6 Animated Critters in a crisp 2x3 grid (biotope-linked) */
         for (int i = 0; i < MCRIT_KIND_N; i++) {
-            int bx = RFM_GX + i * (RFM_CW + RFM_GAP), by = RFM_GY + 18;
+            int col = i % 3, row = i / 3;
+            int bx = RFM_GX + col * (RFM_CW + RFM_GAP), by = RFM_GY + row * (RFM_CH + RFM_GAP);
             const mcrit_slot_t *ms = reef_crit_slot(i);
             bool ok = reef_allows_critter(i);
             bool lit = i == g_shp_reef_pick;
-            rect_fill(c, bx, by, RFM_CW, RFM_CH + 24, lit ? 0x14303a : ok ? 0x0b1d23 : 0x091318);
-            rect_edge(c, bx, by, RFM_CW, RFM_CH + 24, lit ? 0xffffff : (ok && ms->active) ? MSP_TEAL : 0x2a3d44);
-            if (lit) rect_edge(c, bx + 1, by + 1, RFM_CW - 2, RFM_CH + 22, 0xffffff);
-            draw_mcrit_one(c, i, bx + RFM_CW * 0.5f, by + 44.0f, 1.0f, clk + i * 0.9f, !ok);
-            draw_text(c, bx + (RFM_CW - text_w(MCRIT_INFO[i].name, 2)) / 2, by + RFM_CH + 6, 2, !ok ? MSP_DIM : lit ? 0xffffff : 0x9fd8e2, MCRIT_INFO[i].name);
+            rect_fill(c, bx, by, RFM_CW, RFM_CH, lit ? 0x14303a : ok ? 0x0b1d23 : 0x091318);
+            rect_edge(c, bx, by, RFM_CW, RFM_CH, lit ? 0xffffff : (ok && ms->active) ? MSP_TEAL : 0x2a3d44);
+            if (lit) rect_edge(c, bx + 1, by + 1, RFM_CW - 2, RFM_CH - 2, 0xffffff);
+            draw_mcrit_one(c, i, bx + RFM_CW * 0.5f, by + 32.0f, 0.85f, clk + i * 0.9f, !ok);
+            draw_text(c, bx + (RFM_CW - text_w(MCRIT_INFO[i].name, 2)) / 2, by + RFM_CH - 17, 2, !ok ? MSP_DIM : lit ? 0xffffff : 0x9fd8e2, MCRIT_INFO[i].name);
             if (!ok) {
                 draw_text(c, bx + RFM_CW - text_w("不适配", 1) - 4, by + 4, 1, 0xff9f43, "不适配");
             } else if (ms->owned) {
@@ -17980,7 +18104,7 @@ void render_shop(const tank_t *t, uint16_t *fb, int stride) {
     if (g_shp_modal == SHP_MODAL_FRY) { shop_fry_modal(&c, t, fb, stride); return; }
     if (g_shp_modal == SHP_MODAL_BREED) { shop_breed_modal(&c, t); return; }
     if (g_shp_modal == SHP_MODAL_LAB) { shop_lab_modal(&c, t); return; }
-    if (g_shp_modal == SHP_MODAL_REEF) { shop_reef_modal(&c, t); return; }
+    if (g_shp_modal == SHP_MODAL_REEF) { shop_reef_modal(&c, t, fb, stride); return; }
     if (g_shp_modal >= SHP_MODAL_BG) {                        /* a background: its picture at 2x, its name, its words; UNLOCK, USE, or IN USE */
         const int bg = g_shp_modal - SHP_MODAL_BG, Y = SHP_MODAL_Y, H = SHP_MODAL_H;
         const bool owned = shp_bg_owned(t, bg), now = t->bg_now == bg, can = t->sd_balance >= SD_PRICE_BG;
@@ -18124,10 +18248,11 @@ static int shp_tap(const tank_t *t, float x, float y) {
                                                                    MOVE, SHELVE, a close) (THE TOUCH RULE: not restarted) */
     if (g_shp_modal == SHP_MODAL_REEF) {
         if (x >= RFM_X + RFM_W - 72 && x < RFM_X + RFM_W && y >= RFM_Y && y < RFM_Y + 38) { g_shp_modal = -1; return SHOP_TAP_KEPT; }
-        /* Page/tab switch button: Corals 1/2 -> Corals 2/2 -> Marine Critters -> Water Quality */
+        /* Page/tab switch button: Corals 1/2 -> Corals 2/2 -> Critters -> Water Quality -> Fish Market */
         if (x >= RFM_X + RFM_W - 162 && x < RFM_X + RFM_W - 72 && y >= RFM_Y && y < RFM_Y + 38) {
-            g_shp_reef_page = (g_shp_reef_page + 1) % 4;
+            g_shp_reef_page = (g_shp_reef_page + 1) % 5;
             g_shp_reef_pick = 0;
+            g_shp_fish_sell_arm = -1;
             return SHOP_TAP_KEPT;
         }
         /* Row 1: Tank type & live rock style switch pills */
@@ -18141,6 +18266,33 @@ static int shp_tap(const tank_t *t, float x, float y) {
             if (x >= RFM_X + 184 && x < RFM_X + RFM_W - 8 && reef_allows_actinic()) { reef_set_light_mode((reef_light_mode() + 1) % REEF_LIGHT_N); return SHOP_TAP_KEPT; }
         }
         int ay = RFM_Y + RFM_H - 36;
+        if (g_shp_reef_page == 4) {
+            int nf = t->n_fish < 6 ? t->n_fish : 6;
+            for (int i = 0; i < nf; i++) {
+                int col = i % 3, row = i / 3;
+                int bx = RFM_GX + col * (RFM_CW + RFM_GAP), by = RFM_GY + row * (RFM_CH + RFM_GAP);
+                if (x >= bx - 4 && x < bx + RFM_CW + 4 && y >= by - 4 && y < by + RFM_CH + 4) {
+                    g_shp_reef_pick = i;
+                    g_shp_fish_sell_arm = -1;
+                    return SHOP_TAP_KEPT;
+                }
+            }
+            int pk = (g_shp_reef_pick >= 0 && g_shp_reef_pick < nf) ? g_shp_reef_pick : 0;
+            if (nf > 0 && y >= ay - 6 && y < ay + 34 && progression_fish_sellable(t, pk)) {
+                int bw = 200, bx = RFM_X + (RFM_W - bw) / 2;
+                if (x >= bx - 8 && x < bx + bw + 8) {
+                    if (g_shp_fish_sell_arm == pk) {
+                        g_shp_fish_sell_arm = -1;
+                        g_shp_reef_pick = 0;
+                        return SHOP_TAP_SELL_FISH + pk;
+                    }
+                    g_shp_fish_sell_arm = pk;
+                    return SHOP_TAP_KEPT;
+                }
+            }
+            if (x < RFM_X || x >= RFM_X + RFM_W || y < RFM_Y || y >= RFM_Y + RFM_H) { g_shp_modal = -1; g_shp_fish_sell_arm = -1; }
+            return SHOP_TAP_KEPT;
+        }
         if (g_shp_reef_page == 3) {
             if (y >= ay - 6 && y < ay + 34) {
                 const int bw = 104, gap = 10, x0 = RFM_X + (RFM_W - (3 * bw + 2 * gap)) / 2;
@@ -18159,8 +18311,9 @@ static int shp_tap(const tank_t *t, float x, float y) {
         }
         if (g_shp_reef_page == 2) {
             for (int i = 0; i < MCRIT_KIND_N; i++) {
-                int bx = RFM_GX + i * (RFM_CW + RFM_GAP), by = RFM_GY + 18;
-                if (x >= bx - 4 && x < bx + RFM_CW + 4 && y >= by - 4 && y < by + RFM_CH + 28) {
+                int col = i % 3, row = i / 3;
+                int bx = RFM_GX + col * (RFM_CW + RFM_GAP), by = RFM_GY + row * (RFM_CH + RFM_GAP);
+                if (x >= bx - 4 && x < bx + RFM_CW + 4 && y >= by - 4 && y < by + RFM_CH + 4) {
                     g_shp_reef_pick = i;
                     return SHOP_TAP_KEPT;
                 }

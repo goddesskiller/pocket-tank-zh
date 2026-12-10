@@ -44,6 +44,9 @@ enum {
     MCRIT_CLEANER_SHRIMP = 0, /* 清洁虾 */
     MCRIT_STARFISH,           /* 翻砂海星 */
     MCRIT_MINI_JELLY,         /* 发光小水母 */
+    MCRIT_HERMIT_CRAB,        /* 寄居蟹 */
+    MCRIT_TRIDACNA,           /* 砗磲贝 */
+    MCRIT_CRYSTAL_SHRIMP,     /* 水晶虾 */
     MCRIT_KIND_N
 };
 

@@ -4,7 +4,7 @@
 
 #define REEF_BLOB_KEY   "reef"
 #define REEF_BLOB_MAGIC 0x52454546u /* "REEF" */
-#define REEF_BLOB_VER   5
+#define REEF_BLOB_VER   6
 
 typedef struct {
     uint32_t     magic;
@@ -15,7 +15,7 @@ typedef struct {
     uint8_t      wave_mode;
     uint8_t      light_mode;
     reef_slot_t  slot[REEF_KIND_N];
-    mcrit_slot_t crit[MCRIT_KIND_N];
+    mcrit_slot_t crit[3];
     /* ver >= 4: compact water quality state */
     uint16_t     temp_x10;
     uint16_t     sg_x1000;
@@ -24,6 +24,8 @@ typedef struct {
     uint16_t     bio_min;
     /* ver >= 5: per-coral growth percentage (0..100) */
     uint8_t      growth[REEF_KIND_N];
+    /* ver >= 6: 3 extra critters (Hermit Crab, Tridacna Clam, Crystal Shrimp) */
+    mcrit_slot_t crit2[3];
 } reef_blob_t;
 
 const char *const TANK_TYPE_NAMES[TANK_TYPE_N] = {
@@ -67,9 +69,12 @@ const reef_info_t REEF_INFO[REEF_KIND_N] = {
 };
 
 const mcrit_info_t MCRIT_INFO[MCRIT_KIND_N] = {
-    { "清洁虾",     "红白条纹+雪白长须，活石巡逻", 90 },
-    { "翻砂海星",   "珊瑚橙五角星，沙底慢行除垢",  75 },
-    { "发光小水母", "半透明荧光伞盖，脉动漂浮",   120 },
+    { "清洁虾",   "红白条纹+雪白长须，活石巡逻除垢",  90 },
+    { "翻砂海星", "珊瑚橙五角星，沙底慢行翻砂净水",   75 },
+    { "小水母",   "半透明荧光伞盖，上层脉动漂浮",    120 },
+    { "寄居蟹",   "背螺旋海螺壳横行沙底，翻砂除残饵", 85 },
+    { "砗磲贝",   "电光蓝紫荧光巨蛤，强力过滤净水",  140 },
+    { "水晶虾",   "淡水红白极品观赏虾，草缸除藻净水", 80 },
 };
 
 const reef_pal_t REEF_PAL[REEF_COLOR_N] = {
@@ -143,7 +148,7 @@ void reef_load(void) {
             s_slots[i].y_pct  = (b.slot[i].y_pct >= 42 && b.slot[i].y_pct <= 96) ? b.slot[i].y_pct : REEF_INFO[i].def_y_pct;
         }
         if (b.ver >= 3 && got >= (size_t)((uint8_t *)&b.temp_x10 - (uint8_t *)&b)) {
-            for (int i = 0; i < MCRIT_KIND_N; i++) {
+            for (int i = 0; i < 3; i++) {
                 s_crits[i].owned  = b.crit[i].owned ? 1 : 0;
                 s_crits[i].active = (s_crits[i].owned && b.crit[i].active) ? 1 : 0;
             }
@@ -155,9 +160,15 @@ void reef_load(void) {
             if (b.no3_x10  <= 500)                      s_water.no3      = b.no3_x10 * 0.1f;
             s_water.bio_boost = (float)b.bio_min * 60.0f;
         }
-        if (b.ver >= 5 && got >= sizeof(reef_blob_t)) {
+        if (b.ver >= 5 && got >= (size_t)((uint8_t *)&b.crit2[0] - (uint8_t *)&b)) {
             for (int i = 0; i < REEF_KIND_N; i++)
                 s_growth[i] = (float)(b.growth[i] <= 100 ? b.growth[i] : 100);
+        }
+        if (b.ver >= 6 && got >= sizeof(reef_blob_t)) {
+            for (int i = 0; i < 3; i++) {
+                s_crits[3 + i].owned  = b.crit2[i].owned ? 1 : 0;
+                s_crits[3 + i].active = (s_crits[3 + i].owned && b.crit2[i].active) ? 1 : 0;
+            }
         }
     }
 }
@@ -174,7 +185,8 @@ void reef_save(void) {
     b.wave_mode  = s_wave_mode;
     b.light_mode = s_light_mode;
     memcpy(b.slot, s_slots, sizeof s_slots);
-    memcpy(b.crit, s_crits, sizeof s_crits);
+    memcpy(b.crit, s_crits, sizeof(mcrit_slot_t) * 3);
+    memcpy(b.crit2, s_crits + 3, sizeof(mcrit_slot_t) * 3);
     b.temp_x10   = (uint16_t)(s_water.temp_c * 10.0f + 0.5f);
     b.sg_x1000   = (uint16_t)(s_water.salinity * 1000.0f + 0.5f);
     b.ph_x10     = (uint16_t)(s_water.ph * 10.0f + 0.5f);
@@ -218,9 +230,11 @@ bool reef_allows_actinic(void) {
 bool reef_allows_critter(int kind) {
     if (kind < 0 || kind >= MCRIT_KIND_N) return false;
     int tt = reef_tank_type();
+    if (kind == MCRIT_CRYSTAL_SHRIMP)
+        return tt == TANK_TYPE_FRESH || tt == TANK_TYPE_BLACKWATER || tt == TANK_TYPE_STREAM;
     if (tt == TANK_TYPE_REEF) return true;
-    if (tt == TANK_TYPE_FOT)  return kind != MCRIT_MINI_JELLY; /* large FOT fish nip delicate jellies */
-    return false; /* freshwater biotopes cannot host marine critters */
+    if (tt == TANK_TYPE_FOT)  return kind == MCRIT_CLEANER_SHRIMP || kind == MCRIT_STARFISH || kind == MCRIT_HERMIT_CRAB;
+    return false;
 }
 
 bool reef_allows_species(int sp) {
@@ -247,7 +261,9 @@ const char *reef_coral_lock_reason(void) {
 
 const char *reef_critter_lock_reason(int kind) {
     int tt = reef_tank_type();
+    if (kind == MCRIT_CRYSTAL_SHRIMP) return "水晶虾为淡水软水观赏虾，仅限草缸/黑水/溪流";
     if (tt == TANK_TYPE_FOT && kind == MCRIT_MINI_JELLY) return "FOT缸大型海鱼会咬伤脆弱小水母";
+    if (tt == TANK_TYPE_FOT && kind == MCRIT_TRIDACNA)   return "FOT缸神仙/蝶鱼会啄食砗磲贝外套膜";
     return "当前为淡水缸，海水小生物仅限海缸";
 }
 
@@ -591,6 +607,9 @@ void reef_water_step(const tank_t *t, float dt) {
     if (s_rock_style != ROCK_NONE && reef_allows_rock()) filter += 0.35f;
     if (reef_allows_critter(MCRIT_CLEANER_SHRIMP) && s_crits[MCRIT_CLEANER_SHRIMP].owned && s_crits[MCRIT_CLEANER_SHRIMP].active) filter += 0.35f;
     if (reef_allows_critter(MCRIT_STARFISH) && s_crits[MCRIT_STARFISH].owned && s_crits[MCRIT_STARFISH].active) filter += 0.30f;
+    if (reef_allows_critter(MCRIT_HERMIT_CRAB) && s_crits[MCRIT_HERMIT_CRAB].owned && s_crits[MCRIT_HERMIT_CRAB].active) filter += 0.25f;
+    if (reef_allows_critter(MCRIT_TRIDACNA) && s_crits[MCRIT_TRIDACNA].owned && s_crits[MCRIT_TRIDACNA].active) filter += 0.45f;
+    if (reef_allows_critter(MCRIT_CRYSTAL_SHRIMP) && s_crits[MCRIT_CRYSTAL_SHRIMP].owned && s_crits[MCRIT_CRYSTAL_SHRIMP].active) filter += 0.35f;
     if (s_water.bio_boost > 0.0f) filter *= 2.0f;
     s_water.no3 += (load / filter) * dt;
     if (s_water.no3 > 50.0f) s_water.no3 = 50.0f;

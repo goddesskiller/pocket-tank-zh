@@ -1000,7 +1000,18 @@ static void fish_removed(tank_t *t, int idx) {
 int progression_fish_value(const tank_t *t, int fish) {
     static const int worth[4] = { SD_FISH_FRY, SD_FISH_JUV, SD_FISH_ADULT, SD_FISH_ELDER };
     if (fish < 0 || fish >= t->n_fish) return 0;
-    return (t->fish[fish].evo ? SD_FISH_PARAGON : worth[t->fish[fish].stage & 3]) * (t->fish[fish].ms_bits & MS_CROSSBRED ? 2 : 1);   /* a cross-tank fry: double (Strato 2026-10-05) */
+    const fish_t *f = &t->fish[fish];
+    int v = (f->evo ? SD_FISH_PARAGON : worth[f->stage & 3]) * (f->ms_bits & MS_CROSSBRED ? 2 : 1);
+    /* Rare marine / biotope star species premium */
+    if (f->species > FISH_SP_NONE && f->species < FISH_SP_N) {
+        bool star = (f->species == FISH_SP_EMPEROR || f->species == FISH_SP_DISCUS ||
+                     f->species == FISH_SP_FRONTOZA || f->species == FISH_SP_POWDERBLUE ||
+                     f->species == FISH_SP_PURPLETANG || f->species == FISH_SP_BLACKCLOWN);
+        v = star ? (v * 2) : (v * 3 / 2);
+    }
+    /* Great water quality adds +20% healthy-luster bonus */
+    if (reef_water_grade() == WATER_GREAT) v = (v * 12 + 5) / 10;
+    return v;
 }
 /* fish of ours already on their way out but `except` - a GIVE confirmed, asked next door, accepted and swimming
    out: gone for the keeper's count (the 11-02 sweep: 3 fish, F given and swimming, G sold = ONE fish left) */

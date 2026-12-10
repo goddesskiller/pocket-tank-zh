@@ -2501,6 +2501,9 @@ static void tank_task(void *arg) {
           if (r == SHOP_TAP_LAB) {                                      /* THE FISH LAB's OPEN (0.4.3): the creator's pages, for a fry made to order */
               touch_port_show_shop(false); setup_begin_lab(&tank);
               ESP_LOGI(TAG, "shop: THE FISH LAB opened (a fry is %d, balance %d)", SD_PRICE_LAB_FRY, (int)tank.sd_balance);
+          } else if (r >= SHOP_TAP_SELL_FISH) {
+              int fi = r - SHOP_TAP_SELL_FISH;
+              if (progression_sell_fish(&tank, fi)) { audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE); ESP_LOGI(TAG, "shop: sold fish %d", fi); }
           } else if (r >= SHOP_TAP_REEF_FRAG) {
               int kind = r - SHOP_TAP_REEF_FRAG;
               if (reef_frag(&tank, kind)) { audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE); ESP_LOGI(TAG, "shop: coral %d fragged for +%d SD", kind, reef_frag_value(kind)); }
