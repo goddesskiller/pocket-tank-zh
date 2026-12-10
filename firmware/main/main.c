@@ -2478,6 +2478,7 @@ static void tank_task(void *arg) {
                     struct tm lt;
                     localtime_r(&tt, &lt);
                     reef_set_day_hour((float)lt.tm_hour + (float)lt.tm_min / 60.0f);
+                    reef_quest_set_day((uint32_t)(lt.tm_year * 1000 + lt.tm_yday + 1));
                 } else {
                     /* Gentle 24h demo cycle when offline clock is unsynced */
                     reef_set_day_hour(fmodf(12.0f + (float)(tank.clock / 600.0), 24.0f));
@@ -2501,6 +2502,19 @@ static void tank_task(void *arg) {
           if (r == SHOP_TAP_LAB) {                                      /* THE FISH LAB's OPEN (0.4.3): the creator's pages, for a fry made to order */
               touch_port_show_shop(false); setup_begin_lab(&tank);
               ESP_LOGI(TAG, "shop: THE FISH LAB opened (a fry is %d, balance %d)", SD_PRICE_LAB_FRY, (int)tank.sd_balance);
+          } else if (r >= SHOP_TAP_REEF_EQUIP) {
+              int e = r - SHOP_TAP_REEF_EQUIP;
+              bool ok = (e == 0) ? reef_equip_buy(&tank, REEF_EQUIP_ATO) :
+                        (e == 1) ? reef_equip_buy(&tank, REEF_EQUIP_SKIMMER) :
+                        (e == 2) ? reef_buy_color_food(&tank) :
+                        (e == 3) ? reef_buy_coral_elem(&tank) : false;
+              if (ok) audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE);
+          } else if (r >= SHOP_TAP_REEF_QUEST) {
+              int q = r - SHOP_TAP_REEF_QUEST;
+              bool ok = (q == REEF_QUEST_N) ? reef_pearl_collect(&tank) : reef_quest_claim(&tank, q);
+              if (ok) audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE);
+          } else if (r == SHOP_TAP_REEF_BIO) {
+              if (reef_water_add_bio(&tank)) audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE);
           } else if (r >= SHOP_TAP_SELL_FISH) {
               int fi = r - SHOP_TAP_SELL_FISH;
               if (progression_sell_fish(&tank, fi)) { audio_port_play(SND_CONFIRM, AUDIO_PITCH_ONE); ESP_LOGI(TAG, "shop: sold fish %d", fi); }

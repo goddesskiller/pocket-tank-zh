@@ -4680,7 +4680,10 @@ static void frame_cb(void) {
             s_sim_hr_acc = 0.0f;
             time_t tt = time(NULL);
             struct tm *lt = localtime(&tt);
-            if (lt) reef_set_day_hour((float)lt->tm_hour + (float)lt->tm_min / 60.0f);
+            if (lt) {
+                reef_set_day_hour((float)lt->tm_hour + (float)lt->tm_min / 60.0f);
+                reef_quest_set_day((uint32_t)(lt->tm_year * 1000 + lt->tm_yday + 1));
+            }
         }
     }
     if (guard_active()) render_guard(canvas_buf, TANK_W);
@@ -26686,8 +26689,18 @@ static int selftest_marine(const char *shot_dir) {
     float no3_high = reef_water()->no3;
     reef_water_change();
     if (reef_water()->no3 >= no3_high) MFAIL("reef_water_change did not reduce NO3");
-    reef_water_add_bio();
+    if (!reef_water_add_bio(&tank)) MFAIL("reef_water_add_bio(&tank) failed");
     if (reef_water()->bio_boost <= 0.0f) MFAIL("reef_water_add_bio did not activate bio boost");
+    /* Test Economic Tuning: tiered fry prices, daily quest claim, Tridacna pearl, ATO/Skimmer, Color Food & Coral Element */
+    if (reef_species_price(FISH_SP_CLOWN) >= reef_species_price(FISH_SP_EMPEROR)) MFAIL("tiered species pricing wrong");
+    if (!reef_quest_ready(0) || !reef_quest_claim(&tank, 0)) MFAIL("daily quest 0 claim failed");
+    if (!reef_quest_ready(2) || !reef_quest_claim(&tank, 2)) MFAIL("daily quest 2 claim failed");
+    if (!reef_equip_buy(&tank, REEF_EQUIP_ATO) || !reef_equip_buy(&tank, REEF_EQUIP_SKIMMER)) MFAIL("equip buy failed");
+    if (!reef_buy_color_food(&tank) || !reef_color_food_active()) MFAIL("color food buy failed");
+    reef_debug_set_pearl(true);
+    if (!reef_pearl_ready() || !reef_pearl_collect(&tank)) MFAIL("Tridacna pearl collect failed");
+    int g_before = reef_coral_growth(REEF_STAGHORN);
+    if (!reef_buy_coral_elem(&tank) || reef_coral_growth(REEF_STAGHORN) != g_before + 15) MFAIL("coral element growth boost failed");
     /* Test Biotope Linkage rules: FOT blocks corals & jelly; Reef allows corals; Freshwater blocks marine critters */
     reef_set_tank_type(TANK_TYPE_FOT);
     if (reef_allows_corals()) MFAIL("FOT tank must disallow corals");
@@ -26733,6 +26746,8 @@ static int selftest_marine(const char *shot_dir) {
     if (reef_crit_active_count() != 5) MFAIL("reload reef_crit_active_count=%d want=5", reef_crit_active_count());
     if (reef_water()->bio_boost <= 0.0f) MFAIL("reload water bio_boost lost");
     if (reef_coral_growth(REEF_ANEMONE) != 92) MFAIL("reload coral growth=%d want=92", reef_coral_growth(REEF_ANEMONE));
+    if (!reef_equip_owned(REEF_EQUIP_ATO) || !reef_equip_owned(REEF_EQUIP_SKIMMER)) MFAIL("reload equipment lost");
+    if (!reef_color_food_active()) MFAIL("reload color food lost");
     if (t2.n_fish != 5) MFAIL("reload count %d != 5", t2.n_fish);
     const uint8_t want[5] = { FISH_SP_CLOWN, FISH_SP_BLUETANG,
                               shot_dir ? FISH_SP_EMPEROR : FISH_SP_YELLOWTANG,
@@ -27670,6 +27685,22 @@ int main(int argc, char **argv) {
                 else if (r == SHOP_TAP_LAB) {               /* THE FISH LAB's OPEN (0.4.3): the creator's pages, for a fry made to order */
                     shop_view = false; render_shop_leave(); setup_begin_lab(&tank);
                     printf("shop: THE FISH LAB opened (a fry is %d, balance %d)\n", SD_PRICE_LAB_FRY, tank.sd_balance);
+                }
+                else if (r >= SHOP_TAP_REEF_EQUIP) {
+                    int e = r - SHOP_TAP_REEF_EQUIP;
+                    bool ok = (e == 0) ? reef_equip_buy(&tank, REEF_EQUIP_ATO) :
+                              (e == 1) ? reef_equip_buy(&tank, REEF_EQUIP_SKIMMER) :
+                              (e == 2) ? reef_buy_color_food(&tank) :
+                              (e == 3) ? reef_buy_coral_elem(&tank) : false;
+                    if (ok) snd(SND_CONFIRM, AUDIO_PITCH_ONE);
+                }
+                else if (r >= SHOP_TAP_REEF_QUEST) {
+                    int q = r - SHOP_TAP_REEF_QUEST;
+                    bool ok = (q == REEF_QUEST_N) ? reef_pearl_collect(&tank) : reef_quest_claim(&tank, q);
+                    if (ok) snd(SND_CONFIRM, AUDIO_PITCH_ONE);
+                }
+                else if (r == SHOP_TAP_REEF_BIO) {
+                    if (reef_water_add_bio(&tank)) snd(SND_CONFIRM, AUDIO_PITCH_ONE);
                 }
                 else if (r >= SHOP_TAP_SELL_FISH) {
                     int fi = r - SHOP_TAP_SELL_FISH;

@@ -11004,11 +11004,17 @@ static void draw_mcrit_all(ctx_t *c, const tank_t *t) {
         float hy = bot - 12.0f;
         draw_mcrit_one(c, MCRIT_HERMIT_CRAB, hx, hy, 1.0f, clk, nt);
     }
-    /* 5. Giant Tridacna Clam nestled securely on the right live-rock terrace */
+    /* 5. Giant Tridacna Clam nestled securely on the right live-rock terrace (+ glowing pearl when ready!) */
     if (reef_allows_critter(MCRIT_TRIDACNA) && reef_crit_slot(MCRIT_TRIDACNA)->owned && reef_crit_slot(MCRIT_TRIDACNA)->active) {
         float tx = w * 0.68f;
         float ty = reef_rock_ledge_y_px(tx) - 4.0f;
         draw_mcrit_one(c, MCRIT_TRIDACNA, tx, ty, 1.0f, clk, nt);
+        if (reef_pearl_ready()) {
+            float glow_r = 5.5f + sinf(clk * 4.0f) * 1.2f;
+            fill_ellipse(c, tx, ty - 4.0f, glow_r * 1.8f, glow_r * 1.5f, 0xffe680, 95);
+            fill_ellipse(c, tx, ty - 4.0f, 3.8f, 3.8f, 0xfffdf2, 255);
+            fill_ellipse(c, tx - 1.1f, ty - 5.1f, 1.2f, 1.2f, 0xffffff, 255);
+        }
     }
     /* 6. Crystal Red Shrimp grazing among freshwater plants */
     if (reef_allows_critter(MCRIT_CRYSTAL_SHRIMP) && reef_crit_slot(MCRIT_CRYSTAL_SHRIMP)->owned && reef_crit_slot(MCRIT_CRYSTAL_SHRIMP)->active) {
@@ -17313,12 +17319,14 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t, uint16_t *fb, int stride)
     rect_edge(c, RFM_X, RFM_Y, RFM_W, RFM_H, MSP_TEAL);
     rect_edge(c, RFM_X + 1, RFM_Y + 1, RFM_W - 2, RFM_H - 2, 0x1c2f36);
     char hdr[48];
-    if (g_shp_reef_page == 4) snprintf(hdr, sizeof hdr, "卖鱼市场 (%d条)", t->n_fish);
+    if (g_shp_reef_page == 5) snprintf(hdr, sizeof hdr, "悬赏与设备 (%d币)", (int)t->sd_balance);
+    else if (g_shp_reef_page == 4) snprintf(hdr, sizeof hdr, "卖鱼市场 (%d条)", t->n_fish);
     else if (g_shp_reef_page == 3) snprintf(hdr, sizeof hdr, "水质监测 · %s", reef_water_grade_name());
     else if (g_shp_reef_page == 2) snprintf(hdr, sizeof hdr, "特色小生物 (%d/%d)", reef_crit_active_count(), MCRIT_KIND_N);
     else snprintf(hdr, sizeof hdr, "造景与缸型 (%d/%d)", reef_placed_count(), REEF_KIND_N);
     draw_text(c, RFM_X + 12, RFM_Y + 12, 2, 0xffffff, hdr);
-    const char *plbl = g_shp_reef_page == 0 ? "珊瑚1/2>" : g_shp_reef_page == 1 ? "珊瑚2/2>" : g_shp_reef_page == 2 ? "小生物 >" : g_shp_reef_page == 3 ? "水质管理>" : "卖鱼市场>";
+    const char *plbl = g_shp_reef_page == 0 ? "珊瑚1/2>" : g_shp_reef_page == 1 ? "珊瑚2/2>" : g_shp_reef_page == 2 ? "小生物 >" :
+                       g_shp_reef_page == 3 ? "水质管理>" : g_shp_reef_page == 4 ? "卖鱼市场>" : "悬赏装备>";
     button(c, RFM_X + RFM_W - 158, RFM_Y + 7, 86, 26, 0x0e2a34, MSP_TEAL, plbl, 2);
     button(c, RFM_X + RFM_W - 66, RFM_Y + 7, 56, 26, 0x0e2a34, MSP_DIM, "关闭", 2);
     /* Row 1: Tank Type & Live Rock Scape */
@@ -17339,6 +17347,55 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t, uint16_t *fb, int stride)
     float clk = anim(t);
     int iy = RFM_GY + 2 * (RFM_CH + RFM_GAP) + 2;
     int ay = RFM_Y + RFM_H - 36;
+    if (g_shp_reef_page == 5) {
+        /* Page 5: Daily 3 Eco Quests + Tridacna Pearl + Consumables & Equipment Upgrades */
+        const int qx = RFM_X + 12, qw = RFM_W - 24;
+        for (int q = 0; q < REEF_QUEST_N; q++) {
+            int qy = RFM_GY + q * 31;
+            bool rdy = reef_quest_ready(q), clm = reef_quest_claimed(q);
+            rect_fill(c, qx, qy, qw, 27, rdy ? 0x16332a : 0x0b1d23);
+            rect_edge(c, qx, qy, qw, 27, rdy ? 0xffd166 : 0x2a3d44);
+            char ql[48];
+            int pr = reef_quest_progress(q), tg = REEF_QUESTS[q].target;
+            if (q == 1) snprintf(ql, sizeof ql, "%s (%d/%ds)", REEF_QUESTS[q].title, pr, tg);
+            else        snprintf(ql, sizeof ql, "%s (%d/%d)",  REEF_QUESTS[q].title, pr, tg);
+            draw_text(c, qx + 8, qy + 6, 2, clm ? MSP_DIM : 0xffffff, ql);
+            char bl[20];
+            if (clm) snprintf(bl, sizeof bl, "已领");
+            else if (rdy) snprintf(bl, sizeof bl, "领+%d", REEF_QUESTS[q].reward);
+            else snprintf(bl, sizeof bl, "+%d币", REEF_QUESTS[q].reward);
+            int bx = qx + qw - 74;
+            button(c, bx, qy + 2, 70, 23, rdy ? 0xffd166 : 0x162228, rdy ? 0xffd166 : MSP_DIM, bl, 2);
+            if (rdy) draw_text(c, bx + (70 - text_w(bl, 2)) / 2, qy + 6, 2, MSP_INK, bl);
+        }
+        /* 2x2 Equipment & Consumables grid underneath */
+        const int ew = 168, eh = 34, ey0 = RFM_GY + 98;
+        const char *en[4] = {
+            reef_equip_owned(REEF_EQUIP_ATO)     ? "自动补水:已装" : "自动补水 250",
+            reef_equip_owned(REEF_EQUIP_SKIMMER) ? "蛋白分离:已装" : "蛋白分离 320",
+            reef_color_food_active()             ? "增色粮:生效中" : "增色粮 15",
+            "珊瑚元素 20"
+        };
+        const bool ecan[4] = {
+            !reef_equip_owned(REEF_EQUIP_ATO)     && t->sd_balance >= REEF_PRICE_EQUIP_ATO,
+            !reef_equip_owned(REEF_EQUIP_SKIMMER) && t->sd_balance >= REEF_PRICE_EQUIP_SKIM,
+            t->sd_balance >= REEF_PRICE_COLOR_FOOD,
+            reef_allows_corals() && t->sd_balance >= REEF_PRICE_CORAL_ELEM
+        };
+        for (int e = 0; e < 4; e++) {
+            int ex = qx + (e % 2) * (ew + 8), ey = ey0 + (e / 2) * (eh + 6);
+            button(c, ex, ey, ew, eh, ecan[e] ? 0x0e2a34 : 0x162228, ecan[e] ? MSP_TEAL : MSP_DIM, en[e], 2);
+        }
+        /* Bottom bar: Tridacna Pearl harvest if ready, otherwise short economy tip */
+        if (reef_pearl_ready()) {
+            int bw = 216, bx = RFM_X + (RFM_W - bw) / 2;
+            button(c, bx, ay, bw, 28, 0xffd166, 0xffd166, "拾取砗磲珍珠 (+30)", 2);
+            draw_text(c, bx + (bw - text_w("拾取砗磲珍珠 (+30)", 2)) / 2, ay + 7, 2, MSP_INK, "拾取砗磲珍珠 (+30)");
+        } else {
+            draw_text(c, RFM_X + (RFM_W - text_w("ATO锁比重 · 蛋分强过滤 · 增色+15%卖价", 1)) / 2, ay + 8, 1, MSP_QUIET, "ATO锁比重 · 蛋分强过滤 · 增色+15%卖价");
+        }
+        return;
+    }
     if (g_shp_reef_page == 4) {
         /* Page 4: Direct Fish Market (Sell grown/rare fish for Sand Dollars!) */
         int nf = t->n_fish < 6 ? t->n_fish : 6;
@@ -17404,7 +17461,7 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t, uint16_t *fb, int stride)
         if (reef_is_marine()) {
             draw_text(c, c1x + 10, gy + 8, 2, MSP_QUIET, "海水盐度");
             snprintf(v1, sizeof v1, "SG %.3f", wt->salinity);
-            snprintf(s1, sizeof s1, "标准 1.025 (pH %.1f)", wt->ph);
+            snprintf(s1, sizeof s1, reef_equip_owned(REEF_EQUIP_ATO) ? "ATO自动锁定 1.025" : "标准 1.025 (pH %.1f)", wt->ph);
         } else {
             draw_text(c, c1x + 10, gy + 8, 2, MSP_QUIET, "酸碱度 pH");
             snprintf(v1, sizeof v1, "pH %.1f", wt->ph);
@@ -17426,7 +17483,8 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t, uint16_t *fb, int stride)
         draw_text(c, c1x + 10, r1y + 8, 2, MSP_QUIET, "硝化过滤");
         draw_text(c, c1x + 10, r1y + 28, 2, wt->bio_boost > 0.0f ? 0x38dcc7 : 0xffffff,
                   wt->bio_boost > 0.0f ? "菌群加速中" : "常规循环");
-        const char *bio_s = (reef_crit_active_count() > 0 && reef_rock_style() != ROCK_NONE) ? "活石+除垢生物" :
+        const char *bio_s = reef_equip_owned(REEF_EQUIP_SKIMMER) ? "蛋白分离器强过滤" :
+                            (reef_crit_active_count() > 0 && reef_rock_style() != ROCK_NONE) ? "活石+除垢生物" :
                             reef_rock_style() != ROCK_NONE ? "活石培菌中" : "可加硝化菌";
         draw_text(c, c1x + 10, r1y + 48, 1, MSP_TEAL, bio_s);
         /* Status tip line */
@@ -17434,13 +17492,14 @@ static void shop_reef_modal(ctx_t *c, const tank_t *t, uint16_t *fb, int stride)
                            wg == WATER_FAIR  ? "营养盐略升，建议适时换水" :
                                                "水质偏浊，请立即换水或补水";
         draw_text(c, RFM_X + (RFM_W - text_w(wtip, 2)) / 2, iy, 2, gcol, wtip);
-        /* Bottom 3 maintenance action buttons */
-        const char *wlbls[3] = { "换水30%", "补水调质", "加硝化菌" };
+        /* Bottom 3 maintenance action buttons (Water change & Top-off free; Bio-bacteria costs 15 SD) */
+        const char *wlbls[3] = { "换水30%", "补水调质", "硝化菌15" };
         const int bw = 104, gap = 10, x0 = RFM_X + (RFM_W - (3 * bw + 2 * gap)) / 2;
         for (int b = 0; b < 3; b++) {
             int bx = x0 + b * (bw + gap);
             bool hi = (b == 0);
-            button(c, bx, ay, bw, 28, hi ? MSP_TEAL : 0x0e2a34, MSP_TEAL, wlbls[b], 2);
+            bool can_b = (b != 2) || (t->sd_balance >= REEF_PRICE_BIO_BACT);
+            button(c, bx, ay, bw, 28, hi ? MSP_TEAL : can_b ? 0x0e2a34 : 0x162228, can_b ? MSP_TEAL : MSP_DIM, wlbls[b], 2);
             if (hi) draw_text(c, bx + (bw - text_w(wlbls[b], 2)) / 2, ay + 7, 2, MSP_INK, wlbls[b]);
         }
         return;
@@ -17823,18 +17882,19 @@ static void shop_fry_modal(ctx_t *c, const tank_t *t, uint16_t *fb, int stride) 
             draw_text(c, bx + (SHP_FRY_BOX_W - text_w(SHAPE_NAMES[o.shape], 2)) / 2, by + SHP_FRY_BOX_H - 20, 2, lit ? 0xffffff : 0x9fd8e2, SHAPE_NAMES[o.shape]);
         }
     }
-    bool room = progression_fry_room_to_buy(t), can = t->sd_balance >= SD_PRICE_FRY;
+    int sel_sp = marine ? (1 + (g_shp_fry_tab - 1) * 3 + (g_shp_fry_pick >= 0 && g_shp_fry_pick < FRY_OFFER_N ? g_shp_fry_pick : 0)) : 0;
+    int fprice = (marine && sel_sp < FISH_SP_N) ? reef_species_price(sel_sp) : SD_PRICE_FRY;
+    bool room = progression_fry_room_to_buy(t), can = t->sd_balance >= fprice;
     bool go = false, sp_ok = true;
     if (marine) {
-        int sel_sp = 1 + (g_shp_fry_tab - 1) * 3 + (g_shp_fry_pick >= 0 && g_shp_fry_pick < FRY_OFFER_N ? g_shp_fry_pick : 0);
         sp_ok = (sel_sp < FISH_SP_N) && reef_allows_species(sel_sp);
         go = room && can && sp_ok;
     } else {
         fry_offer_t pk; progression_fry_offer(g_shp_fry_pick, &pk);
         go = room && can && !pk.sold && progression_fry_left() > 0;
     }
-    char line[48]; snprintf(line, sizeof line, "%d", SD_PRICE_FRY);
-    price_tag(c, X + (W - 20 - text_w(line, 2)) / 2, Y + 138, SD_PRICE_FRY, go ? 0xffffff : MSP_QUIET);
+    char line[48]; snprintf(line, sizeof line, "%d", fprice);
+    price_tag(c, X + (W - 20 - text_w(line, 2)) / 2, Y + 138, fprice, go ? 0xffffff : MSP_QUIET);
     if (!room) { snprintf(line, sizeof line, "%s", render_shop_why_line(t, SHOP_ROW_FRY));   /* (a place held for a gift or a fry next door: full) */
                  draw_text(c, X + (W - text_w(line, 2)) / 2, Y + 160, 2, MSP_QUIET, line); }
     else if (!can) have_line(c, X, W, Y + 160, (int)t->sd_balance);
@@ -18248,9 +18308,9 @@ static int shp_tap(const tank_t *t, float x, float y) {
                                                                    MOVE, SHELVE, a close) (THE TOUCH RULE: not restarted) */
     if (g_shp_modal == SHP_MODAL_REEF) {
         if (x >= RFM_X + RFM_W - 72 && x < RFM_X + RFM_W && y >= RFM_Y && y < RFM_Y + 38) { g_shp_modal = -1; return SHOP_TAP_KEPT; }
-        /* Page/tab switch button: Corals 1/2 -> Corals 2/2 -> Critters -> Water Quality -> Fish Market */
+        /* Page/tab switch button: Corals 1/2 -> Corals 2/2 -> Critters -> Water Quality -> Fish Market -> Quests & Gear */
         if (x >= RFM_X + RFM_W - 162 && x < RFM_X + RFM_W - 72 && y >= RFM_Y && y < RFM_Y + 38) {
-            g_shp_reef_page = (g_shp_reef_page + 1) % 5;
+            g_shp_reef_page = (g_shp_reef_page + 1) % 6;
             g_shp_reef_pick = 0;
             g_shp_fish_sell_arm = -1;
             return SHOP_TAP_KEPT;
@@ -18266,6 +18326,26 @@ static int shp_tap(const tank_t *t, float x, float y) {
             if (x >= RFM_X + 184 && x < RFM_X + RFM_W - 8 && reef_allows_actinic()) { reef_set_light_mode((reef_light_mode() + 1) % REEF_LIGHT_N); return SHOP_TAP_KEPT; }
         }
         int ay = RFM_Y + RFM_H - 36;
+        if (g_shp_reef_page == 5) {
+            const int qx = RFM_X + 12, qw = RFM_W - 24;
+            for (int q = 0; q < REEF_QUEST_N; q++) {
+                int qy = RFM_GY + q * 31;
+                if (x >= qx && x < qx + qw && y >= qy - 2 && y < qy + 29) {
+                    if (reef_quest_ready(q)) return SHOP_TAP_REEF_QUEST + q;
+                    return SHOP_TAP_KEPT;
+                }
+            }
+            const int ew = 168, eh = 34, ey0 = RFM_GY + 98;
+            for (int e = 0; e < 4; e++) {
+                int ex = qx + (e % 2) * (ew + 8), ey = ey0 + (e / 2) * (eh + 6);
+                if (x >= ex - 3 && x < ex + ew + 3 && y >= ey - 3 && y < ey + eh + 3)
+                    return SHOP_TAP_REEF_EQUIP + e;
+            }
+            if (y >= ay - 6 && y < ay + 34 && reef_pearl_ready())
+                return SHOP_TAP_REEF_QUEST + REEF_QUEST_N;
+            if (x < RFM_X || x >= RFM_X + RFM_W || y < RFM_Y || y >= RFM_Y + RFM_H) g_shp_modal = -1;
+            return SHOP_TAP_KEPT;
+        }
         if (g_shp_reef_page == 4) {
             int nf = t->n_fish < 6 ? t->n_fish : 6;
             for (int i = 0; i < nf; i++) {
@@ -18301,7 +18381,7 @@ static int shp_tap(const tank_t *t, float x, float y) {
                     if (x >= bx - 4 && x < bx + bw + 4) {
                         if (b == 0) reef_water_change();
                         else if (b == 1) reef_water_topoff();
-                        else if (b == 2) reef_water_add_bio();
+                        else if (b == 2 && t->sd_balance >= REEF_PRICE_BIO_BACT) return SHOP_TAP_REEF_BIO;
                         return SHOP_TAP_KEPT;
                     }
                 }
@@ -18395,7 +18475,7 @@ static int shp_tap(const tank_t *t, float x, float y) {
         g_shp_modal = -1;
         if (tab > 0) {
             int sp = 1 + (tab - 1) * 3 + (g_shp_fry_pick >= 0 && g_shp_fry_pick < FRY_OFFER_N ? g_shp_fry_pick : 0);
-            if (sp < FISH_SP_N && on_btn && reef_allows_species(sp) && progression_fry_room_to_buy(t) && t->sd_balance >= SD_PRICE_FRY)
+            if (sp < FISH_SP_N && on_btn && reef_allows_species(sp) && progression_fry_room_to_buy(t) && t->sd_balance >= reef_species_price(sp))
                 return SHOP_TAP_FRY + FRY_OFFER_MARINE_BASE + sp;
             return SHOP_TAP_KEPT;
         }

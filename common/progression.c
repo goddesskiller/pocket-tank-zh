@@ -1009,8 +1009,9 @@ int progression_fish_value(const tank_t *t, int fish) {
                      f->species == FISH_SP_PURPLETANG || f->species == FISH_SP_BLACKCLOWN);
         v = star ? (v * 2) : (v * 3 / 2);
     }
-    /* Great water quality adds +20% healthy-luster bonus */
+    /* Great water quality adds +20% healthy-luster bonus; Color Food adds +15% vivid-color bonus */
     if (reef_water_grade() == WATER_GREAT) v = (v * 12 + 5) / 10;
+    if (reef_color_food_active())          v = (v * 115 + 50) / 100;
     return v;
 }
 /* fish of ours already on their way out but `except` - a GIVE confirmed, asked next door, accepted and swimming
@@ -2234,11 +2235,12 @@ static void fsp_blob_save(const tank_t *t) {
 
 bool progression_buy_fry(tank_t *t, int k) {
     const bool marine = k >= FRY_OFFER_MARINE_BASE + 1 && k < FRY_OFFER_MARINE_BASE + FISH_SP_N;
+    const int price = marine ? reef_species_price(k - FRY_OFFER_MARINE_BASE) : SD_PRICE_FRY;
     if (!marine) {
         if (!progression_fry_for_sale(t) || !s_fry_seed || k < 0 || k >= FRY_OFFER_N || (s_fry_sold >> k & 1) ||
-            !progression_fry_room_to_buy(t) || t->sd_balance < SD_PRICE_FRY) return false;
+            !progression_fry_room_to_buy(t) || t->sd_balance < price) return false;
     } else {
-        if (!progression_fry_room_to_buy(t) || t->sd_balance < SD_PRICE_FRY) return false;
+        if (!progression_fry_room_to_buy(t) || t->sd_balance < price) return false;
     }
     int slot = -1;
     if (marine) {
@@ -2254,7 +2256,7 @@ bool progression_buy_fry(tank_t *t, int k) {
         t->fish[slot].shape = o.shape; t->fish[slot].fins = o.fins; t->fish[slot].pattern = o.pattern;   /* the form it was sold with */
     }
     tank_roll_carried(t, slot);                    /* ... and copies it carries, a founder's roll: its fry may surprise */
-    t->sd_balance -= SD_PRICE_FRY;
+    t->sd_balance -= price;
     if (!marine) s_fry_sold |= (uint8_t)(1u << k);
     s_age[slot] = 0; s_starve_s[slot] = 0; s_lived[slot] = 0; s_from[slot] = 0;
     t->fish[slot].ms_bits = MS_ARRIVED | MS_BOUGHT;   /* (FAMILY's THE SHOP: audit P10) */

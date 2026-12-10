@@ -182,14 +182,53 @@ void                reef_water_step(const tank_t *t, float dt);
 void                reef_water_feed(void);
 void                reef_water_change(void);
 void                reef_water_topoff(void);
-void                reef_water_add_bio(void);
+bool                reef_water_add_bio(tank_t *t);     /* costs 15 SD (free if t == NULL for legacy/debug) */
+
+/* Tiered species fry pricing (80..260 SD instead of flat 200) */
+int                 reef_species_price(int sp);
+
+/* Consumables & Permanent Equipment Upgrades */
+#define REEF_PRICE_BIO_BACT   15   /* 硝化菌: 24h 过滤翻倍 + 降 NO3 */
+#define REEF_PRICE_COLOR_FOOD 15   /* 增色营养粮: 24h 卖鱼+15% */
+#define REEF_PRICE_CORAL_ELEM 20   /* 珊瑚微量元素: 全体已摆珊瑚成长 +15% */
+#define REEF_PRICE_EQUIP_ATO  250  /* 自动补水机 ATO: 比重永锁 1.025 */
+#define REEF_PRICE_EQUIP_SKIM 320  /* 蛋白分离器: 永久 +80% 生物过滤 */
+
+enum { REEF_EQUIP_ATO = 0, REEF_EQUIP_SKIMMER = 1, REEF_EQUIP_N = 2 };
+bool                reef_equip_owned(int eq);
+bool                reef_equip_buy(tank_t *t, int eq);
+bool                reef_buy_color_food(tank_t *t);
+bool                reef_color_food_active(void);
+bool                reef_buy_coral_elem(tank_t *t);
+
+/* Daily 3 Eco Quests (persisted in reef blob) */
+#define REEF_QUEST_N 3
+typedef struct {
+    const char *title;
+    const char *goal;
+    int         target;
+    int         reward;
+} reef_quest_info_t;
+extern const reef_quest_info_t REEF_QUESTS[REEF_QUEST_N];
+
+int                 reef_quest_progress(int q);
+bool                reef_quest_ready(int q);           /* progress >= target && !claimed */
+bool                reef_quest_claimed(int q);
+bool                reef_quest_claim(tank_t *t, int q);
+void                reef_quest_set_day(uint32_t day_num);
+
+/* Giant Tridacna Clam Pearl Harvesting (+30 SD) */
+#define REEF_PEARL_REWARD 30
+bool                reef_pearl_ready(void);
+bool                reef_pearl_collect(tank_t *t);
+void                reef_debug_set_pearl(bool ready);
 
 /* Coral growth (0..100%) & fragging for Sand Dollars */
 #define REEF_FRAG_MIN_GROWTH 80
 int                 reef_coral_growth(int kind);       /* 0..100% */
 float               reef_coral_scale(int kind);        /* visual scale 0.72..1.24 */
 bool                reef_can_frag(int kind);           /* owned && placed && growth >= 80 */
-int                 reef_frag_value(int kind);         /* Sand Dollars earned from fragging */
+int                 reef_frag_value(int kind);         /* Sand Dollars earned from fragging (~30%) */
 bool                reef_frag(tank_t *t, int kind);    /* trim coral back to 30% & award Sand Dollars */
 void                reef_debug_set_growth(int kind, int pct);
 

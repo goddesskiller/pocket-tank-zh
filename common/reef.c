@@ -4,7 +4,7 @@
 
 #define REEF_BLOB_KEY   "reef"
 #define REEF_BLOB_MAGIC 0x52454546u /* "REEF" */
-#define REEF_BLOB_VER   6
+#define REEF_BLOB_VER   7
 
 typedef struct {
     uint32_t     magic;
@@ -26,7 +26,21 @@ typedef struct {
     uint8_t      growth[REEF_KIND_N];
     /* ver >= 6: 3 extra critters (Hermit Crab, Tridacna Clam, Crystal Shrimp) */
     mcrit_slot_t crit2[3];
+    /* ver >= 7: economy upgrades (ATO/Skimmer, color food, daily quests, Tridacna pearl) */
+    uint8_t      equip_bits;
+    uint8_t      quest_claimed;
+    uint8_t      pearl_ready;
+    uint8_t      pad7;
+    uint16_t     color_food_min;
+    uint16_t     quest_prog[REEF_QUEST_N];
+    uint32_t     quest_day;
 } reef_blob_t;
+
+const reef_quest_info_t REEF_QUESTS[REEF_QUEST_N] = {
+    { "细心投喂", "投喂小鱼 3 次",     3,   25 },
+    { "清澈水质", "保持极佳水质 3 分钟", 180, 35 },
+    { "生态养护", "换水/补水/加菌/剪枝", 1,   30 },
+};
 
 const char *const TANK_TYPE_NAMES[TANK_TYPE_N] = {
     "淡水草缸",
@@ -92,6 +106,13 @@ static mcrit_slot_t s_crits[MCRIT_KIND_N];
 static reef_water_t s_water;
 static float        s_water_save_acc = 0.0f;
 static float        s_day_hour       = 12.0f; /* 0.0..24.0 local solar hour */
+static uint8_t      s_equip_bits     = 0;
+static float        s_color_food_s   = 0.0f;
+static float        s_quest_prog[REEF_QUEST_N];
+static uint8_t      s_quest_claimed  = 0;
+static uint32_t     s_quest_day      = 0;
+static float        s_pearl_acc      = 0.0f;
+static bool         s_pearl_ready    = false;
 static uint8_t      s_tank_type  = TANK_TYPE_FRESH;
 static uint8_t      s_rock_style = ROCK_NONE;
 static uint8_t      s_wave_mode  = REEF_WAVE_GENTLE;
@@ -126,6 +147,13 @@ void reef_reset_defaults(void) {
     s_water.no3       = 3.2f;
     s_water.bio_boost = 0.0f;
     s_water_save_acc  = 0.0f;
+    s_equip_bits      = 0;
+    s_color_food_s    = 0.0f;
+    s_quest_claimed   = 0;
+    s_quest_day       = 0;
+    s_pearl_acc       = 0.0f;
+    s_pearl_ready     = false;
+    for (int i = 0; i < REEF_QUEST_N; i++) s_quest_prog[i] = 0.0f;
     s_loaded = true;
 }
 
@@ -164,11 +192,19 @@ void reef_load(void) {
             for (int i = 0; i < REEF_KIND_N; i++)
                 s_growth[i] = (float)(b.growth[i] <= 100 ? b.growth[i] : 100);
         }
-        if (b.ver >= 6 && got >= sizeof(reef_blob_t)) {
+        if (b.ver >= 6 && got >= (size_t)((uint8_t *)&b.equip_bits - (uint8_t *)&b)) {
             for (int i = 0; i < 3; i++) {
                 s_crits[3 + i].owned  = b.crit2[i].owned ? 1 : 0;
                 s_crits[3 + i].active = (s_crits[3 + i].owned && b.crit2[i].active) ? 1 : 0;
             }
+        }
+        if (b.ver >= 7 && got >= sizeof(reef_blob_t)) {
+            s_equip_bits    = b.equip_bits;
+            s_quest_claimed = b.quest_claimed;
+            s_pearl_ready   = b.pearl_ready != 0;
+            s_color_food_s  = (float)b.color_food_min * 60.0f;
+            s_quest_day     = b.quest_day;
+            for (int i = 0; i < REEF_QUEST_N; i++) s_quest_prog[i] = (float)b.quest_prog[i];
         }
     }
 }
@@ -195,6 +231,15 @@ void reef_save(void) {
     for (int i = 0; i < REEF_KIND_N; i++) {
         int g = (int)(s_growth[i] + 0.5f);
         b.growth[i] = (uint8_t)(g < 0 ? 0 : g > 100 ? 100 : g);
+    }
+    b.equip_bits     = s_equip_bits;
+    b.quest_claimed  = s_quest_claimed;
+    b.pearl_ready    = s_pearl_ready ? 1 : 0;
+    b.color_food_min = (uint16_t)(s_color_food_s > 0.0f ? (s_color_food_s / 60.0f + 0.5f) : 0.0f);
+    b.quest_day      = s_quest_day;
+    for (int i = 0; i < REEF_QUEST_N; i++) {
+        int p = (int)s_quest_prog[i];
+        b.quest_prog[i] = (uint16_t)(p < 0 ? 0 : p > 60000 ? 60000 : p);
     }
     persist_port_blob_save(REEF_BLOB_KEY, &b, sizeof b);
 }
@@ -597,10 +642,14 @@ void reef_water_step(const tank_t *t, float dt) {
         s_water.bio_boost -= dt;
         if (s_water.bio_boost < 0.0f) s_water.bio_boost = 0.0f;
     }
+    if (s_color_food_s > 0.0f) {
+        s_color_food_s -= dt;
+        if (s_color_food_s < 0.0f) s_color_food_s = 0.0f;
+    }
     /* Gentle day/night temperature drift around biotope ideal */
     float target_t = reef_water_ideal_temp() + (t && t->night ? -0.4f : 0.3f);
     s_water.temp_c += (target_t - s_water.temp_c) * (dt * 0.002f);
-    /* Nutrient (NO3) accumulation from fish bioload, offset by live rock, corals & cleanup crew */
+    /* Nutrient (NO3) accumulation from fish bioload, offset by live rock, critters, Skimmer & bio-bacteria */
     int nf = t ? t->n_fish : 2;
     float load = 0.00025f * (float)(nf > 0 ? nf : 1);
     float filter = 1.0f;
@@ -610,23 +659,37 @@ void reef_water_step(const tank_t *t, float dt) {
     if (reef_allows_critter(MCRIT_HERMIT_CRAB) && s_crits[MCRIT_HERMIT_CRAB].owned && s_crits[MCRIT_HERMIT_CRAB].active) filter += 0.25f;
     if (reef_allows_critter(MCRIT_TRIDACNA) && s_crits[MCRIT_TRIDACNA].owned && s_crits[MCRIT_TRIDACNA].active) filter += 0.45f;
     if (reef_allows_critter(MCRIT_CRYSTAL_SHRIMP) && s_crits[MCRIT_CRYSTAL_SHRIMP].owned && s_crits[MCRIT_CRYSTAL_SHRIMP].active) filter += 0.35f;
+    if (s_equip_bits & (1u << REEF_EQUIP_SKIMMER)) filter += 0.80f;
     if (s_water.bio_boost > 0.0f) filter *= 2.0f;
     s_water.no3 += (load / filter) * dt;
     if (s_water.no3 > 50.0f) s_water.no3 = 50.0f;
-    /* Marine evaporation gently raises salinity SG over hours */
+    /* Marine evaporation gently raises salinity SG (unless ATO Auto Top-Off is owned!) */
     if (reef_is_marine()) {
-        s_water.salinity += 0.00000045f * dt;
-        if (s_water.salinity > 1.0315f) s_water.salinity = 1.0315f;
+        if (s_equip_bits & (1u << REEF_EQUIP_ATO)) {
+            s_water.salinity = 1.025f;
+        } else {
+            s_water.salinity += 0.00000045f * dt;
+            if (s_water.salinity > 1.0315f) s_water.salinity = 1.0315f;
+        }
     }
     /* High NO3 gently pulls pH slightly acidic over time */
     if (s_water.no3 > 15.0f) {
         s_water.ph -= 0.000025f * dt;
         if (s_water.ph < 5.6f) s_water.ph = 5.6f;
     }
-    /* Coral photosynthesis growth: thrives in clean water + actinic blue light + wave flow */
+    /* Daily Quest 1: keep Great water quality for 3 minutes */
+    if (reef_water_grade() == WATER_GREAT && s_quest_prog[1] < (float)REEF_QUESTS[1].target) {
+        s_quest_prog[1] += dt;
+    }
+    /* Giant Tridacna Clam periodically grows a luminous pearl (~20 min awake) */
+    if (reef_allows_critter(MCRIT_TRIDACNA) && s_crits[MCRIT_TRIDACNA].owned && s_crits[MCRIT_TRIDACNA].active && !s_pearl_ready) {
+        s_pearl_acc += dt;
+        if (s_pearl_acc >= 1200.0f) { s_pearl_acc = 0.0f; s_pearl_ready = true; }
+    }
+    /* Balanced coral photosynthesis growth (~5-6h from 30%->80% in great water, ~3.2h with actinic+wave) */
     if (reef_allows_corals() && (!t || !t->night)) {
         int wg = reef_water_grade();
-        float rate = (wg == WATER_GREAT ? 0.012f : wg == WATER_FAIR ? 0.007f : 0.0015f);
+        float rate = (wg == WATER_GREAT ? 0.0028f : wg == WATER_FAIR ? 0.0016f : 0.0004f);
         if (reef_actinic_on()) rate *= 1.35f;
         if (s_wave_mode >= REEF_WAVE_MED) rate *= 1.20f;
         for (int i = 0; i < REEF_KIND_N; i++) {
@@ -647,6 +710,7 @@ void reef_water_feed(void) {
     if (!s_loaded) reef_load();
     s_water.no3 += (s_water.bio_boost > 0.0f ? 0.35f : 0.70f);
     if (s_water.no3 > 50.0f) s_water.no3 = 50.0f;
+    if (s_quest_prog[0] < (float)REEF_QUESTS[0].target) s_quest_prog[0] += 1.0f;
 }
 
 void reef_water_change(void) {
@@ -657,6 +721,7 @@ void reef_water_change(void) {
     s_water.ph += (iph - s_water.ph) * 0.65f;
     if (reef_is_marine()) s_water.salinity += (1.025f - s_water.salinity) * 0.65f;
     s_water.temp_c += (reef_water_ideal_temp() - s_water.temp_c) * 0.50f;
+    if (s_quest_prog[2] < (float)REEF_QUESTS[2].target) s_quest_prog[2] += 1.0f;
     reef_save();
 }
 
@@ -665,14 +730,153 @@ void reef_water_topoff(void) {
     if (reef_is_marine()) s_water.salinity = 1.025f;
     s_water.ph = reef_water_ideal_ph();
     s_water.temp_c = reef_water_ideal_temp();
+    if (s_quest_prog[2] < (float)REEF_QUESTS[2].target) s_quest_prog[2] += 1.0f;
     reef_save();
 }
 
-void reef_water_add_bio(void) {
+bool reef_water_add_bio(tank_t *t) {
     if (!s_loaded) reef_load();
+    if (t) {
+        if (t->sd_balance < REEF_PRICE_BIO_BACT) return false;
+        t->sd_balance -= REEF_PRICE_BIO_BACT;
+    }
     s_water.bio_boost = 86400.0f; /* 24h biological filtration boost */
     s_water.no3 -= 4.0f;
     if (s_water.no3 < 1.0f) s_water.no3 = 1.0f;
+    if (s_quest_prog[2] < (float)REEF_QUESTS[2].target) s_quest_prog[2] += 1.0f;
+    reef_save();
+    if (t) progression_save(t);
+    return true;
+}
+
+int reef_species_price(int sp) {
+    static const int PRICES[FISH_SP_N] = {
+        200, /* NONE */
+        90,  /* CLOWN 小丑鱼 */
+        120, /* BLUETANG 蓝吊 */
+        120, /* YELLOWTANG 黄金吊 */
+        150, /* FLAME 火焰神仙 */
+        150, /* BUTTERFLY 人字蝶 */
+        80,  /* DAMSEL 蓝魔鬼 */
+        260, /* EMPEROR 皇后神仙 */
+        160, /* COPPERBAND 三间火箭 */
+        180, /* BLACKCLOWN 黑冰小丑 */
+        220, /* POWDERBLUE 粉蓝吊 */
+        180, /* PURPLETANG 紫吊 */
+        100, /* FIRE_GOBY 雷达虾虎 */
+        80,  /* CARDINAL 宝莲灯 */
+        240, /* DISCUS 七彩神仙 */
+        220, /* FRONTOZA 蓝六间 */
+        95,  /* YELLOWLAB 黄王子 */
+    };
+    return (sp >= 0 && sp < FISH_SP_N) ? PRICES[sp] : SD_PRICE_FRY;
+}
+
+bool reef_equip_owned(int eq) {
+    if (!s_loaded) reef_load();
+    if (eq < 0 || eq >= REEF_EQUIP_N) return false;
+    return (s_equip_bits & (1u << eq)) != 0;
+}
+
+bool reef_equip_buy(tank_t *t, int eq) {
+    if (!s_loaded) reef_load();
+    if (!t || eq < 0 || eq >= REEF_EQUIP_N || reef_equip_owned(eq)) return false;
+    int price = (eq == REEF_EQUIP_ATO) ? REEF_PRICE_EQUIP_ATO : REEF_PRICE_EQUIP_SKIM;
+    if (t->sd_balance < price) return false;
+    t->sd_balance -= price;
+    s_equip_bits |= (uint8_t)(1u << eq);
+    if (eq == REEF_EQUIP_ATO && reef_is_marine()) s_water.salinity = 1.025f;
+    reef_save();
+    progression_save(t);
+    return true;
+}
+
+bool reef_buy_color_food(tank_t *t) {
+    if (!s_loaded) reef_load();
+    if (!t || t->sd_balance < REEF_PRICE_COLOR_FOOD) return false;
+    t->sd_balance -= REEF_PRICE_COLOR_FOOD;
+    s_color_food_s = 86400.0f;
+    reef_save();
+    progression_save(t);
+    return true;
+}
+
+bool reef_color_food_active(void) {
+    if (!s_loaded) reef_load();
+    return s_color_food_s > 0.0f;
+}
+
+bool reef_buy_coral_elem(tank_t *t) {
+    if (!s_loaded) reef_load();
+    if (!t || !reef_allows_corals() || t->sd_balance < REEF_PRICE_CORAL_ELEM) return false;
+    t->sd_balance -= REEF_PRICE_CORAL_ELEM;
+    for (int i = 0; i < REEF_KIND_N; i++) {
+        if (s_slots[i].owned && s_slots[i].placed) {
+            s_growth[i] += 15.0f;
+            if (s_growth[i] > 100.0f) s_growth[i] = 100.0f;
+        }
+    }
+    reef_save();
+    progression_save(t);
+    return true;
+}
+
+int reef_quest_progress(int q) {
+    if (!s_loaded) reef_load();
+    if (q < 0 || q >= REEF_QUEST_N) return 0;
+    int p = (int)s_quest_prog[q];
+    return p > REEF_QUESTS[q].target ? REEF_QUESTS[q].target : p;
+}
+
+bool reef_quest_claimed(int q) {
+    if (!s_loaded) reef_load();
+    if (q < 0 || q >= REEF_QUEST_N) return false;
+    return (s_quest_claimed & (1u << q)) != 0;
+}
+
+bool reef_quest_ready(int q) {
+    if (!s_loaded) reef_load();
+    if (q < 0 || q >= REEF_QUEST_N) return false;
+    return !reef_quest_claimed(q) && (int)s_quest_prog[q] >= REEF_QUESTS[q].target;
+}
+
+bool reef_quest_claim(tank_t *t, int q) {
+    if (!t || !reef_quest_ready(q)) return false;
+    s_quest_claimed |= (uint8_t)(1u << q);
+    t->sd_balance += REEF_QUESTS[q].reward;
+    reef_save();
+    progression_save(t);
+    return true;
+}
+
+void reef_quest_set_day(uint32_t day_num) {
+    if (!s_loaded) reef_load();
+    if (day_num == 0 || day_num == s_quest_day) return;
+    s_quest_day = day_num;
+    s_quest_claimed = 0;
+    for (int i = 0; i < REEF_QUEST_N; i++) s_quest_prog[i] = 0.0f;
+    reef_save();
+}
+
+bool reef_pearl_ready(void) {
+    if (!s_loaded) reef_load();
+    return s_pearl_ready && reef_allows_critter(MCRIT_TRIDACNA) &&
+           s_crits[MCRIT_TRIDACNA].owned && s_crits[MCRIT_TRIDACNA].active;
+}
+
+bool reef_pearl_collect(tank_t *t) {
+    if (!t || !reef_pearl_ready()) return false;
+    s_pearl_ready = false;
+    s_pearl_acc = 0.0f;
+    t->sd_balance += REEF_PEARL_REWARD;
+    reef_save();
+    progression_save(t);
+    return true;
+}
+
+void reef_debug_set_pearl(bool ready) {
+    if (!s_loaded) reef_load();
+    s_pearl_ready = ready;
     reef_save();
 }
 
@@ -698,7 +902,7 @@ bool reef_can_frag(int kind) {
 
 int reef_frag_value(int kind) {
     if (kind < 0 || kind >= REEF_KIND_N) return 0;
-    return (REEF_INFO[kind].price * 45 + 50) / 100; /* ~45% of coral price per frag */
+    return (REEF_INFO[kind].price * 30 + 50) / 100; /* ~30% of coral price per frag (balanced daily income) */
 }
 
 bool reef_frag(tank_t *t, int kind) {
@@ -706,6 +910,7 @@ bool reef_frag(tank_t *t, int kind) {
     int reward = reef_frag_value(kind);
     s_growth[kind] = 30.0f; /* trim back to 30% healthy colony ready to regrow */
     t->sd_balance += reward;
+    if (s_quest_prog[2] < (float)REEF_QUESTS[2].target) s_quest_prog[2] += 1.0f;
     reef_save();
     progression_save(t);
     return true;
