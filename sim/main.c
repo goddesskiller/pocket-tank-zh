@@ -26591,7 +26591,7 @@ static int selftest_marine(const char *shot_dir) {
     for (int m = 0; m < MCRIT_KIND_N; m++) {
         if (reef_allows_critter(m) && !reef_crit_buy(&tank, m)) MFAIL("reef_crit_buy(%d) failed", m);
     }
-    if (reef_crit_active_count() != 5) MFAIL("expected 5 active marine critters in Reef tank, got %d", reef_crit_active_count());
+    if (reef_crit_active_count() != 6) MFAIL("expected 6 active marine critters in Reef tank, got %d", reef_crit_active_count());
     /* Test 2D drag placement of Staghorn Coral onto top reef rock shelf */
     reef_drag_begin(REEF_STAGHORN);
     reef_drag_touch((float)(TANK_W * 0.50f), (float)(TANK_BOT - 108), true);
@@ -26743,7 +26743,7 @@ static int selftest_marine(const char *shot_dir) {
     tank_t t2; tank_init(&t2, 2027);
     progression_wake(&t2, 0);
     if (reef_placed_count() != REEF_KIND_N) MFAIL("reload reef_placed_count=%d want=%d", reef_placed_count(), REEF_KIND_N);
-    if (reef_crit_active_count() != 5) MFAIL("reload reef_crit_active_count=%d want=5", reef_crit_active_count());
+    if (reef_crit_active_count() != 6) MFAIL("reload reef_crit_active_count=%d want=6", reef_crit_active_count());
     if (reef_water()->bio_boost <= 0.0f) MFAIL("reload water bio_boost lost");
     if (reef_coral_growth(REEF_ANEMONE) != 92) MFAIL("reload coral growth=%d want=92", reef_coral_growth(REEF_ANEMONE));
     if (!reef_equip_owned(REEF_EQUIP_ATO) || !reef_equip_owned(REEF_EQUIP_SKIMMER)) MFAIL("reload equipment lost");
