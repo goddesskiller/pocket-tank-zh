@@ -1,9 +1,9 @@
 # 赛博鱼缸（Pocket Tank 中文版）开发者手册
 
-> 基于开源项目 `mediacutlet/pocket-tank`（v0.4.4）深度汉化与多生态扩展  
-> 仓库地址：`https://github.com/goddesskiller/pocket-tank-zh`  
-> 在线网页刷机站：`https://goddesskiller.github.io/pocket-tank-zh/`  
-> 在线中文用户手册：`https://goddesskiller.github.io/pocket-tank-zh/manual/`
+> 赛博鱼缸简体中文版与多生态扩展项目（v0.4.4）  
+> 仓库地址：[https://github.com/goddesskiller/pocket-tank-zh](https://github.com/goddesskiller/pocket-tank-zh)  
+> 在线网页刷机站：[https://goddesskiller.github.io/pocket-tank-zh/](https://goddesskiller.github.io/pocket-tank-zh/)  
+> 在线中文用户手册：[https://goddesskiller.github.io/pocket-tank-zh/manual/](https://goddesskiller.github.io/pocket-tank-zh/manual/)
 
 ---
 
@@ -181,3 +181,30 @@ cd sim
    - `installer/dist/exp/` → `exp/multi-tank`（多缸生态实验版）
    - `installer/dist/dual/` → **⚡ A/B 双版本共存**（通过 `--slot-b-build` 将 `zh-vanilla` 写入 `0x10000`、`exp/multi-tank` 写入 `0xAA0000`）
 3. 拷贝 `installer/manual/` 并自动发布到 GitHub Pages。
+
+### 7.4 烧录固件到开发板
+
+#### 方式 A · 浏览器在线一键烧录（推荐，无需本地装 ESP-IDF）
+1. 用**支持数据传输的 USB-C 线**将微雪 ESP32-S3 开发板连接到电脑（如串口未识别，按住 `BOOT` 键再插线进入下载模式）；
+2. 用电脑版 **Chrome / Edge** 打开在线刷机站：[https://goddesskiller.github.io/pocket-tank-zh/](https://goddesskiller.github.io/pocket-tank-zh/)；
+3. **第一步**：选择你的开发板型号（主力推荐 **2.16 寸方屏版**）；
+4. **第二步**：选择要烧录的版本：
+   - **纯净原版汉化（zh-vanilla）**：单独刷入 `ota_0`；
+   - **多缸生态实验版（exp/multi-tank）**：单独刷入 `ota_0`；
+   - **⚡ A/B 双版本共存（机身一键切换）**：同时把 `zh-vanilla` 写入 `ota_0 (0x10000)`、把 `exp/multi-tank` 写入 `ota_1 (0xAA0000)`，刷完后可在开发板「设置 → 长按 BOOT 5 秒 + 轻触 → 高级设置 → 切换A/B」3 秒无损互切；
+5. 点击红色 **「一键安装」** 按钮，在弹窗中选择 `USB JTAG/serial debug unit`，等待 1～2 分钟自动完成烧录（默认保留 NVS 鱼缸存档；如需彻底清空可点下方「清空芯片并全新安装」并勾选 *Erase device*）。
+
+#### 方式 B · 本地 ESP-IDF v5.4.1 命令行编译与烧录（供二开调试）
+```bash
+# 以 2.16 寸方屏版为例（其他板型替换为 round / watch，1.8 寸不加额外配置）
+cd firmware
+idf.py -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.square" set-target esp32s3
+idf.py -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.square" build
+
+# 烧录固件并打开串口监视器（将 COMx 替换为实际端口）
+idf.py -p COMx flash monitor
+```
+> **注意**：首次在全新空白板子上用命令行烧录时，还需将 7.56 MB 端侧大模型 `model_q4.bin` 烧录到 `model` 分区偏移 `0x290000`：
+> ```bash
+> esptool.py --chip esp32s3 -p COMx -b 921600 write_flash 0x290000 firmware/model_q4.bin
+> ```
