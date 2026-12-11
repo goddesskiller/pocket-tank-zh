@@ -366,7 +366,7 @@
     <a class="brand" href="../" aria-label="赛博鱼缸中文刷机站"><picture><source srcset="./assets/img/logo.webp" type="image/webp"><img src="./assets/img/logo.png" alt="赛博鱼缸" width="150" height="45"></picture></a>
     <nav class="nav" aria-label="主导航">
       <a class="hide-md" href="#boards">硬件支持</a>
-      <a class="hide-md" href="#start">安装指南</a>
+      <a class="hide-md" href="#start">烧录与安装</a>
       <a class="hide-md" href="#guard">防沉迷护眼</a>
       <a class="hide-md" href="https://github.com/goddesskiller/pocket-tank-zh">中文版源码</a>
       <a class="btn small" href="../">一键安装</a>
@@ -380,7 +380,7 @@
     <div class="wrap">
       <nav class="menu-links" aria-label="菜单">
         <a href="#boards">硬件支持</a>
-        <a href="#start">开缸引导</a>
+        <a href="#start">烧录与开缸</a>
         <a href="#guard">家长防沉迷</a>
         <a href="./" aria-current="page">中文用户手册</a>
         <a href="https://github.com/goddesskiller/pocket-tank-zh">中文版 GitHub</a>
@@ -392,7 +392,7 @@
         <p>基于 Pocket Tank 开源项目深度汉化，支持 2.16 寸方屏等四款微雪开发板、中文 2 字昵称滚轮与家长防沉迷护眼系统。</p>
         <p><a class="btn" href="https://goddesskiller.github.io/pocket-tank-zh/">打开中文网页刷机站</a></p>
       </div>
-      <p class="menu-foot"><a href="https://github.com/goddesskiller/pocket-tank-zh">中文版 GitHub</a><a href="https://github.com/mediacutlet/pocket-tank">原版仓库</a><a href="https://pocketank.com/discord">Discord</a></p>
+      <p class="menu-foot"><a href="https://goddesskiller.github.io/pocket-tank-zh/">网页刷机站</a><a href="https://github.com/goddesskiller/pocket-tank-zh">GitHub 源码</a><a href="https://github.com/goddesskiller/pocket-tank-zh/blob/exp/multi-tank/docs/DEVELOPER_GUIDE.md">开发者手册</a></p>
     </div>
   </div>
 </header>
@@ -432,7 +432,7 @@
           <li><a href="#story"><span>一座拥有大脑的鱼缸</span><span class="dots"></span><span class="n">4</span></a></li>
           <li><a href="#outline" class="sub"><span>鱼缸的一生是如何展开的</span><span class="dots"></span><span class="n">5</span></a></li>
           <li><a href="#boards" class="sub"><span>支持的开发板</span><span class="dots"></span><span class="n">6</span></a></li>
-          <li><a href="#start" class="sub"><span>开启你的第一座鱼缸</span><span class="dots"></span><span class="n">7</span></a></li>
+          <li><a href="#start" class="sub"><span>烧录固件与开启鱼缸</span><span class="dots"></span><span class="n">7</span></a></li>
           <li><a href="#keys" class="sub"><span>实体按键说明</span><span class="dots"></span><span class="n">8</span></a></li>
           <li><a href="#touch" class="sub"><span>触控操作指南</span><span class="dots"></span><span class="n">9</span></a></li>
           <li><a href="#card" class="sub"><span>小鱼信息卡</span><span class="dots"></span><span class="n">10</span></a></li>
@@ -541,7 +541,7 @@
           </div>
         </div>
         <figure class="fig" style="margin-top:22px"><img src="./assets/manual/four-boards.webp" alt="同一座新鱼缸分别显示在宽屏、圆屏、竖屏与方屏上的效果对比" width="1851" height="502" loading="lazy"><figcaption>同一座鱼缸在 1.8 寸标准版、1.75 寸挂件版、2.06 寸手表版与 2.16 寸方屏版上的显示效果。</figcaption></figure>
-        <p class="nb">以上所有开发板均由微雪电子（Waveshare）出品。查看<a href="https://pocketank.com/hardware/">各版本详细对比</a>，了解实测续航表现与购买渠道。</p>
+        <p class="nb">以上所有开发板均由微雪电子（Waveshare）出品。前往<a href="https://goddesskiller.github.io/pocket-tank-zh/">中文网页刷机站</a>选择对应板型即可一键烧录，详细分区与硬件参数请查阅<a href="https://github.com/goddesskiller/pocket-tank-zh/blob/exp/multi-tank/docs/DEVELOPER_GUIDE.md">开发者手册</a>。</p>
         <span class="pno"></span>
       </section>
 
@@ -567,7 +567,7 @@
         <p>本项目精简并长期维护 <b>两个核心固件版本</b>（均内置完整家长防沉迷系统与机身 A/B 切换，且底层存档格式 <code>save_t</code> 100% 互通，互刷不丢鱼）：</p>
         <dl class="plates">
           <dt>zh-vanilla</dt><dd><b>纯净原版汉化版（默认）</b>：100% 保留原版养鱼与造景玩法，叠加全量中文字库、2 字中文昵称滚轮与家长防沉迷，适合日常稳定养鱼。</dd>
-          <dt>exp/multi-tank</dt><dd><b>多缸生态实验版</b>：扩展 <b>6 大生态缸型全联动</b>、<b>3 款多孔活石</b>、<b>16 种经典海鱼/原生鱼</b>、<b>10 种可生长/剪断枝换沙币的贴石珊瑚</b>（2D 触摸拖拽）、<b>3 种特色小生物</b>（清洁虾/翻砂海星/发光小水母）、<b>水质监测维护系统</b>与 <b>24 小时自然光影渐变</b>（详见<a href="#exp-multi">多缸实验版专属玩法</a>）。</dd>
+          <dt>exp/multi-tank</dt><dd><b>多缸生态实验版</b>：扩展 <b>6 大生态缸型全联动</b>、<b>3 款多孔活石</b>、<b>16 种经典海鱼/原生鱼</b>、<b>10 种可生长/剪断枝换沙币的贴石珊瑚</b>（2D 触摸拖拽）、<b>6 种特色小生物</b>（清洁虾/海星/小水母/寄居蟹/砗磲/水晶虾）、<b>水质监测维护系统</b>、<b>每日生态悬赏/卖鱼市场</b>与 <b>24 小时自然光影渐变</b>（详见<a href="#exp-multi">多缸实验版专属玩法</a>）。</dd>
         </dl>
         <p class="nb"><b>想在一块板子上同时装这 2 个版本并随时切换？推荐使用「⚡ A/B 双版本共存 + 机身一键切换」（无需命令行）：</b><br>
         <b>方案 A · 单板 A/B 双版本共存 + 机身 3 秒一键互切（最推荐）：</b><br>
@@ -1619,7 +1619,7 @@
           </div>
           <div>
             <p>适合只想静静观赏、不想误触屏幕的鱼缸。轻触「我的鱼缸」底部的小锁图标，鱼缸就会忽略屏幕上的所有触碰，并提示「你的鱼缸现已开启触控锁」。想要解锁时，连按两下 <kbd>BOOT</kbd> 键回到这里，再点一次小锁即可。将鱼缸彻底关机重启也会解除锁定：长按 <kbd>PWR</kbd> 键 10 秒关机，再按住 1 秒重新开机。</p>
-            <p class="nb"><a href="https://pocketank.com/backup/">备份页面</a>也会一并备份你置物架上的所有鱼缸。</p>
+            <p class="nb">日常升级或切换版本时，只要在<a href="https://goddesskiller.github.io/pocket-tank-zh/">中文网页刷机站</a>不勾选清空设备，置物架上的所有鱼缸与存档都会完整保留。</p>
           </div>
         </div>
         <span class="pno"></span>
@@ -1633,7 +1633,7 @@
         </div>
         <dl class="plates">
           <dt class="ink">屏幕一片漆黑</dt><dd>按住 <kbd>PWR</kbd> 键整整一秒后再松开。处于深度休眠的鱼缸需要按实才能唤醒。如果还是没反应，请拔掉电源线再重新插上——插电本身就会自动唤醒休眠中的鱼缸。如果之前没插电，可能是电池耗尽了，先给它充上几分钟电吧。</dd>
-          <dt class="ink">画面卡死不动</dt><dd>按住 <kbd>PWR</kbd> 键整整十秒强制关机，松开后再按住一秒重新开机。鱼缸平时会自动保存进度，最多只会损失几分钟的数据。正常情况下鱼缸绝不应该卡死，请运行下方的「鱼缸体检」并将报告发送给 Strato。</dd>
+          <dt class="ink">画面卡死不动</dt><dd>按住 <kbd>PWR</kbd> 键整整十秒强制关机，松开后再按住一秒重新开机。鱼缸平时会自动保存进度，最多只会损失几分钟的数据。如果反复出现异常，欢迎在<a href="https://github.com/goddesskiller/pocket-tank-zh/issues">本项目 Issues</a> 反馈。</dd>
           <dt class="ink">屏幕发暗但不是纯黑</dt><dd>这是鱼缸关灯了，小鱼们正在休息。快速双击玻璃就能把灯重新打开。</dd>
           <dt class="ink">刚开机又立刻黑屏</dt><dd>电池电量耗尽或电池排线未接好。请插上电源线充电一小时。如果它只能在插电时运行，请检查电池的小插头是否已经完全插紧在主板上。</dd>
           <dt class="ink">小鱼们饿坏了</dt><dd>这说明鱼缸运行得非常正常！休眠期间时间照常流逝，放了一整天的鱼缸醒来自然会饿。轻触水面喂点鱼粮吧。</dd>
@@ -1644,10 +1644,10 @@
           <dt class="ink">手指擦不掉青苔，也剪不了水草</dt><dd>从 0.4.2 版本起，直接用手指划动不再执行擦拭或修剪。请先轻触一条小鱼，再拿起海绵或剪刀（参见<a href="#tools">第 16 页</a>）。</dd>
           <dt class="ink">想一切从头开始</dt><dd>长按 <kbd>BOOT</kbd> 键五秒，保持按住的同时轻触玻璃。「重置当前鱼缸」只会重新开始屏幕上这个鱼缸，同时保留你的沙币和其他鱼缸；「清除全部数据」则会清空所有鱼缸与全部沙币（参见<a href="#keys">按键说明</a>）。你也可以在<a href="https://goddesskiller.github.io/pocket-tank-zh/">中文网页刷机站</a>点击「清空芯片并全新安装」并在弹窗中勾选 <em>Erase device</em> 来彻底清空并全新安装。</dd>
         </dl>
-        <div class="bar green">鱼缸体检</div>
-        <p>用数据线将鱼缸连接到电脑，并在 Chrome 或 Edge 浏览器中打开 <a href="https://pocketank.com/help/#check">pocketank.com/help</a>。网页会监听鱼缸几秒钟，并生成一份检测报告供你发给 Strato。此过程不会安装或修改任何内容。</p>
-        <div class="bar blue">寻求帮助</div>
-        <p>卡关了，还是单纯好奇？欢迎到 <a href="https://pocketank.com/discord">Pocket Tank Discord</a> 的求助版块，或者 <a href="https://github.com/mediacutlet/pocket-tank/discussions/categories/q-a">GitHub 上的 Pocket Tank 问答区</a> 提问。其他饲主和 Strato 本人都会经常浏览这两个地方。发帖时请附上鱼缸体检报告、当时鱼缸正在做什么，以及你使用的硬件版本。</p>
+        <div class="bar green">网页重刷与排查</div>
+        <p>用 USB-C 数据线将鱼缸连接到电脑，在 Chrome 或 Edge 浏览器中打开 <a href="https://goddesskiller.github.io/pocket-tank-zh/">中文网页刷机站</a>，选择对应板型与版本重新点击「一键安装」即可无损修复固件（保留全部鱼缸存档与小鱼）；点击网页弹窗中的 <em>Logs &amp; Console</em> 还可直接查看设备串口日志。</p>
+        <div class="bar blue">寻求帮助与开源仓库</div>
+        <p>遇到问题、想提新鱼种/新玩法建议，或者想自己编译二开？欢迎前往本项目 <a href="https://github.com/goddesskiller/pocket-tank-zh">GitHub 仓库</a> 的 <a href="https://github.com/goddesskiller/pocket-tank-zh/issues">Issues 问题反馈区</a> 留言（请附上开发板型号与所用固件版本），或阅读 <a href="https://github.com/goddesskiller/pocket-tank-zh/blob/exp/multi-tank/docs/DEVELOPER_GUIDE.md">赛博鱼缸开发者手册</a>。</p>
         <span class="pno"></span>
       </section>
 
@@ -1655,9 +1655,9 @@
       <section class="pg dark" aria-label="封底">
         <div class="back">
           <img src="./assets/img/wordmark.webp" alt="赛博鱼缸 Pocket Tank" width="260" height="66">
-          <p class="mark">StratoBuilds</p>
-          <p><a href="https://pocketank.com">pocketank.com</a> &middot; <a href="https://pocketank.com/discord">Discord</a> &middot; <a href="https://www.youtube.com/@StratoBuilds">YouTube</a> &middot; <a href="https://github.com/mediacutlet/pocket-tank">GitHub</a></p>
-          <p>面向所有人免费开放。原作：Strato Doumanis (StratoBuilds) · 本页为简体中文汉化版手册。饲主支持：<a href="https://pocketank.com/help/">pocketank.com/help</a></p>
+          <p class="mark">赛博鱼缸 · 简体中文版</p>
+          <p><a href="https://goddesskiller.github.io/pocket-tank-zh/">中文网页刷机站</a> &middot; <a href="https://goddesskiller.github.io/pocket-tank-zh/manual/">在线用户手册</a> &middot; <a href="https://github.com/goddesskiller/pocket-tank-zh">GitHub 仓库</a> &middot; <a href="https://github.com/goddesskiller/pocket-tank-zh/issues">问题反馈</a></p>
+          <p>面向所有人免费开放 · PolyForm Noncommercial 1.0.0（仅供非商业使用）。</p>
         </div>
       </section>
 
@@ -1678,20 +1678,20 @@
       <a href="#trouble">常见问题排查</a>
     </nav>
     <nav aria-labelledby="foot-learn">
-      <h2 id="foot-learn">了解与帮助</h2>
+      <h2 id="foot-learn">文档与源码</h2>
       <a href="./">中文用户手册</a>
-      <a href="https://github.com/goddesskiller/pocket-tank-zh">中文版源码 (GitHub)</a>
-      <a href="https://github.com/mediacutlet/pocket-tank">原版上游仓库</a>
+      <a href="https://github.com/goddesskiller/pocket-tank-zh/blob/exp/multi-tank/docs/DEVELOPER_GUIDE.md">开发者手册</a>
+      <a href="https://github.com/goddesskiller/pocket-tank-zh">GitHub 源码仓库</a>
     </nav>
     <nav aria-labelledby="foot-community">
-      <h2 id="foot-community">原项目社区</h2>
-      <a href="https://pocketank.com/discord">Discord</a>
-      <a href="https://www.youtube.com/@StratoBuilds">YouTube</a>
-      <a href="https://pocketank.com/">原版官网</a>
+      <h2 id="foot-community">项目资源</h2>
+      <a href="https://goddesskiller.github.io/pocket-tank-zh/">在线网页刷机站</a>
+      <a href="https://github.com/goddesskiller/pocket-tank-zh/tree/exp/multi-tank">多缸实验版分支</a>
+      <a href="https://github.com/goddesskiller/pocket-tank-zh/issues">问题反馈 (Issues)</a>
     </nav>
   </div>
   <div class="wrap foot-fine">
-    <div>原项目 &copy; 2026 <a href="https://stratobuilds.com">StratoBuilds</a> (Strato Doumanis) &middot; PolyForm Noncommercial 1.0.0 &middot; 简体中文汉化版</div>
+    <div>赛博鱼缸简体中文版 &middot; <a href="https://github.com/goddesskiller/pocket-tank-zh">github.com/goddesskiller/pocket-tank-zh</a> &middot; PolyForm Noncommercial 1.0.0（仅供非商业使用）</div>
   </div>
 </footer>
 </body>

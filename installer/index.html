@@ -118,11 +118,11 @@
       <div class="boards" role="radiogroup" aria-label="选择你的开发板"></div>
     </div>
     <div data-pick-ch>
-      <p><b>第二步：选择要刷入的固件版本（三分支存档 100% 互通，互刷不丢鱼）</b></p>
+      <p><b>第二步：选择要刷入的固件版本（双版本存档 100% 互通，互刷不丢鱼）</b></p>
       <div class="boards channels" role="radiogroup" aria-label="选择固件版本">
-        <button type="button" role="radio" data-ch="main" aria-checked="true">正式稳定版（推荐）<small>main · 全中文 + 防沉迷 + 完整原版玩法</small></button>
-        <button type="button" role="radio" data-ch="exp" aria-checked="false">多缸型实验版（尝鲜）<small>exp/multi-tank · 6种缸型 + 活石礁石 + 8种海鱼 + 手摆珊瑚 + 造浪蓝灯</small></button>
-        <button type="button" role="radio" data-ch="vanilla" aria-checked="false">纯净原版汉化<small>zh-vanilla · 100% 原版玩法 + 全中文 + 防沉迷</small></button>
+        <button type="button" role="radio" data-ch="vanilla" aria-checked="true">纯净原版汉化版（默认）<small>zh-vanilla · 100% 原版玩法 + 全中文 + 防沉迷 + A/B 切换</small></button>
+        <button type="button" role="radio" data-ch="exp" aria-checked="false">多缸生态实验版（尝鲜）<small>exp/multi-tank · 6缸型联动 + 16种鱼 + 10种生长/剪枝珊瑚 + 3小生物 + 水质 + 24h光影</small></button>
+        <button type="button" role="radio" data-ch="dual" aria-checked="false">⚡ A/B 双版本共存（机身一键切换）<small>槽位A: 纯净原版汉化 + 槽位B: 多缸生态实验版 · 高级设置3秒互切</small></button>
       </div>
     </div>
     <ol>
@@ -218,13 +218,14 @@
 
   <footer class="card foot">
     <div>
-      <span>原项目 &copy; 2026 Strato Doumanis / StratoBuilds（PolyForm Noncommercial 1.0.0，仅供非商业使用）</span>
+      <span>赛博鱼缸简体中文版 · PolyForm Noncommercial 1.0.0（仅供非商业使用）</span>
       <span>固件版本 <span data-version>{{VERSION}}</span></span>
       <span>构建日期 <span data-built>{{DATE}}</span></span>
     </div>
     <div>
       <span><a href="./manual/">中文用户手册</a></span>
-      <span><a href="https://github.com/mediacutlet/pocket-tank">原版仓库</a></span>
+      <span><a href="https://github.com/goddesskiller/pocket-tank-zh/blob/exp/multi-tank/docs/DEVELOPER_GUIDE.md">开发者手册</a></span>
+      <span><a href="https://github.com/goddesskiller/pocket-tank-zh">GitHub 源码</a></span>
       <span><a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a></span>
     </div>
   </footer>
@@ -258,8 +259,8 @@
     } catch (e) {}
   }
   let picked = null;
-  let pickedCh = 'main';
-  const CH_PREFIX = { main: '', exp: 'exp/', vanilla: 'vanilla/' };
+  let pickedCh = 'vanilla';
+  const CH_PREFIX = { vanilla: '', exp: 'exp/', dual: 'dual/' };
   function applyManifest() {
     const b = BOARDS.find(x => x.id === picked) || BOARDS[0];
     if (!b) return;
@@ -269,7 +270,7 @@
     stamp();
   }
   function chooseChannel(ch) {
-    pickedCh = CH_PREFIX.hasOwnProperty(ch) ? ch : 'main';
+    pickedCh = CH_PREFIX.hasOwnProperty(ch) ? ch : 'vanilla';
     document.querySelectorAll('.channels button').forEach(e => e.setAttribute('aria-checked', e.dataset.ch === pickedCh));
     if (picked || BOARDS.length === 1) applyManifest();
   }
