@@ -32,6 +32,7 @@ def scan_common_chars(repo_root: str) -> set[int]:
     patterns = [
         os.path.join(repo_root, "common", "*.c"),
         os.path.join(repo_root, "common", "*.h"),
+        os.path.join(repo_root, "firmware", "main", "main.c"),
     ]
     for pat in patterns:
         for path in glob.glob(pat):
