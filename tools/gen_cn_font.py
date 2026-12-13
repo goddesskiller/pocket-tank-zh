@@ -13,6 +13,7 @@ import re
 from PIL import Image, ImageDraw, ImageFont
 
 DEFAULT_FONT = r"C:\Windows\Fonts\simsun.ttc"
+DEFAULT_BOLD_FONT = r"C:\Windows\Fonts\msyhbd.ttc"
 
 # Always include common CJK punctuation, symbols, and all 36 Chinese 2-char preset names
 BASE_CHARS = (
@@ -91,21 +92,23 @@ def rasterize_glyph(font: ImageFont.FreeTypeFont, ch: str, box: int) -> list[int
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--font", default=DEFAULT_FONT, help="Path to TTF/TTC font")
+    ap.add_argument("--font", default=DEFAULT_FONT, help="Path to 12px TTF/TTC font")
+    ap.add_argument("--bold-font", default=DEFAULT_BOLD_FONT, help="Path to 20px bold TTF/TTC font")
     args = ap.parse_args()
 
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     cps = sorted(scan_common_chars(repo_root))
 
     f12 = ImageFont.truetype(args.font, 12)
-    f16 = ImageFont.truetype(args.font, 16)
+    bold_path = args.bold_font if os.path.exists(args.bold_font) else args.font
+    f20 = ImageFont.truetype(bold_path, 18)
 
     h_path = os.path.join(repo_root, "common", "cn_font.h")
     c_path = os.path.join(repo_root, "common", "cn_font.c")
 
     with open(h_path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(
-            "/* cn_font.h — Auto-generated 12x12 + 16x16 pixel Chinese bitmap font (tools/gen_cn_font.py) */\n"
+            "/* cn_font.h — Auto-generated 12x12 + 20x20 bold pixel Chinese bitmap font (tools/gen_cn_font.py) */\n"
             "#ifndef POCKET_TANK_CN_FONT_H\n"
             "#define POCKET_TANK_CN_FONT_H\n"
             "#include <stdint.h>\n"
@@ -114,7 +117,7 @@ def main():
             "typedef struct {\n"
             "    uint32_t cp;\n"
             "    uint16_t rows12[12];\n"
-            "    uint16_t rows16[16];\n"
+            "    uint32_t rows20[20];\n"
             "} cn_glyph_t;\n"
             "\n"
             "/* Decode one UTF-8 codepoint from *p and advance *p. Returns 0 at NUL. */\n"
@@ -159,11 +162,11 @@ def main():
         for cp in cps:
             ch = chr(cp)
             r12 = rasterize_glyph(f12, ch, 12)
-            r16 = rasterize_glyph(f16, ch, 16)
+            r20 = rasterize_glyph(f20, ch, 20)
             s12 = ",".join(f"0x{v:03x}" for v in r12)
-            s16 = ",".join(f"0x{v:04x}" for v in r16)
+            s20 = ",".join(f"0x{v:05x}" for v in r20)
             safe_comment = ch if ch not in ("*", "/") else "?"
-            fc.write(f"    {{ 0x{cp:04X}, {{ {s12} }}, {{ {s16} }} }}, /* {safe_comment} */\n")
+            fc.write(f"    {{ 0x{cp:04X}, {{ {s12} }}, {{ {s20} }} }}, /* {safe_comment} */\n")
         fc.write(
             "};\n"
             "\n"
@@ -182,7 +185,7 @@ def main():
         )
 
     kb = os.path.getsize(c_path) / 1024.0
-    print(f"Generated {len(cps)} Chinese glyphs -> common/cn_font.c ({kb:.1f} KB source, ~{len(cps)*60/1024:.1f} KB flash)")
+    print(f"Generated {len(cps)} Chinese glyphs (12x12 + 20x20 bold) -> common/cn_font.c ({kb:.1f} KB source, ~{len(cps)*108/1024:.1f} KB flash)")
 
 
 if __name__ == "__main__":
