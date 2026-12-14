@@ -1107,16 +1107,12 @@ bool tank_at_finger(const tank_t *t, int i) {   /* (hold_time, not hold_active: 
 #define VEG_GROW_AWAKE_S    162000.0f /* nubs -> the ceiling in ~45 h awake (was 30 h
                                        * until 2026-09-23: a few hours' sleep put
                                        * every bed at the surface, every time) */
-#define VEG_GROW_SLEEP_S    72000.0f  /* ~20 h of sleep (was 10 h): one night takes a
-                                       * trimmed bed from a third of the glass to
-                                       * two thirds, the second reaches the ceilings */
+#define VEG_GROW_SLEEP_S    180000.0f /* ~50 h of sleep (slower than awake, no overnight jungle!) */
 #define VEG_SWORD_GROW      1.25f     /* the sword plant grows a bit faster than the
                                        * grass (~36 h awake / ~16 h asleep) */
 #define VEG_SLOW            0.60f     /* cruise speed factor inside a canopy */
 #define ALGAE_STEP_AWAKE_S  240.0f    /* one film growth step per 4 min awake */
-#define ALGAE_STEP_SLEEP_S  180.0f    /* (120 until 2026-09-23: a 7 h night filmed the
-                                       * glass to the cap, so every morning looked the
-                                       * same; now a night lands near ALGAE_DIRTY) */
+#define ALGAE_STEP_SLEEP_S  360.0f    /* half speed during sleep: ~2-3 nights before wiping */
 #define ALGAE_COVER_CAP     0.30f     /* growth stops claiming new cells here */
 #define WIPE_RADIUS      (ALGAE_CELL > 24 ? ALGAE_CELL * 0.75f : 20.0f)  /* squeegee half-width around the drag path: 20 px, or three quarters
                                                                             of a big cell (the home tank's 40 px cells, under a finger that wide) */
