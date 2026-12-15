@@ -27,6 +27,12 @@ BASE_CHARS = (
 )
 
 
+C_TOKEN_RE = re.compile(
+    r'/\*.*?\*/|//[^\n]*|"((?:[^"\\]|\\.)*)"|\'(?:[^\'\\]|\\.)*\'',
+    re.DOTALL,
+)
+
+
 def scan_common_chars(repo_root: str) -> set[int]:
     cps = {ord(ch) for ch in BASE_CHARS if ord(ch) >= 0x80}
     patterns = [
@@ -40,9 +46,11 @@ def scan_common_chars(repo_root: str) -> set[int]:
                 continue
             with open(path, encoding="utf-8", errors="ignore") as f:
                 text = f.read()
-            # Only scan inside C string literals to avoid pulling random comment chars
-            for m in re.finditer(r'"((?:[^"\\]|\\.)*)"', text):
+            # Proper C tokenization: skip /* ... */ and // ... comments so quotes like 2.16" never invert string matching!
+            for m in C_TOKEN_RE.finditer(text):
                 s = m.group(1)
+                if not s:
+                    continue
                 for ch in s:
                     cp = ord(ch)
                     if cp >= 0x80:
